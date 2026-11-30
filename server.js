@@ -17,6 +17,7 @@ import { INDUSTRIES } from "./lib/biz.js";
 import { bizExampleUrl, bizExamplesPublic } from "./lib/biz-examples.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
+import { PACKAGES } from "./lib/packages.js";
 import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
@@ -57,14 +58,14 @@ function refCookie(req, res, code) {
 const PIXEL_ID = process.env.META_PIXEL_ID === "off" ? "" : /^\d{6,20}$/.test(process.env.META_PIXEL_ID || "") ? process.env.META_PIXEL_ID : "368338623373140";
 const PIXEL_TAG = PIXEL_ID ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${PIXEL_ID}');fbq('track','PageView');</script>` : "";
 const withPixel = html => PIXEL_TAG ? html.replace("</head>", PIXEL_TAG + "</head>") : html;
-const agentsPage = partner => withPixel(fs.readFileSync(AGENTS, "utf8").replace("/*__REF__*/null", JSON.stringify(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, prices: partner.prices, offer: partner.offer } : null).replace(/</g, "\\u003c")));
+const agentsPage = partner => withPixel(fs.readFileSync(AGENTS, "utf8").replace("/*__REF__*/null", JSON.stringify(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, prices: partner.prices, offer: partner.offer, packages: (partner.packages && partner.packages.rls) || null } : null).replace(/</g, "\\u003c")));
 // Reel Business Studio: its own sales page, and the same studio in business mode (window.RBS switches it)
 const BUSINESS = path.join(DIR, "public", "business.html");
 const BIZ_LOCK = path.join(DIR, "public", "business-lock.html");
 const bizPublic = () => ({ industries: Object.fromEntries(Object.entries(INDUSTRIES).map(([k, v]) => [k, v.name])), examples: bizExamplesPublic() });
 const safeJson = v => JSON.stringify(v).replace(/</g, "\\u003c");
 const businessPage = partner => withPixel(fs.readFileSync(BUSINESS, "utf8")
-  .replace("/*__REF__*/null", safeJson(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, offer: partner.offer } : null))
+  .replace("/*__REF__*/null", safeJson(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, offer: partner.offer, packages: (partner.packages && partner.packages.rbs) || null } : null))
   .replace("/*__BIZ__*/null", safeJson(bizPublic())));
 // the sign-in screen people see at /business/studio until their account has Reel Business Studio access
 const bizLockPage = me => withPixel(fs.readFileSync(BIZ_LOCK, "utf8").replace("/*__ME__*/null", safeJson(me ? { email: me.email } : null)));
@@ -285,8 +286,9 @@ export const server = http.createServer(async (req, res) => {
         // partners never see the public self-serve prices; they get VIP Reload instead
         const vip = { price: process.env.VIP_RELOAD_PRICE || "", videos: +process.env.VIP_RELOAD_VIDEOS || 25 };
         // self-serve plan prices are only shown to the owner; everyone else sees done-for-you packages (or VIP Reload for partners)
-        return json(res, 200, me && acct.isAdmin(me) ? { user: meJson(me), tiers: acct.TIERS, topup: acct.TOPUP, paypal, vip, inviteRequired: !!ACCESS_KEY }
-          : { user: meJson(me), vip, inviteRequired: !!ACCESS_KEY });
+        const pkgs = me && (me.partner || acct.isAdmin(me)) ? PACKAGES : undefined;   // our standard lines, the starting point for a partner's own
+        return json(res, 200, me && acct.isAdmin(me) ? { user: meJson(me), tiers: acct.TIERS, topup: acct.TOPUP, paypal, vip, packageDefaults: pkgs, inviteRequired: !!ACCESS_KEY }
+          : { user: meJson(me), vip, packageDefaults: pkgs, inviteRequired: !!ACCESS_KEY });
       }
       if (req.method === "POST" && (u.pathname === "/api/account/signup" || u.pathname === "/api/account/login")) {
         const body = await readJson(req);
@@ -323,6 +325,10 @@ export const server = http.createServer(async (req, res) => {
       if (u.pathname === "/api/partner/profile" && req.method === "POST") {
         const user = needUser(req);
         return json(res, 200, acct.setPartnerProfile(user, await readJson(req)));
+      }
+      if (u.pathname === "/api/partner/packages" && req.method === "POST") {   // the check-mark lines under each package on their sales pages
+        const user = needUser(req);
+        return json(res, 200, acct.setPartnerPackages(user, await readJson(req)));
       }
       if (u.pathname === "/api/partner/offer" && req.method === "POST") {
         const user = needUser(req);
@@ -504,7 +510,7 @@ export const server = http.createServer(async (req, res) => {
       const last = Array.isArray(body.messages) ? String(body.messages[body.messages.length - 1]?.content || "").slice(0, 200) : "";
       console.log("sales chat:", JSON.stringify(last));
       const ref = body.ref ? acct.partnerByRef(String(body.ref)) : null;
-      return json(res, 200, await chatReply({ messages: body.messages, partner: ref ? ref.name : "", prices: ref ? ref.prices : null, offer: ref && ref.offer ? acct.offerLabel(ref.offer) : "" }));
+      return json(res, 200, await chatReply({ messages: body.messages, partner: ref ? ref.name : "", prices: ref ? ref.prices : null, packages: ref && ref.packages ? ref.packages.rls : null, offer: ref && ref.offer ? acct.offerLabel(ref.offer) : "" }));
     }
     if (req.method === "POST" && u.pathname === "/api/ai") {
       const aiUser = needUser(req);

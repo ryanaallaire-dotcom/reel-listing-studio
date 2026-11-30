@@ -27,6 +27,29 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   check("Offers: labels read clearly", A.offerLabel({ type: "code", code: "KEN20", pct: 20 }) === "20% off with code KEN20" && /First listing video free \(Listing Reel\)/.test(A.offerLabel({ type: "free", code: "K", pkg: "Listing Reel" })));
   check("Offers: an expired offer stops showing", A.readOffer(JSON.stringify({ type: "code", code: "OLD", pct: 10, ends: "2020-01-01" })) === null);
 }
+// partners' own package lines (the check marks under each package)
+{
+  const K = await import("../lib/packages.js");
+  const pub = f => fs.readFileSync(path.join(DIR, "..", "public", f), "utf8");
+  const dec = t => t.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const cardLines = (html, attr, id) => { const m = html.match(new RegExp(`<div class="[^"]*\\b${attr}\\b[^"]*"[^>]*data-pkg="${id}"[\\s\\S]*?<ul>([\\s\\S]*?)</ul>`)); return m ? [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(x => dec(x[1])) : null; };
+  const ag = pub("agents.html"), bz = pub("business.html");
+  const rlsOk = K.PACKAGES.rls.every(pk => JSON.stringify(cardLines(ag, "plan", pk.id)) === JSON.stringify(pk.items));
+  const rbsOk = K.PACKAGES.rbs.every(pk => JSON.stringify(cardLines(bz, "pk", pk.id)) === JSON.stringify(pk.items));
+  check("Packages: our standard lines match the cards on both sales pages", rlsOk && rbsOk, K.PACKAGES.rls.map(pk => JSON.stringify(cardLines(ag, "plan", pk.id))).join(" ").slice(0, 160));
+  const err = f => { try { f(); return ""; } catch (e) { return e.message; } };
+  check("Packages: links, code characters, long lines, too many lines and empty packages are refused",
+    /links can't go/.test(err(() => K.cleanBrand("rls", { reel: ["Visit mysite.com"] }))) && /links can't go/.test(err(() => K.cleanBrand("rls", { reel: ["see https://x"] })))
+    && /plain words/.test(err(() => K.cleanBrand("rls", { reel: ["<b>bold</b>"] }))) && /Keep each line under 90/.test(err(() => K.cleanBrand("rls", { reel: ["x".repeat(91)] })))
+    && /Keep it to 12/.test(err(() => K.cleanBrand("rls", { reel: Array.from({ length: 13 }, (_, i) => `Line ${i + 1}`) }))) && /needs at least one line/.test(err(() => K.cleanBrand("rls", { reel: ["", "  "] }))));
+  const kept = K.cleanBrand("rls", { reel: ["  Drone-style   moves ", "Up to 15 photos"], social: K.PACKAGES.rls[1].items, bogus: ["x"] });
+  check("Packages: lines are tidied, and only packages that differ from ours are kept", JSON.stringify(kept) === JSON.stringify({ reel: ["Drone-style moves", "Up to 15 photos"] }) && K.cleanBrand("rls", { reel: K.PACKAGES.rls[0].items }) === null, JSON.stringify(kept));
+  check("Packages: a stored value is checked again on the way out", K.readPackages("junk") === null && K.readPackages(JSON.stringify({ rls: { reel: ["<script>"] } })) === null && K.readPackages(JSON.stringify({ rbs: { intro: ["Fine line"] } }))?.rbs?.intro?.[0] === "Fine line");
+  check("Packages: an order's typed package finds the package, a lead's industry tag included", K.findPackage("rls", "full launch")?.id === "launch" && K.findPackage("rbs", "Social Pack · Restaurant")?.id === "social" && K.findPackage("rbs", "Business Reel") === null && K.findPackage("rls", "Launch Pack") === null);
+  check("Packages: the business page shows four package cards and a package picker on its form", K.PACKAGES.rbs.every(pk => cardLines(bz, "pk", pk.id)) && /<select id="fPkg">/.test(bz) && K.PACKAGES.rbs.every(pk => bz.includes(`<option>${pk.name}</option>`)));
+  const st = pub("start.html"), ix = pub("index.html");
+  check("Packages: the client's order page and the Studio both have their package parts", /id="inclList"/.test(st) && /v\.included/.test(st) && /id="pkBox"/.test(ix) && /\/api\/partner\/packages/.test(ix) && /id="ordIncl"/.test(ix));
+}
 // sales-page assistant: knows the key MLS and pricing facts, and never mentions the self-serve tool
 {
   const { FACTS } = await import("../lib/chat.js");
@@ -474,6 +497,33 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   check("Depth model served with caching", m2.status === 200 && /immutable/.test(m2.headers.get("cache-control")) && +m2.headers.get("content-length") > 20e6); await m2.body?.cancel();
   const w = await fetch(`http://127.0.0.1:${Gp}/vendor/ort-wasm-simd-threaded.wasm`); check("Depth engine served as WebAssembly", w.status === 200 && w.headers.get("content-type") === "application/wasm"); await w.body?.cancel();
   const trav = await fetch(`http://127.0.0.1:${Gp}/vendor/..%2F..%2Fserver.js`); check("Static files can't escape their folder", trav.status === 404);
+  // ===== partners edit the check-mark lines under each package =====
+  {
+    const G = `http://127.0.0.1:${Gp}`, pk = body => postAs(Gp, "gary3", "/api/partner/packages", body);
+    const notP = await postAs(Gp, "u", "/api/partner/packages", { brand: "rls", packages: { reel: ["Mine"] } });
+    const meU = await (await api(Gp, "/api/me", undefined, { as: "u" })).json();
+    check("Packages: only partners can edit them, and only partners get the standard lines to start from", notP.status === 403 && !meU.packageDefaults, notP.status);
+    const mine = ["Up to 15 photos brought to life", "Vertical, widescreen and MLS versions", "Your logo & colors on the end card", "Next-day delivery"];
+    const ok1 = await pk({ brand: "rls", packages: { reel: mine } }), ok1j = await ok1.json();
+    const bLink = await pk({ brand: "rls", packages: { reel: ["Book at garyvideos.com"] } }), bLong = await pk({ brand: "rls", packages: { reel: ["y".repeat(120)] } });
+    const bMany = await pk({ brand: "rls", packages: { reel: Array.from({ length: 13 }, (_, i) => `Line ${i + 1}`) } }), bNone = await pk({ brand: "rls", packages: { reel: [] } }), bBrand = await pk({ brand: "zzz", packages: {} });
+    check("Packages: a partner saves their own lines; bad lines are refused with a reason", ok1.status === 200 && JSON.stringify(ok1j.packages?.rls?.reel) === JSON.stringify(mine)
+      && [bLink, bLong, bMany, bNone, bBrand].every(r => r.status === 400), [ok1.status, bLink.status, bLong.status, bMany.status, bNone.status, bBrand.status].join(" "));
+    const meG = await (await api(Gp, "/api/me", undefined, { as: "gary3" })).json();
+    check("Packages: the Studio gets the partner's lines and the standard ones", JSON.stringify(meG.user?.packages?.rls?.reel) === JSON.stringify(mine) && meG.packageDefaults?.rls?.length === 3 && meG.packageDefaults?.rbs?.length === 4);
+    const page = await (await fetch(`${G}/gary`)).text(), plain = await (await fetch(`${G}/agents`)).text();
+    check("Packages: the partner's sales page carries their lines", page.includes("Your logo & colors on the end card"), page.match(/"packages":[^\]]*\]/)?.[0]);
+    check("Packages: the plain sales page has no partner lines", !plain.includes("Next-day delivery"));
+    const rbNo = await pk({ brand: "rbs", packages: { intro: ["Two photos brought to life"] } });
+    await postAs(Gp, "default", "/api/account/admin/biz", { email: "gary.partner@test.com", on: true });
+    const rbYes = await pk({ brand: "rbs", packages: { intro: ["Two photos brought to life", "Vertical reel"] } });
+    const bpage = await (await fetch(`${G}/business/r/gary`)).text();
+    await postAs(Gp, "default", "/api/account/admin/biz", { email: "gary.partner@test.com", on: false });
+    check("Packages: business packages need business access, then show on the partner's business page", rbNo.status === 403 && rbYes.status === 200 && bpage.includes("Two photos brought to life") && !bpage.includes("Next-day delivery"), `${rbNo.status} ${rbYes.status}`);
+    const rs = await (await pk({ brand: "rls", reset: true })).json(), page2 = await (await fetch(`${G}/gary`)).text();
+    check("Packages: Reset goes back to the standard lines for that product only", !rs.packages?.rls && rs.packages?.rbs?.intro?.length === 2 && !page2.includes("Next-day delivery"), JSON.stringify(rs));
+    await pk({ brand: "rls", packages: { reel: mine } });
+  }
   // ===== client orders: closed sale → client link → agreement → photos + rights → production → delivery → review =====
   {
     const G = `http://127.0.0.1:${Gp}`;
@@ -488,6 +538,13 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const junk = await fetch(`${G}/api/order/AAAAAAAAAAAAAAAAAAAAAAAA`);
     check("Orders: a made-up link finds nothing", junk.status === 404);
     const cv = await (await fetch(`${G}/api/order/${tk}`)).json();
+    check("Orders: the client sees what's in the package they bought, in the partner's own words", cv.package === "Listing Reel" && cv.included?.length === 4 && cv.included[3] === "Next-day delivery" && co.included?.[3] === "Next-day delivery", JSON.stringify(cv.included));
+    const co2 = await (await postAs(Gp, "default", "/api/partner/orders", { brand: "rls", name: "Sam Seller", phone: "6515550188", package: "social pack" })).json();
+    const co3 = await (await postAs(Gp, "default", "/api/partner/orders", { brand: "rls", name: "Lee Lister", phone: "6515550177", package: "Custom bundle" })).json();
+    await postAs(Gp, "gary3", "/api/partner/packages", { brand: "rls", packages: { reel: ["Changed later"] } });
+    const cvAgain = await (await fetch(`${G}/api/order/${tk}`)).json();
+    await postAs(Gp, "gary3", "/api/partner/packages", { brand: "rls", reset: true });
+    check("Orders: the owner's orders list our lines, an unknown name lists none, and a later edit doesn't change a sent order", co2.included?.[0] === "Up to 20 photos brought to life" && co3.included?.length === 0 && cvAgain.included?.[3] === "Next-day delivery", `${JSON.stringify(co2.included?.[0])} ${JSON.stringify(co3.included)}`);
     check("Orders: the client sees the agreement, its fingerprint and their rep", /Client Video Agreement/.test(cv.agreement?.html || "") && /^[0-9a-f]{64}$/.test(cv.agreement?.hash || "") && cv.rep?.name === "Gary Test" && cv.first === "Dana" && /royalty-free/.test(cv.rights?.text || "") && /listing agent/.test(cv.rights?.text || ""), JSON.stringify(cv.rep));
     const cpost = (act, body) => fetch(`${G}/api/order/${tk}/${act}`, { method: "POST", headers: { "content-type": "application/json", "user-agent": "TestPhone/1.0" }, body: JSON.stringify(body) });
     const early = await cpost("file", { data: jpg });

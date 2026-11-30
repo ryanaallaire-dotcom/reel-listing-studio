@@ -69,6 +69,10 @@ body[data-brand="rbs"] .btn.ghost{background:transparent;color:var(--ink);border
 footer{max-width:680px;margin:0 auto;padding:0 18px 40px;font-size:14px;color:var(--muted)}
 footer a{color:inherit}
 .rowb{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.rowb .btn{flex:1 1 200px}
+.incl summary{cursor:pointer;font-weight:600;font-size:16px}
+.incl ul{list-style:none;padding:0;margin:10px 0 0}
+.incl li{position:relative;padding-left:24px;margin:6px 0;font-size:15px;overflow-wrap:anywhere}
+.incl li::before{content:"\2713";position:absolute;left:0;color:var(--ok);font-weight:700}
 </style>
 </head>
 <body data-brand="rls">
@@ -83,6 +87,9 @@ footer a{color:inherit}
     <p class="lede" id="lede"></p>
     <ol class="prog" id="prog"><li>Agreement</li><li id="p2">Photos</li><li>We make it</li><li>Your review</li></ol>
   </div>
+
+  <!-- what the client was sold: the partner's own check-mark lines, kept with the order -->
+  <details class="card incl" id="incl" hidden><summary id="inclSum"></summary><ul id="inclList"></ul></details>
 
   <!-- step 1: the agreement -->
   <section class="card" id="s1" hidden>
@@ -190,6 +197,12 @@ function render(v){
   $("#hi").innerHTML=stage===4?`Your video is <em>ready</em>, ${esc(v.first)}.`:stage===3?`We're on it, ${esc(v.first)}.`:`Hi ${esc(v.first)}, let's make your <em>video</em>.`;
   $("#lede").textContent=stage===1?"Two quick steps: accept your agreement, then send your "+(rbs?"photos":"photos or listing link")+". About 3 minutes.":stage===2?"Last step: send your "+(rbs?"photos":"photos or listing link")+".":stage===3?"Nothing else needed from you right now.":"Watch it, then approve it or tell us what to change.";
   $("#p2").textContent=rbs?"Photos":"Photos or link";
+  // what's included (text only, from the order)
+  const inc=Array.isArray(v.included)?v.included.slice(0,12):[];
+  $("#incl").hidden=!inc.length;
+  if(inc.length){ $("#inclSum").textContent=`What's included in your ${v.package||"package"}`; const ul=$("#inclList"); ul.textContent="";
+    inc.forEach(t=>{ const li=document.createElement("li"); li.textContent=String(t); ul.appendChild(li); });
+    if(!$("#incl").dataset.set){ $("#incl").open=stage<=2; $("#incl").dataset.set="1"; } }
   $$("#prog li").forEach((li,i)=>{ li.className=i+1<stage?"done":i+1===stage?"on":""; });
   // step 1
   $("#s1").hidden=v.agreement.accepted||v.status==="cancelled"; $("#s1done").hidden=!v.agreement.accepted;

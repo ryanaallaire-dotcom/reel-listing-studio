@@ -207,6 +207,19 @@ a{color:inherit}
 .price-r{display:flex;flex-direction:column;gap:24px;align-items:flex-start}
 .price-r .lede{color:rgba(255,255,255,.92)}
 .btn-ink:hover{background:#2A2620}
+/* the packages: paper cards on the red block, the recommended one in ink */
+.pk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:56px;align-items:stretch}
+.pk{position:relative;display:flex;flex-direction:column;gap:14px;padding:26px 22px 22px;border-radius:16px;background:var(--paper);color:var(--on-light);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);min-width:0;color-scheme:light}
+.pk h3{font-size:21px;font-stretch:112%;text-transform:uppercase;letter-spacing:-.005em}
+.pk .for{font-size:15px;line-height:1.45;color:var(--mute)}
+.pk ul{margin:0;padding:0;display:flex;flex-direction:column;flex:1;border-top:1px solid var(--rule-l)}
+.pk li{list-style:none;padding:10px 0 10px 28px;position:relative;font-size:15px;line-height:1.4;border-bottom:1px solid var(--rule-l);overflow-wrap:anywhere}
+.pk li::before{content:"";position:absolute;left:3px;top:15px;width:12px;height:7px;border-left:3px solid var(--sig);border-bottom:3px solid var(--sig);transform:rotate(-45deg)}
+.pk .btn{width:100%;margin-top:6px}
+.pk.rec{background:var(--ink);color:var(--on-dark);color-scheme:dark}
+.pk.rec .for{color:var(--dim)}
+.pk.rec ul,.pk.rec li{border-color:var(--rule-d)}
+.pk .badge{position:absolute;top:-13px;left:20px;background:var(--sun);color:var(--ink);font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
 
 /* request form */
 .request .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px;align-items:start}
@@ -291,6 +304,7 @@ dialog.player::backdrop{background:rgba(8,6,6,.86)}
   .gallery .card{flex:0 0 44%;scroll-snap-align:start}
   .sticky.on{display:block}
   .price-r{align-items:stretch}
+  .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
 }
 @media (max-width:560px){
   form{grid-template-columns:minmax(0,1fr);padding:20px;box-shadow:6px 6px 0 var(--sig)}
@@ -303,6 +317,8 @@ dialog.player::backdrop{background:rgba(8,6,6,.86)}
   .wm span{font-size:8.5px;letter-spacing:.22em}
   .btn{padding:17px 22px}
   .cta-row .btn{flex:1 1 100%}
+  .pk-grid{grid-template-columns:minmax(0,1fr);margin-top:44px}
+  .pk{box-shadow:6px 6px 0 var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important;transition:none!important}
@@ -441,7 +457,30 @@ dialog.player::backdrop{background:rgba(8,6,6,.86)}
     <p class="lede" id="priceNote">Every business is different, so your rep quotes you personally: a single ad, a launch pack, or a fresh reel every month. Send the form and you'll have your quote within one business day.</p>
     <a class="btn btn-ink" href="#request" data-ask>Contact your rep for pricing</a>
   </div>
-</div></section>
+</div>
+<div class="wrap"><div class="pk-grid" id="packages">
+  <div class="pk" data-pkg="intro">
+    <h3>Intro First Video</h3><p class="for">Your first video ad, made from 4 photos.</p>
+    <ul><li>4 of your photos brought to life</li><li>Vertical reel for Reels, TikTok and Shorts</li><li>Widescreen version for YouTube and your website</li><li>Captions, music and your logo on the end card</li></ul>
+    <a class="btn btn-ink btn-sm" href="#request" data-pick="Intro First Video">Choose Intro</a>
+  </div>
+  <div class="pk" data-pkg="single">
+    <h3>Single Ad Reel</h3><p class="for">One video ad for your offer, ready to post.</p>
+    <ul><li>Up to 10 photos brought to life</li><li>Vertical and widescreen versions</li><li>Captions, music and your logo on the end card</li><li>Ready-to-post caption</li></ul>
+    <a class="btn btn-ink btn-sm" href="#request" data-pick="Single Ad Reel">Choose Single Ad</a>
+  </div>
+  <div class="pk rec" data-pkg="social">
+    <span class="badge">Most popular</span>
+    <h3>Social Pack</h3><p class="for">Everything to market your offer on social.</p>
+    <ul><li>Up to 20 photos brought to life</li><li>Vertical and widescreen versions</li><li>2 extra reels</li><li>3 ad copy variations</li><li>1 revision</li></ul>
+    <a class="btn btn-primary btn-sm" href="#request" data-pick="Social Pack">Choose Social Pack</a>
+  </div>
+  <div class="pk" data-pkg="launch">
+    <h3>Launch Pack</h3><p class="for">The Social Pack, plus your ad launched for you.</p>
+    <ul><li>Everything in the Social Pack</li><li>Your ad built and launched for you (ad spend separate)</li><li>5 extra reels</li><li>5 ad copy variations</li><li>2 revisions</li></ul>
+    <a class="btn btn-ink btn-sm" href="#request" data-pick="Launch Pack">Choose Launch Pack</a>
+  </div>
+</div></div></section>
 
 <section class="request light" id="request"><div class="wrap">
   <div class="req-l">
@@ -457,6 +496,7 @@ dialog.player::backdrop{background:rgba(8,6,6,.86)}
     <div class="f"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" required></div>
     <div class="f"><label for="fInd">Your industry</label><select id="fInd"></select></div>
     <div class="f"><label for="fWeb">Website or Instagram <span>(optional)</span></label><input id="fWeb" placeholder="yourbusiness.com or @handle"></div>
+    <div class="f full"><label for="fPkg">Package</label><select id="fPkg"><option value="">Not sure yet, recommend one</option><option>Intro First Video</option><option>Single Ad Reel</option><option>Social Pack</option><option>Launch Pack</option></select></div>
     <div class="f full" id="codeRow"><label for="fCode">Coupon code <span>(optional)</span></label><input id="fCode" maxlength="20" autocomplete="off" style="text-transform:uppercase"></div>
     <div class="f full"><label for="fNotes">What do you want more of? <span>(optional)</span></label><textarea id="fNotes" placeholder="More bookings on weekdays, catering orders, new members, a grand opening, a holiday special"></textarea></div>
     <input type="hidden" id="fRef">
@@ -605,6 +645,15 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
   var who=first||"your rep";
   document.querySelectorAll("[data-ask]").forEach(function(a){ a.textContent="Contact "+who+" for pricing";
     if(ref&&ref.phone){ var d=String(ref.phone).replace(/\D/g,""); if(d.length>=10){ a.href="sms:+1"+d.slice(-10); a.title="Call or text "+fmtPhone(ref.phone); } } });
+  /* the partner's own check-mark lines under each package (plain text, checked on the server); the rest keep ours */
+  var own=ref&&ref.packages&&typeof ref.packages==="object"?ref.packages:null;
+  if(own) document.querySelectorAll(".pk[data-pkg]").forEach(function(card){
+    var lines=own[card.getAttribute("data-pkg")], ul=card.querySelector("ul");
+    if(!ul||!Array.isArray(lines)||!lines.length) return;
+    ul.textContent=""; lines.slice(0,12).forEach(function(t){ var li=document.createElement("li"); li.textContent=String(t); ul.appendChild(li); });
+  });
+  /* package buttons preselect the form */
+  document.querySelectorAll("[data-pick]").forEach(function(b){ b.addEventListener("click",function(){ $("fPkg").value=b.getAttribute("data-pick"); }); });
   if(name) $("priceNote").textContent=name+" quotes every business personally: a single ad, a launch pack, or a fresh reel every month. Send the form or call or text, and you'll have your quote within one business day.";
   var offer=ref&&ref.offer;
   if(offer&&offer.type==="code"&&offer.code){ $("fCode").value=offer.code; $("ribbonPerk").textContent=" Use code "+offer.code+" for "+(offer.pct?offer.pct+"% off":"$"+offer.amt+" off")+"."; }
@@ -634,7 +683,7 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
     var btn=form.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Sending…";
     var indName=sel.value==="other"?"Other":(IND[sel.value]||sel.value), q={}; try{ q=Object.fromEntries(new URLSearchParams(location.search)); }catch(x){}
     var data={ name:$("fName").value, phone:$("fPhone").value, email:$("fEmail").value,
-      listing:[$("fBiz").value.trim(),$("fWeb").value.trim()].filter(Boolean).join(" | "), package:"Business video · "+indName,
+      listing:[$("fBiz").value.trim(),$("fWeb").value.trim()].filter(Boolean).join(" | "), package:($("fPkg").value||"Business video")+" · "+indName,
       coupon:$("fCode").value.trim().toUpperCase(), notes:$("fNotes").value, ref:$("fRef").value, utm_source:q.utm_source||"", utm_campaign:q.utm_campaign||"", website:(form.website&&form.website.value)||"" };
     fetch("/api/leads",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error||"That didn't go through. Try again in a moment."); return j; }); })

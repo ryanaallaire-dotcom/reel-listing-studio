@@ -154,7 +154,7 @@ figure{margin:0}
 .price{font-family:var(--display);font-size:56px;font-weight:600;line-height:1}
 .price span{font-family:var(--body);font-size:15px;color:var(--muted);font-weight:400}
 .plan ul{margin:0;padding:0;display:flex;flex-direction:column;gap:9px;flex:1}
-.plan li{list-style:none;padding-left:22px;position:relative;font-size:15px}
+.plan li{list-style:none;padding-left:22px;position:relative;font-size:15px;overflow-wrap:anywhere}
 .plan li::before{content:"✓";position:absolute;left:0;color:var(--amber);font-weight:700}
 .plan .btn{width:100%}
 .plan .for{color:var(--muted);font-size:15px}
@@ -660,20 +660,20 @@ footer{padding-block:80px 130px;border-top:1px solid var(--line)}
   <p class="risk" id="priceNote" style="margin-top:8px">Every listing gets a personal quote from your RLS agent. Send the form or reach out, and you’ll have it within one business day.</p>
   <div class="offer" id="offerBox" hidden><div><b id="offerHead"></b><p id="offerSub"></p></div><a class="btn btn-primary" href="#request" id="offerGo">Claim it</a></div>
   <div class="plans">
-    <div class="plan">
+    <div class="plan" data-pkg="reel">
       <div><h3>Listing Reel</h3><p class="for">For a quick, clean listing video.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
       <ul><li>Up to 10 photos brought to life</li><li>All 3 versions: vertical, widescreen, MLS</li><li>Ready-to-post caption</li><li>24-hour delivery</li></ul>
       <a class="btn btn-ghost" href="#request" data-pick="Listing Reel">Choose Listing Reel</a>
     </div>
-    <div class="plan rec">
+    <div class="plan rec" data-pkg="social">
       <span class="badge">Recommended for most listings</span>
       <div><h3>Social Pack</h3><p class="for">Everything to market the listing on social, start to finish.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
       <ul><li>Up to 20 photos brought to life</li><li>All 3 versions</li><li>2 extra reels</li><li>Just Listed and Open House cuts</li><li>3 ad copy variations</li><li>1 revision</li><li>24-hour delivery</li></ul>
       <a class="btn btn-primary" href="#request" data-pick="Social Pack">Choose Social Pack</a>
     </div>
-    <div class="plan">
+    <div class="plan" data-pkg="launch">
       <div><h3>Full Launch</h3><p class="for">For your top listings, and the seller you’re trying to win.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
       <ul><li>Everything in the Social Pack</li><li><b>Ads built and launched for you</b> with our AI ad engine (ad spend separate)</li><li>5 extra reels</li><li>Just Sold cut</li><li>5 ad copy variations</li><li>2 revisions</li><li><b>Top of the queue</b></li></ul>
@@ -699,7 +699,7 @@ footer{padding-block:80px 130px;border-top:1px solid var(--line)}
     <details><summary>What if my photos aren’t great?</summary><p>We look before you pay. If your photos won’t make a great video, we tell you up front and you owe nothing. Most professional listing photos work well.</p></details>
     <details><summary>How fast is it, really?</summary><p>24 hours for every package, and the Full Launch goes to the top of the queue. Need it sooner? Ask about 12-hour rush.</p></details>
     <details><summary>What do I actually have to do?</summary><p>Send the listing link or a photo folder. That’s it. No scheduling, no seller coordination, no second cleanup.</p></details>
-    <details><summary>What if I want changes?</summary><p>The Social Pack includes 1 revision and the Full Launch includes 2. On the Listing Reel, we fix anything that’s our mistake, like a frozen shot or a wrong detail, at no charge.</p></details>
+    <details><summary>What if I want changes?</summary><p id="faqChanges">The Social Pack includes 1 revision and the Full Launch includes 2. On the Listing Reel, we fix anything that’s our mistake, like a frozen shot or a wrong detail, at no charge.</p></details>
     <details><summary>Who owns the video? Can I run ads with it?</summary><p>You can post it anywhere, boost it, run it as an ad and show it in listing presentations. The Social Pack and Full Launch include ad copy, and with the Full Launch we build and launch the ads for you.</p></details>
     <details><summary>How does it compare to hiring a videographer?</summary><p>A videographer bills for the drive, the shoot day and each extra cut. We work from the photos you already paid for, so there’s nothing to book and the home isn’t staged twice, and every package includes the vertical, widescreen and MLS versions plus a caption. Agents who pay $1,200 to $2,400 for a full listing video package get more for less, in 24 hours instead of weeks.</p></details>
     <details><summary>Is it worth it on a mid-priced listing, or a rental?</summary><p>Yes. It makes a mid-priced listing look like a luxury one, it gives you fresh content for every platform, and it’s a strong piece for your next listing presentation. Rentals can add a dedicated Airbnb or VRBO version.</p></details>
@@ -806,6 +806,16 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
   // who referred this visitor (the server keeps the 90-day credit)
   var ref = REF && REF.code ? REF : null, name = ref && ref.name, first = name ? name.split(" ")[0] : "";
   var contactPhone = (ref && ref.phone) || SITE.phone;
+  // the partner's own check-mark lines under each package (plain text, checked on the server); the rest keep ours
+  var own = ref && ref.packages && typeof ref.packages === "object" ? ref.packages : null, ownAny = false;
+  if(own) document.querySelectorAll(".plan[data-pkg]").forEach(function(card){
+    var lines = own[card.getAttribute("data-pkg")], ul = card.querySelector("ul");
+    if(!ul || !Array.isArray(lines) || !lines.length) return;
+    ul.textContent = ""; ownAny = true;
+    lines.slice(0, 12).forEach(function(t){ var li = document.createElement("li"); li.textContent = String(t); ul.appendChild(li); });
+  });
+  if(ownAny) $("faqChanges").textContent = "Each package above lists what’s included, revisions too. On every package, we fix anything that’s our mistake, like a frozen shot or a wrong detail, at no charge.";
+  window.__OWN_PKGS = ownAny;
   // the partner's offer: a coupon code or a free first listing video
   var offer = ref && ref.offer, ofirst = first || "Your partner";
   if(offer){
@@ -952,6 +962,10 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
     [/airbnb|vrbo|rental|short.?term/i, null, "Yes, it works great for short-term rentals. You can add a dedicated Airbnb or VRBO version."],
     [/videographer|compare|vs/i, null, "A videographer bills for the drive, the shoot day and each extra cut, and booking can take weeks. We work from the photos you already have, deliver in 24 hours, and include vertical, widescreen and MLS versions plus a caption."]
   ];
+  if(window.__OWN_PKGS){ FAQ.forEach(function(f){
+    if(/price\|cost/.test(String(f[0]))) f[2] = "Pricing is quoted per listing by your RLS agent. The Pricing section above shows what's in the Listing Reel, Social Pack and Full Launch. Send the form for your quote within one business day; nothing is charged until you approve it.";
+    if(/change\|revis/.test(String(f[0]))) f[2] = "Each package in the Pricing section lists what's included, revisions too. On every package we fix anything that's our mistake, like a frozen shot or a wrong detail, at no charge.";
+  }); }
   function local(q){ for(var i=0;i<FAQ.length;i++){ var f=FAQ[i]; if(f[0].test(q)&&(!f[1]||f[1].test(q))) return f[2]; } return "Good question. I don't want to guess on that one. Call or text (715) 222-6776, email support@advancemarketinggroup.net, or send your listing on the form and we'll answer within one business day."; }
   function add(role,text){ var d=document.createElement("div"); d.className="qa-m "+(role==="user"?"me":"bot"); d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
   function drawChips(){ chips.innerHTML=""; Q.forEach(function(q){ var b=document.createElement("button"); b.type="button"; b.textContent=q; b.onclick=function(){ ask(q); }; chips.appendChild(b); }); }

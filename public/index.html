@@ -335,7 +335,24 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .ord-steps{font-size:13px;color:var(--muted);margin:4px 0}.ord-steps b{font-size:13px;color:var(--fg)}
 .ord-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ord-new{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--panel-2)}
+.ord-incl{grid-column:1/-1;font-size:13px;color:var(--muted);margin:-4px 0 0}
+.ord-incl ul{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.ord-incl li::before{content:"\2713  ";color:var(--ok,#3fb950);font-weight:700}
 .ord-new pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;background:var(--panel,#1a1a24);border-radius:8px;padding:10px;user-select:text}
+.pk-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:12px}
+.pk-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.pk-card.own{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.pk-card .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pk-card .h b{font-size:15.5px}
+.pk-tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel-3);color:var(--muted)}
+.pk-card.own .pk-tag{background:var(--brand);color:var(--on-brand)}
+.pk-line{display:flex;gap:4px;align-items:center}
+.pk-line::before{content:"\2713";flex:none;width:16px;color:var(--ok);font-weight:800}
+.pk-line input{flex:1 1 auto;padding:7px 9px!important;font-size:14px}
+.pk-line button{flex:none;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:14px;line-height:1}
+.pk-line button:hover{color:var(--fg);border-color:var(--panel-3)}
+.pk-line button:disabled{opacity:.35;cursor:default}
+.pk-add{align-self:flex-start;margin-top:2px}
 .chkline{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
 .chkline input{width:18px;height:18px;flex:none;margin-top:2px}
 .rights-row{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
@@ -409,7 +426,8 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <label>Client's email<input id="ordEmail" type="email" maxlength="200" autocomplete="off"></label>
         <label>Business or brokerage<input id="ordBiz" maxlength="120" autocomplete="off"></label>
         <label>Package<input id="ordPkg" list="ordPkgs" maxlength="60" placeholder="e.g. Listing Reel"></label>
-        <datalist id="ordPkgs"><option>Listing Reel</option><option>Social Pack</option><option>Full Launch</option><option>Business Reel</option><option>Monthly done-for-you</option></datalist>
+        <datalist id="ordPkgs"><option>Listing Reel</option><option>Social Pack</option><option>Full Launch</option></datalist>
+        <div class="ord-incl" id="ordIncl" hidden></div>
         <label>Price<input id="ordPrice" maxlength="40" placeholder="e.g. $497"></label>
         <label id="ordMakerRow">Who makes the video<select id="ordMaker"><option value="team">Our team makes it</option><option value="partner">I'll make it myself</option></select></label>
         <label class="chkline" style="grid-column:1/-1"><input type="checkbox" id="ordPaid"><span>The client has paid. (Production starts only after payment.)</span></label>
@@ -444,6 +462,14 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <label style="grid-column:1/-1">Demo video (when sending a video link)<select id="tmDemo"></select></label>
       </div>
       <p class="small" id="tmStatus" aria-live="polite" style="margin-top:8px"></p>
+      <div id="pkBox">
+        <h3 style="margin:20px 0 4px">Your packages</h3>
+        <p class="small">The check marks under each package on your sales page. Add, remove, reword or reorder them to match what you sell. Package names stay the same, and only your own pages change.</p>
+        <div class="seg" role="group" aria-label="Which sales page" id="pkSeg" style="margin-top:10px"><button data-v="rls" aria-pressed="true" type="button">Reel Listing Studio</button><button data-v="rbs" type="button">Reel Business Studio</button></div>
+        <div class="pk-edit" id="pkEdit"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm primary" type="button" id="pkSave">Save packages</button><button class="btn sm" type="button" id="pkReset">Use the standard lines</button><a class="btn sm" id="pkView" target="_blank" rel="noopener">See my page</a></div>
+        <p class="status" id="pkStatus" aria-live="polite" style="margin-top:8px"></p>
+      </div>
       <h3 style="margin:20px 0 4px">Your offer</h3>
       <p class="small">Give agents a reason to say yes now. It shows on your sales page (a banner above the prices), fills in on the request form, and the question assistant mentions it. Every request that uses it is marked in your leads.</p>
       <div class="tools-form">
@@ -2692,7 +2718,7 @@ function scriptList(me){
     {t:"Follow-up (3\u20135 days later)",w:"If they haven't replied.",b:`Hi [Agent], following up on the listing video. If you send me the listing link, I'll tell you exactly what you'd get and when it would be ready. No shoot, no scheduling.\n${name} \u00b7 ${phone}`}]},
    {g:"Emails",items:[
     {t:"Intro email",w:"To agents you know or met.",s:`A walkthrough video for [address]?`,b:`Hi [Agent],\n\nI've started making listing walkthrough videos from existing listing photos, no videographer or second visit needed. The rooms come to life: ceiling fans spin, fireplaces flicker, pools ripple, with smooth camera moves, so it looks like it was filmed.\n\nHere's an example: ${demo}\n\nFor each listing you get:\n\u2022 A vertical reel for Instagram, TikTok and Facebook\n\u2022 A branded widescreen video for YouTube and your website\n\u2022 An unbranded version for the MLS\n\u2022 A ready-to-post caption\n\nPackages start at ${me.p1} and are usually ready within 24 hours. Want me to make one for [address] or your next listing?\n\nBest,\n${sig}`},
-    {t:"Packages email",w:"When they ask about pricing.",s:`Listing video packages`,b:`Hi [Agent],\n\nThanks for asking! Here are the listing video packages:\n\n\u2022 Listing Reel \u2014 ${me.p1}: walkthrough video (up to 10 shots) in vertical, branded widescreen and unbranded MLS versions, plus a post caption. 24 hours.\n\u2022 Social Pack \u2014 ${me.p2}: up to 20 shots, all 3 versions, 2 extra social reels, \u201cJust Listed\u201d and \u201cOpen House\u201d cuts, 3 Facebook/Instagram ad copy variations, 1 revision round. 24 hours.\n\u2022 Full Launch \u2014 ${me.p3}: everything in the Social Pack plus 5 extra reels, a \u201cJust Sold\u201d cut, 5 ad copy variations with hashtags, 2 revision rounds and top-of-the-queue 24-hour delivery.\n\nAll I need is the listing link or the photos. Example video: ${demo}\n\nWhich package fits your next listing?\n\n${sig}`},
+    {t:"Packages email",w:"When they ask about pricing.",s:`Listing video packages`,b:`Hi [Agent],\n\nThanks for asking! Here are the listing video packages:\n\n\u2022 Listing Reel \u2014 ${me.p1}: ${pkEmail("reel",`walkthrough video (up to 10 shots) in vertical, branded widescreen and unbranded MLS versions, plus a post caption. 24 hours.`)}\n\u2022 Social Pack \u2014 ${me.p2}: ${pkEmail("social",`up to 20 shots, all 3 versions, 2 extra social reels, \u201cJust Listed\u201d and \u201cOpen House\u201d cuts, 3 Facebook/Instagram ad copy variations, 1 revision round. 24 hours.`)}\n\u2022 Full Launch \u2014 ${me.p3}: ${pkEmail("launch",`everything in the Social Pack plus 5 extra reels, a \u201cJust Sold\u201d cut, 5 ad copy variations with hashtags, 2 revision rounds and top-of-the-queue 24-hour delivery.`)}\n\nAll I need is the listing link or the photos. Example video: ${demo}\n\nWhich package fits your next listing?\n\n${sig}`},
     {t:"Follow-up email",w:"A week after the intro.",s:`Re: A walkthrough video for [address]?`,b:`Hi [Agent],\n\nJust bumping this up. Listings with video tend to get more attention on social, and this takes nothing from you but the listing link.\n\nHappy to answer any questions. Example again: ${demo}\n\n${sig}`}]},
    {g:"Facebook Messenger & Instagram DMs",items:[
     {t:"Friendly DM",w:"To agents you're connected with.",b:`Hey [Agent]! Saw your listings and had to reach out. I make walkthrough videos from listing photos (fans spinning, fireplaces on, smooth camera moves) for Reels, YouTube and the MLS. Here's one: ${demo}\n\nWould you want one for your next listing? \u2013 ${first}`},
@@ -2740,11 +2766,63 @@ $("#ofSave").onclick=async()=>{
     st.className="small ok"; st.textContent=j.offer?(j.offer.type==="free"?`Live: first ${j.offer.pkg} free, code ${j.offer.code}.`:`Live: ${j.offer.pct?j.offer.pct+"%":"$"+j.offer.amt} off with code ${j.offer.code}.`)+" Check your sales page.":"Offer turned off."; }
   catch(e){ st.className="small warn"; st.textContent=e.message; }
 };
+/* the partner's own check-mark lines under each package (saved to the account, shown on their sales pages) */
+const PK_MAX=12, PK_LEN=90; let PK_BRAND="rls", PK_DRAFT=null;
+const pkStd=b=>((ACCT&&ACCT.packageDefaults)||{})[b]||[];
+const pkMine=b=>{ const p=ACCT&&ACCT.user&&ACCT.user.packages; return (p&&p[b])||{}; };
+// the Packages email uses the partner's own lines for a package they changed, and our wording otherwise
+const pkEmail=(id,std)=>{ const own=pkMine("rls")[id]; return own?own.map(t=>String(t).trim().replace(/[.;,]+$/,"")).join("; ")+".":std; };
+const pkSame=(lines,p)=>JSON.stringify(lines.map(x=>x.trim()).filter(Boolean))===JSON.stringify(p.items);
+function pkLoad(){ PK_DRAFT={}; ["rls","rbs"].forEach(b=>{ PK_DRAFT[b]={}; pkStd(b).forEach(p=>{ PK_DRAFT[b][p.id]=(pkMine(b)[p.id]||p.items).slice(); }); }); }
+function pkSay(t,cls){ const st=$("#pkStatus"); st.className="status"+(cls?" "+cls:""); st.textContent=t||""; }
+function pkView(){ const code=ACCT&&ACCT.user&&ACCT.user.refCode, a=$("#pkView"); a.hidden=!code; if(code) a.href=PK_BRAND==="rbs"?`${siteURL()}/business/r/${code}`:`${siteURL()}/${code}`; }
+function pkFocus(id,n){ const ins=$$(`#pkEdit .pk-card[data-pkg="${id}"] input`); const el=ins[n<0?ins.length-1:n]; if(el) el.focus(); }
+function pkRender(){
+  const box=$("#pkEdit"); box.innerHTML=""; segSync("pkSeg",PK_BRAND); pkView();
+  pkStd(PK_BRAND).forEach(p=>{
+    const lines=PK_DRAFT[PK_BRAND][p.id], c=document.createElement("div");
+    const tag=()=>{ const own=!pkSame(lines,p); c.classList.toggle("own",own); c.querySelector(".pk-tag").textContent=own?"Your version":"Standard"; };
+    c.className="pk-card"; c.dataset.pkg=p.id;
+    c.innerHTML=`<div class="h"><b></b><span class="pk-tag"></span></div><div class="pk-lines"></div><button class="btn sm pk-add" type="button">+ Add a line</button>`;
+    c.querySelector("b").textContent=p.name;
+    const wrap=c.querySelector(".pk-lines");
+    lines.forEach((t,i)=>{
+      const r=document.createElement("div"); r.className="pk-line";
+      r.innerHTML=`<input type="text" maxlength="${PK_LEN}"><button type="button" data-a="up" title="Move up" aria-label="Move up">↑</button><button type="button" data-a="down" title="Move down" aria-label="Move down">↓</button><button type="button" data-a="del" title="Remove this line" aria-label="Remove this line">✕</button>`;
+      const inp=r.querySelector("input"); inp.value=t; inp.setAttribute("aria-label",`${p.name}, line ${i+1}`); inp.placeholder="What's included";
+      inp.addEventListener("input",()=>{ lines[i]=inp.value; pkSay("Not saved yet. Press Save packages when you're done."); tag(); });
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); if(lines.length<PK_MAX){ lines.splice(i+1,0,""); pkRender(); pkFocus(p.id,i+1); } } });
+      r.querySelector('[data-a="up"]').disabled=i===0; r.querySelector('[data-a="down"]').disabled=i===lines.length-1; r.querySelector('[data-a="del"]').disabled=lines.length<=1;
+      r.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const a=b.dataset.a;
+        if(a==="del") lines.splice(i,1); else { const j=a==="up"?i-1:i+1; [lines[i],lines[j]]=[lines[j],lines[i]]; }
+        pkSay("Not saved yet. Press Save packages when you're done."); pkRender(); });
+      wrap.appendChild(r); });
+    const add=c.querySelector(".pk-add"); add.disabled=lines.length>=PK_MAX; if(lines.length>=PK_MAX) add.textContent=`${PK_MAX} lines is the most`;
+    add.onclick=()=>{ lines.push(""); pkRender(); pkFocus(p.id,-1); };
+    tag(); box.appendChild(c); });
+}
+function pkOpen(){
+  const u=(ACCT&&ACCT.user)||{}, ok=!!u.partner&&pkStd("rls").length>0;
+  $("#pkBox").hidden=!ok; if(!ok) return;
+  $('#pkSeg button[data-v="rbs"]').hidden=!u.biz; if(!u.biz) PK_BRAND="rls";
+  pkLoad(); pkSay(""); pkRender();
+}
+async function pkSend(body,done){
+  pkSay("Saving…");
+  try{ const r=await fetch("/api/partner/packages",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||"Couldn't save.");
+    if(ACCT&&ACCT.user) ACCT.user.packages=j.packages; pkLoad(); pkRender(); pkSay(done,"ok"); ordIncl(); renderScripts(); }
+  catch(e){ pkSay(e.message,"warn"); }
+}
+$$("#pkSeg button").forEach(b=>b.onclick=()=>{ PK_BRAND=b.dataset.v; pkSay(""); pkRender(); });
+$("#pkSave").onclick=()=>{ const d=PK_DRAFT[PK_BRAND], body={brand:PK_BRAND,packages:{}}; Object.keys(d).forEach(k=>{ body.packages[k]=d[k].map(x=>x.trim()).filter(Boolean); });
+  pkSend(body,`Saved. Your ${PK_BRAND==="rbs"?"business page":"sales page"} shows these lines now.`); };
+$("#pkReset").onclick=()=>{ if(!confirm(`Put the standard lines back on every ${PK_BRAND==="rbs"?"Reel Business Studio":"Reel Listing Studio"} package?`)) return; pkSend({brand:PK_BRAND,reset:true},"Back to the standard lines."); };
 function openTools(){
   const me=toolsMe(); $("#tmName").value=me.name; $("#tmPhone").value=fmtPhone(me.phone); $("#tmEmail").value=me.email; $("#tmP1").value=me.p1; $("#tmP2").value=me.p2; $("#tmP3").value=me.p3;
   const sel=$("#tmDemo"); if(!sel.options.length) DEMO_VIDEOS.forEach(v=>sel.add(new Option(v.t,v.id))); sel.value=me.demo;
   $("#tmLinkMode").value=me.linkMode;
-  loadOffer(); renderToolVideos(); renderScripts(); renderMyLink(); dlgOpen($("#toolsDlg"));
+  loadOffer(); pkOpen(); ordPkgs(); renderToolVideos(); renderScripts(); renderMyLink(); dlgOpen($("#toolsDlg"));
   if(ACCT&&ACCT.user&&ACCT.user.refCode) $('#toolsSeg button[data-v="link"]').click();
 }
 $("#toolsPill").onclick=openTools;
@@ -2810,9 +2888,28 @@ function showNewOrder(o){
 function startOrderFrom(l){
   $('#toolsSeg button[data-v="clients"]').click();
   $("#ordName").value=l.name||""; $("#ordPhone").value=l.phone||""; $("#ordEmail").value=l.email||""; $("#ordPkg").value=l.package||""; $("#ordForm").dataset.lead=l.id||"";
-  if(/business|restaurant|salon|barber|shop/i.test(l.package||"")) $("#ordBrand").value="rbs";
-  $("#ordName").focus();
+  if(/ \u00b7 |business|restaurant|salon|barber|shop/i.test(l.package||"")) $("#ordBrand").value="rbs";
+  ordPkgs(); $("#ordName").focus();
 }
+/* the package names for the product picked, and the check-mark lines the client's link will show for that package */
+const ORD_EXTRA={rls:[],rbs:["Business Reel","Monthly done-for-you"]};
+const pkKey=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function ordPkgs(){
+  const b=$("#ordBrand").value, dl=$("#ordPkgs"); dl.innerHTML="";
+  pkStd(b).map(p=>p.name).concat(ORD_EXTRA[b]||[]).forEach(n=>{ const o=document.createElement("option"); o.value=n; dl.appendChild(o); });
+  ordIncl();
+}
+function ordIncl(){
+  const b=$("#ordBrand").value, n=pkKey($("#ordPkg").value), box=$("#ordIncl");
+  const p=n?pkStd(b).find(x=>{ const k=pkKey(x.name); return n===k||n===x.id||n.startsWith(k+" "); }):null;
+  box.hidden=!p; box.textContent=""; if(!p) return;
+  const own=pkMine(b)[p.id], lines=own||p.items, h=document.createElement("div");
+  h.textContent=`Their link will list what's in the ${p.name}${own?" (your version)":""}:`;
+  const ul=document.createElement("ul"); lines.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
+  box.append(h,ul);
+}
+$("#ordBrand").addEventListener("change",ordPkgs);
+$("#ordPkg").addEventListener("input",ordIncl);
 $("#ordForm").addEventListener("submit",async e=>{
   e.preventDefault(); const st=$("#ordStatus");
   const body={brand:$("#ordBrand").value,name:$("#ordName").value.trim(),phone:$("#ordPhone").value.trim(),email:$("#ordEmail").value.trim(),business:$("#ordBiz").value.trim(),
@@ -2823,7 +2920,7 @@ $("#ordForm").addEventListener("submit",async e=>{
   const r=await fetch("/api/partner/orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
   if(!r.ok){ st.className="status bad"; st.textContent=j.error||"Couldn't create the client link."; return; }
   st.className="status ok"; st.textContent="Client link ready. Send it below.";
-  ["#ordName","#ordPhone","#ordEmail","#ordBiz","#ordPkg","#ordPrice"].forEach(x=>$(x).value=""); $("#ordPaid").checked=false; delete $("#ordForm").dataset.lead;
+  ["#ordName","#ordPhone","#ordEmail","#ordBiz","#ordPkg","#ordPrice"].forEach(x=>$(x).value=""); $("#ordPaid").checked=false; delete $("#ordForm").dataset.lead; ordIncl();
   showNewOrder(j); renderOrders();
 });
 async function orderAct(o,body,st){
