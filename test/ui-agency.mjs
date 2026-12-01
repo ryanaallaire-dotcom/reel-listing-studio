@@ -47,7 +47,8 @@ const open = async (label, w, h, mobile) => {
   await cdp("Page.navigate", { url: BASE + "/studio" }); await sleep(500);
   await waitFor(`document.readyState==="complete"&&window.__LR&&!document.querySelector("#toolsPill").hidden`, `${label}: the Studio to load signed in, with Agency tools`);
   await sleep(600);
-  await ev(`document.querySelector("#toolsPill").click();`);
+  const wide = await ev(`const W=document.documentElement.clientWidth, out=[]; for(const el of document.querySelectorAll("body *")){ const r=el.getBoundingClientRect(); if(r.width&&r.right>W+1&&getComputedStyle(el).position!=="fixed") out.push((el.id?"#"+el.id:el.tagName.toLowerCase()+"."+[...el.classList].join("."))+" right="+Math.round(r.right)); } return { iw: innerWidth, cw: W, sw: document.documentElement.scrollWidth, out: out.slice(0,12) };`);
+  check(`${label}: the Studio page itself, before Agency tools opens (width report)`, true, JSON.stringify(wide));
   await waitFor(`document.querySelector("#toolsDlg").open`, `${label}: Agency tools to open`);
   await ev(`document.querySelector('#toolsSeg button[data-v="scripts"]').click(); document.querySelector("#toolsDlg").scrollTop=0;`);
   await waitFor(`!document.querySelector("#toolsScripts").hidden && document.querySelector("#toolsScripts .tools-group")`, `${label}: the scripts to show`);
@@ -70,6 +71,8 @@ const run = async (label, w, h, mobile) => {
 
   await ev(`const f=document.querySelector("#toolsScripts .str-form"), w=f.querySelector('[data-k="who"]'), l=f.querySelector('[data-k="loc"]');
     w.value="reduced"; w.dispatchEvent(new Event("change",{bubbles:true})); l.value="Naples, FL"; l.dispatchEvent(new Event("input",{bubbles:true}));`);
+  await sleep(200);
+  await ev(`document.querySelector("#toolsScripts .str-form").scrollIntoView({block:"start"});`);
   await sleep(200);
   const p = await ev(`return document.querySelector("#toolsScripts .script pre").textContent;`);
   check(`${label}: picking Price-reduced listings and a city fills in the price-reduced prompt`, /^Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut/.test(p), p.slice(0, 160));
