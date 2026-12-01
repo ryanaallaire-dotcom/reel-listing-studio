@@ -118,11 +118,11 @@ try {
   await shot("03-window-looks");
   await ev(`document.querySelectorAll("#vsLooks button")[1].click(); return true;`); await sleep(200);
   d = await dlgState();
-  check("Bedroom: picking the flagged look warns and says Use it anyway", d.use === "Use it anyway" && /may have changed the room/.test(d.status) && /warn/.test(d.statusClass), JSON.stringify(d));
+  check("Bedroom: picking the flagged look warns and says Use it anyway", d.use === "Use it anyway" && /^This look may have changed the room/.test(d.status) && /warn/.test(d.statusClass), JSON.stringify(d));
   await shot("04-window-flagged");
   await ev(`document.querySelectorAll("#vsLooks button")[0].click(); return true;`); await sleep(150);
   d = await dlgState();
-  check("Bedroom: going back to the good look clears the warning", d.use === "Use this look" && !/may have changed/.test(d.status), JSON.stringify(d));
+  check("Bedroom: going back to the good look clears the warning", d.use === "Use this look" && /^1 look ready/.test(d.status) && /ok/.test(d.statusClass), JSON.stringify(d));
   await ev(`document.querySelector("#vsUse").click(); return true;`); await sleep(400);
   t = await tiles();
   check("Bedroom: Use closes the window and the tile shows STAGED with Change", !(await dlgState()).open && t[0].staged && t[0].btn === "Change", JSON.stringify(t));
@@ -174,10 +174,10 @@ try {
   // build the video (no AI motion, no render: this checks the shots and frames)
   await ev(`const S=window.__LR.S; S.o.clips=0; S.o.autoRender=false; document.querySelector("#go").click(); return true;`);
   await waitFor(`/Shots are ready|Done!/.test(document.querySelector("#goStatus").textContent)`, "the shots to be built", 60000);
-  const built = await ev(`const S=window.__LR.S; return S.photos.map(p=>({staged:window.__LR.vs.vsIs(p), w:p.staged?p.staged.width:0, cap:p.caption, style:p.vs&&p.vs.style, room:p.vs&&p.vs.room}));`);
+  const built = await ev(`const S=window.__LR.S; return S.photos.map(p=>({staged:window.__LR.vs.vsIs(p), w:p.staged?p.staged.width:0, cap:p.caption, kind:p.kind, style:p.vs&&p.vs.style, room:p.vs&&p.vs.room}));`);
   check("Video: built from all 5 photos, the 3 rooms use their staged looks", built.length === 5 && built.filter(b => b.staged).length === 3, JSON.stringify(built));
   const cards = await ev(`return [...document.querySelectorAll("#photos .ph")].map(e=>({badge:!!e.querySelector(".ph-badge.st"), btn:(e.querySelector(".ph-stage")||{}).textContent||null}));`);
-  check("Shots: staged rooms show the STAGED badge and Staged · compare or change", cards.filter(c => c.badge).length === 3 && cards.filter(c => c.btn === "Staged · compare or change").length === 3 && cards.filter(c => c.btn === "Stage this room (AI)").length === 2, JSON.stringify(cards));
+  check("Shots: staged rooms show the STAGED badge and Staged · compare or change; other rooms offer staging, exteriors don't", cards.every((c, i) => built[i].staged ? c.badge && c.btn === "Staged · compare or change" : !c.badge && c.btn === (built[i].kind === "ext" ? null : "Stage this room (AI)")) && cards.some(c => c.btn === "Stage this room (AI)"), JSON.stringify(cards) + " " + JSON.stringify(built.map(b => b.kind)));
   const box = await ev(`const b=document.querySelector("#stageBox"); return {hidden:b.hidden, text:document.querySelector("#stageBoxText").textContent, zip:!document.querySelector("#stageZip").disabled};`);
   check("Results: the MLS box says 3 rooms are staged and offers the ZIP", !box.hidden && /^3 rooms are virtually staged/.test(box.text) && box.zip, JSON.stringify(box));
   await ev(`document.querySelector("#photos").scrollIntoView({block:"start"}); return true;`); await sleep(300); await shot("08-shots");
@@ -216,23 +216,25 @@ try {
   await ev(`document.querySelectorAll("#photos .ph")[${li}].querySelector(".ph-stage").click(); return true;`); await waitFor(`document.querySelector("#stageDlg").open`, "a shot's staging window"); await sleep(300);
   d = await dlgState();
   check("Shot: reopening a staged shot shows its looks and Keep it empty", d.looks.length === 4 && d.empty, JSON.stringify(d));
-  await ev(`document.querySelector("#vsEmpty").click(); return true;`); await sleep(500);
+  await ev(`document.querySelector("#vsEmpty").click(); return true;`);
+  await waitFor(`!document.querySelector("#stageDlg").open&&/^2 rooms/.test(document.querySelector("#stageBoxText").textContent)`, "the shot to go back to empty");
   let after = await ev(`return {staged:window.__LR.S.photos.filter(p=>window.__LR.vs.vsIs(p)).length, box:document.querySelector("#stageBoxText").textContent};`);
   check("Shot: Keep it empty turns the shot back to the empty room", after.staged === 2 && /^2 rooms/.test(after.box), JSON.stringify(after));
   await ev(`document.querySelectorAll("#photos .ph")[${li}].querySelector(".ph-stage").click(); return true;`); await waitFor(`document.querySelector("#stageDlg").open`, "reopen shot"); await sleep(200);
   await ev(`const b=[...document.querySelectorAll("#vsLooks button")]; b[3].click(); return true;`); await sleep(150);
-  await ev(`document.querySelector("#vsUse").click(); return true;`); await sleep(600);
+  await ev(`document.querySelector("#vsUse").click(); return true;`);
+  await waitFor(`!document.querySelector("#stageDlg").open&&/^3 rooms/.test(document.querySelector("#stageBoxText").textContent)`, "the shot to be staged again");
   after = await ev(`return {staged:window.__LR.S.photos.filter(p=>window.__LR.vs.vsIs(p)).length, box:document.querySelector("#stageBoxText").textContent};`);
   check("Shot: picking another kept look stages it again, no credit used", after.staged === 3 && await credits() === 2, JSON.stringify(after));
 
   // a built shot that isn't an empty room: looks that don't line up are flagged, one free retry, then Use it anyway is offered
-  const pi = built.findIndex(b => !b.staged);
+  const pi = built.findIndex(b => !b.staged && b.kind !== "ext");
   await ev(`document.querySelectorAll("#photos .ph")[${pi}].querySelector(".ph-stage").click(); return true;`);
   await waitFor(`document.querySelector("#stageDlg").open&&document.querySelector("#vsBefore").getAttribute("src")`, "an ordinary shot's window");
   await ev(`document.querySelector("#vsGo").click(); return true;`);
   await waitLooks(4, "looks for the ordinary shot");
   d = await dlgState();
-  check("Shot: when every look moves the room, all are flagged and the warning stays", d.looks.length === 4 && d.looks.every(l => l.flag) && d.use === "Use it anyway" && /may have changed the room/.test(d.status), JSON.stringify(d));
+  check("Shot: when every look moves the room, all are flagged and the warning stays", d.looks.length === 4 && d.looks.every(l => l.flag) && d.use === "Use it anyway" && /^These looks may have changed the room/.test(d.status), JSON.stringify(d));
   check("Shot: that cost 1 credit (the second try was free)", await credits() === 1);
   await shot("12-window-all-flagged");
   await ev(`document.querySelector("#stageDlg").close(); return true;`);
@@ -249,7 +251,7 @@ try {
   const fr2 = await ev(`const L=window.__LR, seen=[], orig=CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText=function(t,...a){ seen.push(String(t)); return orig.call(this,t,...a); };
     const s=L.SEGS.find(s=>s.img&&L.vs.vsIs(s.img)&&s.type==="photo"); L.renderFrame(s.start+s.dur*.5); CanvasRenderingContext2D.prototype.fillText=orig; return seen.includes("VIRTUALLY STAGED");`);
   check("Restore: restored staged shots still carry the label", fr2);
-  const ui = await ev(`const i=window.__LR.S.photos.findIndex(p=>!window.__LR.vs.vsIs(p)); document.querySelectorAll("#photos .ph")[i].querySelector(".ph-stage").click(); await new Promise(r=>setTimeout(r,600)); document.querySelector("#vsGo").click(); await new Promise(r=>setTimeout(r,800)); return {plans:document.querySelector("#plansDlg").open, n:${falCalls.length}};`);
+  const ui = await ev(`const i=[...document.querySelectorAll("#photos .ph")].findIndex(e=>e.querySelector(".ph-stage")&&!e.querySelector(".ph-badge.st")); document.querySelectorAll("#photos .ph")[i].querySelector(".ph-stage").click(); await new Promise(r=>setTimeout(r,600)); document.querySelector("#vsGo").click(); await new Promise(r=>setTimeout(r,800)); return {plans:document.querySelector("#plansDlg").open, n:${falCalls.length}};`);
   check("No credits: pressing Stage opens the plans window and sends nothing", ui.plans && falCalls.length === ui.n, JSON.stringify(ui));
   await shot("13-no-credits");
 } catch (e) {
