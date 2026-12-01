@@ -64,6 +64,14 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   check("Agency tools: the rentals prompt fills in the location, who to find and how many",
     /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
     && /public business contact details/.test(a) && /leave a field blank rather than guess/.test(a), a.slice(0, 120));
+  check("Agency tools: the prompt asks for one genuine thing per host, worded with respect and never tied to the offer",
+    /• What I noticed: finish the sentence "While looking at your listings, I noticed\.\.\." with one genuine thing from the listing or host profile/.test(a)
+    && /no flattery or sales words/.test(a) && /never their personal social media/.test(a)
+    && /If it's personal, like adopting a child or charity work, mention it with real respect in a sentence or two and don't connect it to anything I'm offering\./.test(a)
+    && /If nothing genuine stands out, name something specific about the property instead\./.test(b));
+  check("Agency tools: the message to hosts opens with what you noticed, then says plainly why you're writing",
+    /Hi \[Host first name\],\\n\\nWhile looking at your listings, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make walkthrough videos/.test(ix)
+    && !/I came across \[property name\]/.test(ix) && !/you're into/i.test(ix) && /The opener comes from the What I noticed column/.test(ix));
   check("Agency tools: an empty or odd form still gives a usable prompt with placeholders",
     /^Find 25 short-term and vacation rentals in \[city, area or county, state\],/.test(b) && /hosts, owners and property management companies behind them/.test(b) && /^Find 25 .* in \[city, area or county, state\]/.test(c), b.slice(0, 120));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
