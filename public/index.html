@@ -376,8 +376,8 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .ba{position:relative;border-radius:12px;overflow:hidden;background:#0a0910;border:1px solid var(--line);aspect-ratio:3/2;--x:50%;user-select:none}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .ba .after{clip-path:inset(0 0 0 var(--x))}
-.ba .bar{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
-.ba .bar::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#120f18;font:700 18px/34px system-ui;text-align:center}
+.ba .vs-split{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
+.ba .vs-split::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#120f18;font:700 18px/34px system-ui;text-align:center}
 .ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .ba .tg{position:absolute;top:10px;padding:3px 9px;border-radius:6px;background:rgba(10,8,14,.75);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
 .ba .tg.l{left:10px} .ba .tg.r{right:10px;background:var(--gold);color:#120f18}
@@ -531,7 +531,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           <img id="vsBefore" alt="The original photo">
           <img id="vsAfter" class="after" alt="The staged look" hidden>
           <span class="tg l" id="vsTagL">Original</span><span class="tg r" id="vsTagR" hidden>Staged</span>
-          <div class="bar" id="vsBar" hidden></div>
+          <div class="vs-split" id="vsBar" hidden></div>
           <input type="range" id="vsSlide" min="0" max="100" value="50" aria-label="Slide to compare the original and the staged look" hidden>
           <div class="wait" id="vsWait" hidden><div class="sp"></div><b id="vsWaitText">Staging this room…</b><small>About 30 to 60 seconds. You can close this and keep working.</small></div>
         </div>
