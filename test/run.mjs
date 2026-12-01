@@ -741,7 +741,7 @@ const Sp = 18932; const ss = await startServer(Sp, { FAL_KEY: "fal-test", FAL_QU
   const fid = (await f.json()).id; let fs2; for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 60)); fs2 = await (await api(Sp, `/api/stage/${fid}`, undefined, { as: "u" })).json(); if (fs2.status === "failed") break; }
   check("Staging: a failed room explains itself and refunds the credit", fs2.status === "failed" && /credit was not used/.test(fs2.error) && await credOf() === 1, `${fs2.error} credits=${await credOf()}`);
   const lim = await postAs(Sp, "u", "/api/stage", { image: jpg, style: "modern", room: "living" });
-  check("Staging: hourly limit per account, checked before any credit is used", lim.status === 429 && await credOf() === 1, lim.status);
+  check("Staging: hourly limit per account, and the credit comes back", lim.status === 429 && /credit was not used/.test((await lim.json()).error) && await credOf() === 1, lim.status);
   const adm = await postAs(Sp, "default", "/api/stage", { image: jpg, style: "luxury", room: "dining", aspect: "4:3" });
   check("Staging: the owner stages without credits", adm.status === 200);
   const gone = await api(Sp, "/api/stage/00000000-0000-0000-0000-000000000000", undefined, { as: "u" });

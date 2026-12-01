@@ -19,7 +19,7 @@ import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
 import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
-import { startStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
+import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
 import { termsPage } from "./lib/agreement.js";
@@ -472,14 +472,17 @@ export const server = http.createServer(async (req, res) => {
       const user = needUser(req), owner = "u" + user.id;
       if (req.method === "POST" && u.pathname === "/api/stage") {
         if (!stagingEnabled()) return json(res, 404, { error: "Virtual staging isn't set up on this server." });
-        const body = await readJson(req, 8e6);
+        const body = (await readJson(req, 8e6)) || {};
         const host = String(req.headers["x-forwarded-host"] || req.headers.host || "");
         const publicBase = process.env.PUBLIC_URL || (process.env.TRUST_PROXY === "1" && /^[\w.-]+(:\d+)?$/.test(host) ? `${String(req.headers["x-forwarded-proto"] || "http").split(",")[0]}://${host}` : "");
         // one free second try when every look of a paid job changed the room's shape (the Studio checks each look)
+        checkStaging(body);     // a wrong style, room or file is refused before anything is charged or counted
         const retryOf = body.retryOf ? freeRetryOf(body.retryOf, owner) : null;
         if (body.retryOf && !retryOf) return json(res, 409, { error: "That room has already had its free second try. Stage it again to try another look (1 AI credit)." });
-        if (!acct.isAdmin(user) && !allow(owner, stageHits, user.partner ? STAGES_PER_HOUR * 4 : STAGES_PER_HOUR)) return json(res, 429, { error: `You've staged ${STAGES_PER_HOUR} rooms this hour. Wait a bit, then try again.` });
         const charge = retryOf ? null : acct.spend(user.id, 1, "ai_stage", crypto.randomUUID());
+        if (!acct.isAdmin(user) && !allow(owner, stageHits, user.partner ? STAGES_PER_HOUR * 4 : STAGES_PER_HOUR)) {
+          if (charge) acct.refund(user.id, charge, "stage_refund", "limit-" + crypto.randomUUID());
+          return json(res, 429, { error: `You've staged ${STAGES_PER_HOUR} rooms this hour. Wait a bit, then try again. Your credit was not used.` }); }
         let id;
         try { id = startStaging(body, owner, { publicBase, retryOf, onFail: charge ? jid => acct.refund(user.id, charge, "stage_refund", jid) : null }); }
         catch (e) { if (charge) acct.refund(user.id, charge, "stage_refund", "start-" + crypto.randomUUID()); throw e; }
