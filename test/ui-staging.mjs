@@ -255,7 +255,7 @@ try {
 
   step('out of credits');
   // out of credits: the plans window opens instead of a request
-  await api("/api/account/admin", { email: "agent@test.com", credits: 0 });
+  await api("/api/account/admin", { email: "agent@test.com", credits: -100 });     // takes the rest away
   await sleep(2500);     // the Studio saves the session a moment after each change
   step("reload");
   await go(BASE + "/studio");
@@ -267,7 +267,7 @@ try {
     const s=L.SEGS.find(s=>s.img&&L.vs.vsIs(s.img)&&s.type==="photo"); L.renderFrame(s.start+s.dur*.5); CanvasRenderingContext2D.prototype.fillText=orig; return seen.includes("VIRTUALLY STAGED");`);
   check("Restore: restored staged shots still carry the label", fr2);
   const ui = await ev(`const i=[...document.querySelectorAll("#photos .ph")].findIndex(e=>e.querySelector(".ph-stage")&&!e.querySelector(".ph-badge.st")); document.querySelectorAll("#photos .ph")[i].querySelector(".ph-stage").click(); await new Promise(r=>setTimeout(r,600)); document.querySelector("#vsGo").click(); await new Promise(r=>setTimeout(r,800)); return {plans:document.querySelector("#plansDlg").open, n:${falCalls.length}};`);
-  check("No credits: pressing Stage opens the plans window and sends nothing", ui.plans && falCalls.length === ui.n, JSON.stringify(ui));
+  check("No credits: pressing Stage opens the buy-more window and sends nothing", ui.plans && falCalls.length === ui.n && await credits() === 0, JSON.stringify(ui));
   await shot("13-no-credits");
 } catch (e) {
   check("the walk-through finished", false, e.stack || e.message);
