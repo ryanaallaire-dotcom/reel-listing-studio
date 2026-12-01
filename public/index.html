@@ -1329,22 +1329,33 @@ function vsGray(src,w){
   return {a,w,h};
 }
 // Did the model keep the room? Staging adds furniture low in the frame, so the top quarter (ceiling, upper walls,
-// window and door tops, light fixtures) should match the original. A redrawn or re-framed room fails this.
+// window and door tops, light fixtures) should match the original. A redrawn or re-framed room fails this, and so does
+// a wall or ceiling line the model added there.
 function vsFraming(orig,staged){
   if(Math.abs(Math.log((orig.width/orig.height)/(staged.width/staged.height)))>.03) return {ok:false,why:"shape"};
   const A=vsGray(orig,96), B=vsGray(staged,96), rows=Math.floor(Math.min(A.h,B.h)*.25), n=rows*96;
   let ma=0, mb=0; for(let i=0;i<n;i++){ ma+=A.a[i]; mb+=B.a[i]; } ma/=n; mb/=n;
   let sab=0, saa=0, sbb=0, mad=0; for(let i=0;i<n;i++){ const x=A.a[i]-ma, y=B.a[i]-mb; sab+=x*y; saa+=x*x; sbb+=y*y; mad+=Math.abs(A.a[i]-B.a[i]); }
   const ncc=sab/Math.sqrt(saa*sbb+1e-9), sd=Math.sqrt(saa/n); mad/=n;
-  if(sd<.02) return {ok:mad<.06,ncc,mad,flat:true};      // a plain ceiling: compare brightness instead
   const edges=x=>{ const {a,w,h}=x, e=new Float32Array(w*h); for(let y=1;y<h-1;y++) for(let i=1;i<w-1;i++){ const k=y*w+i; e[k]=Math.hypot(a[k+1]-a[k-1],a[k+w]-a[k-w]); } return e; };
-  const C=vsGray(orig,160), D=vsGray(staged,160), r2=Math.floor(Math.min(C.h,D.h)*.25), E1=edges(C), E2=edges(D), w=160;
+  const C=vsGray(orig,160), D=vsGray(staged,160), hh=Math.min(C.h,D.h), r2=Math.floor(hh*.25), E1=edges(C), E2=edges(D), w=160;
+  // A long new line high in the frame that the original doesn't have means the room itself changed (a wall moved in,
+  // a soffit added). Wall art and tall furniture only reach the lower part of this band.
+  const isNew=k=>{ if(E2[k]<=.08) return false; const y=(k/w)|0, x=k-y*w;
+    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const yy=y+dy, xx=x+dx; if(yy>=0&&yy<hh&&xx>=0&&xx<w&&E1[yy*w+xx]>.04) return false; } return true; };
+  const seen=new Uint8Array(w*r2); let line=0;
+  for(let k0=0;k0<w*r2;k0++){ if(seen[k0]||!isNew(k0)) continue; seen[k0]=1; const st=[k0]; let y0=r2, y1=-1;
+    while(st.length){ const k=st.pop(), y=(k/w)|0, x=k-y*w; if(y<y0) y0=y; if(y>y1) y1=y;
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const yy=y+dy, xx=x+dx; if(yy<0||yy>=r2||xx<0||xx>=w) continue; const kk=yy*w+xx; if(!seen[kk]&&isNew(kk)){ seen[kk]=1; st.push(kk); } } }
+    if(y0<r2/2&&y1-y0+1>line) line=y1-y0+1; }
+  const lineOk=line<Math.max(6,Math.ceil(r2*.35));
+  if(sd<.02) return {ok:mad<.06&&lineOk,ncc,mad,line,flat:true};      // a plain ceiling: compare brightness instead
   let tot=0, hit=0;
   for(let y=0;y<r2;y++) for(let x=0;x<w;x++){ const k=y*w+x; if(E1[k]<=.08) continue; tot++;
     if(E2[k]>.05||(x>0&&E2[k-1]>.05)||(x<w-1&&E2[k+1]>.05)||(y>0&&E2[k-w]>.05)||(y<r2-1&&E2[k+w]>.05)) hit++; }
   const rec=tot?hit/tot:1;
-  if(tot<20) return {ok:ncc>=.75,ncc,rec};
-  return {ok:rec>=.85&&ncc>=.75,ncc,rec};
+  if(tot<20) return {ok:ncc>=.75&&lineOk,ncc,rec,line};
+  return {ok:rec>=.85&&ncc>=.75&&lineOk,ncc,rec,line};
 }
 // the photo sent for staging, as a JPEG under the server's size cap (a very detailed photo is saved a little smaller)
 function vsJpeg(c){ let u=""; for(const q of [.9,.82,.72,.6]){ u=c.toDataURL("image/jpeg",q); if(u.length<=5.2e6) break; } return u; }
@@ -1422,8 +1433,8 @@ function vsRender(){
   // a flagged look always shows why, unless an error needs saying; otherwise the last message stands
   const st=$("#vsStatus"), warn=look&&!look.check.ok&&!run&&!/bad/.test(STG.msg.cls);
   st.className=warn?"status warn":STG.msg.cls;
-  st.textContent=!warn?STG.msg.text:L.every(l=>!l.check.ok)?"These looks may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare them carefully before you use one, or try another look."
-    :"This look may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use it.";
+  st.textContent=!warn?STG.msg.text:L.every(l=>!l.check.ok)?"These looks may have changed the room itself (a wall, the ceiling or the top of a window or door doesn't line up with the original). Compare them carefully before you use one, or try another look."
+    :"This look may have changed the room itself (a wall, the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use it.";
 }
 async function vsRun(){
   const subj=STG.subj, key=vsKey(subj); if(!subj||VS_RUN.get(key)) return;
