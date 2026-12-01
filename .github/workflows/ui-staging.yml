@@ -14,6 +14,27 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: google-chrome --version
+      - name: Download the full-size test photos and looks
+        run: |
+          mkdir -p ui-out/hd && cd ui-out/hd
+          B=https://v3b.fal.media/files/b
+          while read n u; do curl -fsSL --retry 3 -o "$n.jpg" "$B/$u" || echo "could not download $n"; done <<'LIST'
+          living-empty 0ab4b584/1F0y3mMY7MI-9bmPnT3CW_QJc63rz6.jpg
+          living-transitional 0ab4b59f/BPC3qIEbU-TsP-0lk3sVT_UdFFTP2S.jpg
+          bedroom-empty 0ab4b584/bZqkr10NHARZmMsJtMT_c_hgowULlG.jpg
+          bedroom-farmhouse-1 0ab4b59f/4oNJ7_9eCFg2z-fMAFENd_h18Lj6PQ.jpg
+          bedroom-farmhouse-2 0ab4b59f/1T616jS2GpUl2ACjAYJhA_r7FDIa1w.jpg
+          bedroom-coastal-1 0ab4b612/A9sawtk9zH3iwhLiBzU8m_Jcb4qn0b.jpg
+          bedroom-coastal-2 0ab4b612/E0XvgxzAxn9eL8G-a8AoK_0IWmQbqI.jpg
+          dining-empty 0ab4b584/uPW6aLb--5FDfq96DLyGA_STeZWkYc.jpg
+          dining-modern-1 0ab4b612/N7EKPKCzivf97KTT1nHHO_7ZP3uAo9.jpg
+          dining-modern-2 0ab4b612/KLe5rwmqoJomlaygvEyZi_1Nx6WjzA.jpg
+          basement-empty 0ab4b584/80eHbjuZ-9L--jonfV377_mMU9zay0.jpg
+          basement-farmhouse-1 0ab4b612/XezlPvDV0tqI86kCVfIwZ_Giu29vEe.jpg
+          basement-farmhouse-2 0ab4b612/3dD1ExqiOw3gt2mNTV83H_vMxwEZjg.jpg
+          caught-bedroom 0ab4b58c/i3wipyhGln8dkNHEI1MKq_y3vw06Da.jpg
+          LIST
+          ls -la
       - run: node test/ui-staging.mjs
         timeout-minutes: 6
         env: { UI_OUT: ui-out }

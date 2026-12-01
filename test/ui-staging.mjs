@@ -29,7 +29,7 @@ const fal = http.createServer(async (req, res) => {
     else if (room === "dining room") looks = ["look-dining-a", "look-dining-b"];
     else looks = ["look-dining-a", "look-dining-b"];      // anything else: looks that don't line up with the photo
     const id = "q" + (++nreq); jobs[id] = looks;
-    falCalls.push({ url: req.url, room, aspect: j.aspect_ratio, num: j.num_images, res: j.resolution, fmt: j.output_format, img: String(j.image_urls?.[0]).slice(0, 23), style: String(j.prompt).slice(0, 400), id });
+    falCalls.push({ url: req.url, room, aspect: j.aspect_ratio, num: j.num_images, res: j.resolution, fmt: j.output_format, img: String(j.image_urls?.[0]).slice(0, 23), imgLen: String(j.image_urls?.[0]).length, style: String(j.prompt).slice(0, 400), id });
     return send({ request_id: id, status_url: `http://127.0.0.1:${FALP}/st/${id}`, response_url: `http://127.0.0.1:${FALP}/res/${id}` });
   }
   let m;
@@ -252,6 +252,40 @@ try {
   await ev(`document.querySelector("#stageDlg").close(); return true;`);
   const still = await ev(`return window.__LR.vs.vsIs(window.__LR.S.photos[${pi}]);`);
   check("Shot: closing without Use leaves the photo as it was", still === false);
+
+  step('full-size photos');
+  // full-size listing photos: the framing check on real looks, and the upload stays under the server's cap
+  const HD = path.join(OUT, "hd"), hdNames = fs.existsSync(HD) ? fs.readdirSync(HD).filter(f => f.endsWith(".jpg")).sort() : [];
+  check("Full-size: the test photos downloaded", hdNames.length === 14, hdNames.join(","));
+  await ev(`const i=document.createElement("input"); i.type="file"; i.multiple=true; i.id="hdIn"; i.hidden=true; document.body.append(i); return true;`);
+  await setFiles("#hdIn", hdNames.map(f => path.join(HD, f)));
+  const hd = await ev(`const V=window.__LR.vs, F={}; for(const f of document.querySelector("#hdIn").files) F[f.name.replace(".jpg","")]=f;
+    const canv=async n=>bmpToCanvas(await decodeBitmap(F[n]),MAXSIDE), out={pairs:[],sizes:{}};
+    for(const room of ["living","bedroom","dining","basement"]){
+      const e=await canv(room+"-empty"), crop=V.vsCrop(e); out.sizes[room]={w:e.width,h:e.height,crop:crop.canvas.width+"x"+crop.canvas.height,aspect:crop.aspect,len:V.vsJpeg(crop.canvas).length};
+      for(const n of Object.keys(F).filter(k=>k.startsWith(room+"-")&&k!==room+"-empty").concat(room==="bedroom"?["caught-bedroom"]:[])){
+        const c=await canv(n), r=V.vsFraming(crop.canvas,c); out.pairs.push({n,ok:r.ok,ncc:+(r.ncc||0).toFixed(3),rec:+(r.rec||0).toFixed(3),w:c.width,h:c.height}); } }
+    // worst case: a photo that is pure noise, the hardest kind to compress
+    const z=mk(3000,2000), g=z.getContext("2d"), im=g.createImageData(3000,2000); for(let k=0;k<im.data.length;k++) im.data[k]=(k%4===3)?255:(Math.random()*256)|0; g.putImageData(im,0,0);
+    const zc=V.vsCrop(z); out.noise={len:V.vsJpeg(zc.canvas).length, at90:zc.canvas.toDataURL("image/jpeg",.9).length};
+    return out;`);
+  console.log("full-size:", JSON.stringify(hd));
+  const bad = hd.pairs.filter(p => p.n === "caught-bedroom"), good = hd.pairs.filter(p => p.n !== "caught-bedroom");
+  check("Full-size: every good look passes the framing check", good.length === 9 && good.every(p => p.ok), JSON.stringify(good));
+  check("Full-size: the look that redrew the bedroom is flagged", bad.length === 1 && !bad[0].ok, JSON.stringify(bad));
+  check("Full-size: each photo is sent at 2048 px in its own shape, under the cap", Object.values(hd.sizes).every(z => z.crop === "2048x1365" && z.aspect === "3:2" && z.len < 5.2e6), JSON.stringify(hd.sizes));
+  check("Full-size: even a photo of pure noise is saved small enough to send", hd.noise.len <= 5.2e6, JSON.stringify(hd.noise));
+  // stage a full-size photo for real (uses the last credit)
+  const before = falCalls.length;
+  await ev(`await window.__LR.vs.vsOpen({file:[...document.querySelector("#hdIn").files].find(f=>f.name==="basement-empty.jpg")}); return true;`);
+  await waitFor(`document.querySelector("#stageDlg").open&&document.querySelector("#vsBefore").getAttribute("src")`, "the full-size photo's window");
+  d = await dlgState();
+  await ev(`document.querySelector("#vsGo").click(); return true;`);
+  await waitLooks(2, "looks for the full-size photo");
+  const big = falCalls.slice(before);
+  const d2 = await dlgState();
+  check("Full-size: a real-size basement photo is accepted and staged (room guessed: basement)", d.room === "basement" && big.length >= 1 && big[0].room === "finished basement" && big[0].img === "data:image/jpeg;base64," && big[0].imgLen > 200000 && big[0].imgLen < 5.2e6 && d2.looks.length >= 2 && !/bad/.test(d2.statusClass), JSON.stringify({ room: d.room, calls: big.map(c => ({ room: c.room, len: c.imgLen })), status: d2.status }));
+  await ev(`document.querySelector("#stageDlg").close(); return true;`);
 
   step('out of credits');
   // out of credits: the plans window opens instead of a request
