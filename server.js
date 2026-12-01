@@ -19,6 +19,7 @@ import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
 import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
+import { startStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
 import { termsPage } from "./lib/agreement.js";
@@ -34,6 +35,7 @@ const CACHE_HOURS = +process.env.CACHE_HOURS || 24;
 const AI_PER_HOUR = +process.env.AI_PER_HOUR || 60;            // per visitor
 const CLIPS_PER_HOUR = +process.env.CLIPS_PER_HOUR || 30;       // per visitor — each clip costs you money
 const MAX_CLIPS_PER_VIDEO = +process.env.MAX_CLIPS_PER_VIDEO || 6;
+const STAGES_PER_HOUR = +process.env.STAGES_PER_HOUR || 40;     // per account — each staged room costs you money
 const DEPTH_MODEL = path.join(DIR, "public", "models", "depth_q8.onnx");
 const STATIC = { "/vendor/": path.join(DIR, "public", "vendor"), "/models/": path.join(DIR, "public", "models"), "/media/": path.join(DIR, "public", "media") };
 const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".onnx": "application/octet-stream", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
@@ -108,6 +110,7 @@ function sendFileRange(req, res, file, type, cache) {
 const page = () => { const body = fs.readFileSync(STUDIO, "utf8"); return /^<!doctype/i.test(body) ? body : SKELETON_HEAD + body + "</body></html>"; };
 
 // --- small in-memory helpers (fine for one server; use Redis if you run several) ---
+const stageHits = new Map();
 const hits = new Map(), aiHits = new Map(), clipHits = new Map(), authHits = new Map(); const shortHits = new Map(); const chatHits = new Map(), chatDay = { d: "", n: 0 };
 const reloadHits = new Map(), emailHits = new Map(), leadHits = new Map(), orderHits = new Map();
 const AUTH_PER_IP = +process.env.AUTH_PER_IP || 300;   // a workshop room shares one Wi-Fi address
@@ -449,13 +452,45 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && u.pathname === "/api/health") {
       return json(res, 200, { emailOn: emailEnabled(), publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, "") || null, ok: true, service: "reel-listing", import: true, provider: providerInfo() || "none", keyRequired: false, accounts: true, accountsSaved: acct.dbPersistent(), payments: paypalEnabled(), ai: aiEnabled(),
-        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL) });
+        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
+        staging: stagingEnabled() ? { styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.name])), rooms: Object.fromEntries(Object.entries(ROOMS).map(([k, v]) => [k, v.name])) } : null });
     }
     if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/api/clip-src/")) {      // the photo fal downloads; unguessable, expires in 30 min
       const tok = u.pathname.slice(14).replace(/\.(jpg|png|webp)$/, "");
       const e = /^[0-9a-f]{48}$/.test(tok) && clipSource(tok);
       if (!e) return json(res, 404, { error: "Not found." });
       res.writeHead(200, { "content-type": e.type, "content-length": e.buf.length, "cache-control": "private, max-age=1800" }); return res.end(e.buf);
+    }
+    if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/api/stage-src/")) {      // the photo fal downloads; unguessable, expires in 30 min
+      const tok = u.pathname.slice(15).replace(/\.(jpg|png|webp)$/, "");
+      const e = /^[0-9a-f]{48}$/.test(tok) && stageSource(tok);
+      if (!e) return json(res, 404, { error: "Not found." });
+      res.writeHead(200, { "content-type": e.type, "content-length": e.buf.length, "cache-control": "private, max-age=1800" }); return res.end(e.buf);
+    }
+    // Virtual staging: 1 AI credit per room (the agent gets a few looks to pick from), refunded if it fails
+    if (u.pathname === "/api/stage" || u.pathname.startsWith("/api/stage/")) {
+      const user = needUser(req), owner = "u" + user.id;
+      if (req.method === "POST" && u.pathname === "/api/stage") {
+        if (!stagingEnabled()) return json(res, 404, { error: "Virtual staging isn't set up on this server." });
+        const body = await readJson(req, 8e6);
+        const host = String(req.headers["x-forwarded-host"] || req.headers.host || "");
+        const publicBase = process.env.PUBLIC_URL || (process.env.TRUST_PROXY === "1" && /^[\w.-]+(:\d+)?$/.test(host) ? `${String(req.headers["x-forwarded-proto"] || "http").split(",")[0]}://${host}` : "");
+        // one free second try when every look of a paid job changed the room's shape (the Studio checks each look)
+        const retryOf = body.retryOf ? freeRetryOf(body.retryOf, owner) : null;
+        if (body.retryOf && !retryOf) return json(res, 409, { error: "That room has already had its free second try. Stage it again to try another look (1 AI credit)." });
+        if (!acct.isAdmin(user) && !allow(owner, stageHits, user.partner ? STAGES_PER_HOUR * 4 : STAGES_PER_HOUR)) return json(res, 429, { error: `You've staged ${STAGES_PER_HOUR} rooms this hour. Wait a bit, then try again.` });
+        const charge = retryOf ? null : acct.spend(user.id, 1, "ai_stage", crypto.randomUUID());
+        let id;
+        try { id = startStaging(body, owner, { publicBase, retryOf, onFail: charge ? jid => acct.refund(user.id, charge, "stage_refund", jid) : null }); }
+        catch (e) { if (charge) acct.refund(user.id, charge, "stage_refund", "start-" + crypto.randomUUID()); throw e; }
+        return json(res, 200, { id, free: !!retryOf, credits: acct.publicUser(acct.getUser(user.id)).credits });
+      }
+      const m = u.pathname.match(/^\/api\/stage\/([0-9a-f-]{36})(?:\/([0-3])\.jpg)?$/);
+      if (req.method === "GET" && m) {
+        if (m[2] !== undefined) { const f = stageImage(m[1], +m[2], owner); res.writeHead(200, { "content-type": "image/jpeg", "content-length": f.size, "cache-control": "private, no-store" }); return fs.createReadStream(f.file).pipe(res); }
+        return json(res, 200, stageStatus(m[1], owner));
+      }
+      return json(res, 404, { error: "Not found." });
     }
     if (u.pathname.startsWith("/api/clips")) {
       const user = needUser(req), owner = "u" + user.id;
