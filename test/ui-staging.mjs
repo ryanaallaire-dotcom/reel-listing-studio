@@ -260,13 +260,13 @@ try {
   await ev(`const i=document.createElement("input"); i.type="file"; i.multiple=true; i.id="hdIn"; i.hidden=true; document.body.append(i); return true;`);
   await setFiles("#hdIn", hdNames.map(f => path.join(HD, f)));
   const hd = await ev(`const V=window.__LR.vs, F={}; for(const f of document.querySelector("#hdIn").files) F[f.name.replace(".jpg","")]=f;
-    const canv=async n=>bmpToCanvas(await decodeBitmap(F[n]),MAXSIDE), out={pairs:[],sizes:{}};
+    const canv=async n=>{ const b=await createImageBitmap(F[n]), k=Math.min(1,3000/Math.max(b.width,b.height)), c=document.createElement("canvas"); c.width=Math.round(b.width*k); c.height=Math.round(b.height*k); const g=c.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(b,0,0,c.width,c.height); return c; }, out={pairs:[],sizes:{}};
     for(const room of ["living","bedroom","dining","basement"]){
       const e=await canv(room+"-empty"), crop=V.vsCrop(e); out.sizes[room]={w:e.width,h:e.height,crop:crop.canvas.width+"x"+crop.canvas.height,aspect:crop.aspect,len:V.vsJpeg(crop.canvas).length};
       for(const n of Object.keys(F).filter(k=>k.startsWith(room+"-")&&k!==room+"-empty").concat(room==="bedroom"?["caught-bedroom"]:[])){
         const c=await canv(n), r=V.vsFraming(crop.canvas,c); out.pairs.push({n,ok:r.ok,ncc:+(r.ncc||0).toFixed(3),rec:+(r.rec||0).toFixed(3),w:c.width,h:c.height}); } }
     // worst case: a photo that is pure noise, the hardest kind to compress
-    const z=mk(3000,2000), g=z.getContext("2d"), im=g.createImageData(3000,2000); for(let k=0;k<im.data.length;k++) im.data[k]=(k%4===3)?255:(Math.random()*256)|0; g.putImageData(im,0,0);
+    const z=Object.assign(document.createElement("canvas"),{width:3000,height:2000}), g=z.getContext("2d"), im=g.createImageData(3000,2000); for(let k=0;k<im.data.length;k++) im.data[k]=(k%4===3)?255:(Math.random()*256)|0; g.putImageData(im,0,0);
     const zc=V.vsCrop(z); out.noise={len:V.vsJpeg(zc.canvas).length, at90:zc.canvas.toDataURL("image/jpeg",.9).length};
     return out;`);
   console.log("full-size:", JSON.stringify(hd));
