@@ -256,7 +256,7 @@ try {
   step('full-size photos');
   // full-size listing photos: the framing check on real looks, and the upload stays under the server's cap
   const HD = path.join(OUT, "hd"), hdNames = fs.existsSync(HD) ? fs.readdirSync(HD).filter(f => f.endsWith(".jpg")).sort() : [];
-  check("Full-size: the test photos downloaded", hdNames.length === 14, hdNames.join(","));
+  check("Full-size: the test photos downloaded", hdNames.length === 24, hdNames.join(","));
   await ev(`const i=document.createElement("input"); i.type="file"; i.multiple=true; i.id="hdIn"; i.hidden=true; document.body.append(i); return true;`);
   await setFiles("#hdIn", hdNames.map(f => path.join(HD, f)));
   const hd = await ev(`const V=window.__LR.vs, F={}; for(const f of document.querySelector("#hdIn").files) F[f.name.replace(".jpg","")]=f;
@@ -271,7 +271,7 @@ try {
     return out;`);
   console.log("full-size:", JSON.stringify(hd));
   const bad = hd.pairs.filter(p => p.n === "caught-bedroom"), good = hd.pairs.filter(p => p.n !== "caught-bedroom");
-  check("Full-size: every good look passes the framing check", good.length === 9 && good.every(p => p.ok), JSON.stringify(good));
+  check("Full-size: every good look passes the framing check", good.length === 19 && good.every(p => p.ok), JSON.stringify(good));
   check("Full-size: the look that redrew the bedroom is flagged", bad.length === 1 && !bad[0].ok, JSON.stringify(bad));
   check("Full-size: each photo is sent at 2048 px in its own shape, under the cap", Object.values(hd.sizes).every(z => z.crop === "2048x1365" && z.aspect === "3:2" && z.len < 5.2e6), JSON.stringify(hd.sizes));
   check("Full-size: even a photo of pure noise is saved small enough to send", hd.noise.len <= 5.2e6, JSON.stringify(hd.noise));

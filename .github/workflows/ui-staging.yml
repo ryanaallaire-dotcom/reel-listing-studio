@@ -33,6 +33,16 @@ jobs:
           basement-farmhouse-1 0ab4b612/XezlPvDV0tqI86kCVfIwZ_Giu29vEe.jpg
           basement-farmhouse-2 0ab4b612/3dD1ExqiOw3gt2mNTV83H_vMxwEZjg.jpg
           caught-bedroom 0ab4b58c/i3wipyhGln8dkNHEI1MKq_y3vw06Da.jpg
+          basement-v3-1 0ab4b6e3/770DJL4J2pSMjJtNgSFT8_b4V9rbeK.jpg
+          basement-v3-2 0ab4b6e3/HHIEHOox6HjTt32gxxGUF_KrR5KJli.jpg
+          basement-v3-3 0ab4b6e3/TIHW0U1Pm8ugLj89PKjVM_6asABIy1.jpg
+          basement-v3-4 0ab4b6e3/e6WVHVKky9OTUxgzJmGA5_ACkFaufQ.jpg
+          living-v3-1 0ab4b6e5/TeP-QAGQjlTUJOYZ9bUpY_RaoEDM4M.jpg
+          living-v3-2 0ab4b6e5/X83uMUJ7aghsT-xHt9Pw3_Y3M1dIi9.jpg
+          bedroom-v3-1 0ab4b6e5/rTvyx9Z0XUxwtGkwZRBnY_Ga4X75dB.jpg
+          bedroom-v3-2 0ab4b6e5/3Aapxrat0JuepayZoZFDa_hSSNdxmW.jpg
+          dining-v3-1 0ab4b6e5/F08L7RhoiAQtGbc7FdkMc_e2ZnYH0o.jpg
+          dining-v3-2 0ab4b6e5/UDFXMkIusdRVwCEkjGFf9_K1Pop27K.jpg
           LIST
           ls -la
       - run: node test/ui-staging.mjs
