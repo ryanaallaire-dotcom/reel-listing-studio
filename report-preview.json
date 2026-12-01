@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "name": "computer: the preview shows every group, the playbook included",
+      "ok": true,
+      "detail": "{\"g\":7,\"cards\":43}"
+    },
+    {
+      "name": "computer: Who to find has all 8 choices",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "computer: all 4 screenshots load",
+      "ok": true,
+      "detail": "[true,true,true,true]"
+    },
+    {
+      "name": "computer: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"sw\":1265,\"iw\":1280}"
+    },
+    {
+      "name": "computer: the form fills in the verified prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or "
+    },
+    {
+      "name": "computer: Go to the playbook jumps to it",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone: the preview shows every group, the playbook included",
+      "ok": true,
+      "detail": "{\"g\":7,\"cards\":43}"
+    },
+    {
+      "name": "phone: Who to find has all 8 choices",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "phone: all 4 screenshots load",
+      "ok": true,
+      "detail": "[true,true,true,true]"
+    },
+    {
+      "name": "phone: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"sw\":454,\"iw\":454}"
+    },
+    {
+      "name": "phone: the form fills in the verified prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or "
+    },
+    {
+      "name": "phone: Go to the playbook jumps to it",
+      "ok": false,
+      "detail": "139"
+    },
+    {
+      "name": "no page errors in the preview",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

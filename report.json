@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "name": "signed in as the owner",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "computer: the Studio page itself, before Agency tools opens (width report)",
+      "ok": true,
+      "detail": "{\"iw\":1280,\"cw\":1265,\"sw\":1265,\"out\":[]}"
+    },
+    {
+      "name": "computer: the lead finder is still the first group at the top of the scripts",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | ✅ Verified price-cut playbook, from William Donahue (ProsperousDad Consulting)"
+    },
+    {
+      "name": "computer: its Step 1 card comes first, and it is still the only Step 1 on the page",
+      "ok": true,
+      "detail": "Step 1: fill in your details, then copy the prompt into Grok, Duet, Muse or your AI tool of choice"
+    },
+    {
+      "name": "computer: Who to find keeps every choice and adds William's three verified searches in their own section",
+      "ok": true,
+      "detail": "agents=Real estate agents|reduced=Price-reduced listings ($500K+)|hosts=Short-term & vacation rental hosts|managers=Property management companies|biz=Local business owners|verified=Price-reduced, fully verified|dom=Long days on market, verified|newlist=New listings, last 7 days / William Donahue's verified playbook:3"
+    },
+    {
+      "name": "computer: the playbook is its own group, right after the price-reduced messages and before Phone calls",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | ✅ Verified price-cut playbook, from William Donahue (ProsperousDad Consulting) | 📞 Phone calls | Text messages | Emails | Facebook Messenger & Instagram DMs"
+    },
+    {
+      "name": "computer: the playbook shows its 16 cards, each with a Copy button and nothing left unfilled",
+      "ok": true,
+      "detail": "Read first: how the verified playbook works | Day 1: first email | If the listing already has a video or tour: add this paragraph | Day 3: short check-in | Day 5 tips: pick one channel | Day 5 message: Instagram, Facebook or LinkedIn | Day 5 text, only if no other channel works | Day 7: the photo email | Day 14: last nudge | Price reply: send the same one every time | Days on market version: first"
+    },
+    {
+      "name": "computer: the Day 1 email has the no-video subject, the partner's details and the exact opt-out line",
+      "ok": true,
+      "detail": "ugh.mp4\n\nWould you like one for [street address]?\n\n[your name]\n[your phone]\nowner@test.com\n[your business mailing address]\n\nIf you'd rather not hear from me, reply \"no thanks\" and I won't email again."
+    },
+    {
+      "name": "computer: the texting-lane text ends with Reply STOP to opt out",
+      "ok": true,
+      "detail": "7. Example: http://127.0.0.1:18960/media/demo-lakefront-walkthrough.mp4\n[your name] · [your phone]\nReply STOP to opt out"
+    },
+    {
+      "name": "computer: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":1043,\"cw\":1043,\"iw\":1280}"
+    },
+    {
+      "name": "computer: picking Price-reduced, fully verified and a city fills in William's verified prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at le"
+    },
+    {
+      "name": "computer: the chosen search shows in full in the Who to find box",
+      "ok": true,
+      "detail": "{\"text\":\"Price-reduced, fully verified\",\"w\":235,\"sw\":233,\"cw\":233}"
+    },
+    {
+      "name": "computer: New listings, last 7 days gives the texting-lane search",
+      "ok": true,
+      "detail": "Find 25 residential listings in Naples, FL that went on the market in the last 7 days.\n\nFor each one give me:\n• Property"
+    },
+    {
+      "name": "phone: the Studio page itself, before Agency tools opens (width report)",
+      "ok": true,
+      "detail": "{\"iw\":415,\"cw\":390,\"sw\":415,\"out\":[\"#acct right=415\",\"#signBtn right=415\"]}"
+    },
+    {
+      "name": "phone: the lead finder is still the first group at the top of the scripts",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | ✅ Verified price-cut playbook, from William Donahue (ProsperousDad Consulting)"
+    },
+    {
+      "name": "phone: its Step 1 card comes first, and it is still the only Step 1 on the page",
+      "ok": true,
+      "detail": "Step 1: fill in your details, then copy the prompt into Grok, Duet, Muse or your AI tool of choice"
+    },
+    {
+      "name": "phone: Who to find keeps every choice and adds William's three verified searches in their own section",
+      "ok": true,
+      "detail": "agents=Real estate agents|reduced=Price-reduced listings ($500K+)|hosts=Short-term & vacation rental hosts|managers=Property management companies|biz=Local business owners|verified=Price-reduced, fully verified|dom=Long days on market, verified|newlist=New listings, last 7 days / William Donahue's verified playbook:3"
+    },
+    {
+      "name": "phone: the playbook is its own group, right after the price-reduced messages and before Phone calls",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | ✅ Verified price-cut playbook, from William Donahue (ProsperousDad Consulting) | 📞 Phone calls | Text messages | Emails | Facebook Messenger & Instagram DMs"
+    },
+    {
+      "name": "phone: the playbook shows its 16 cards, each with a Copy button and nothing left unfilled",
+      "ok": true,
+      "detail": "Read first: how the verified playbook works | Day 1: first email | If the listing already has a video or tour: add this paragraph | Day 3: short check-in | Day 5 tips: pick one channel | Day 5 message: Instagram, Facebook or LinkedIn | Day 5 text, only if no other channel works | Day 7: the photo email | Day 14: last nudge | Price reply: send the same one every time | Days on market version: first"
+    },
+    {
+      "name": "phone: the Day 1 email has the no-video subject, the partner's details and the exact opt-out line",
+      "ok": true,
+      "detail": "ugh.mp4\n\nWould you like one for [street address]?\n\n[your name]\n[your phone]\nowner@test.com\n[your business mailing address]\n\nIf you'd rather not hear from me, reply \"no thanks\" and I won't email again."
+    },
+    {
+      "name": "phone: the texting-lane text ends with Reply STOP to opt out",
+      "ok": true,
+      "detail": "7. Example: http://127.0.0.1:18960/media/demo-lakefront-walkthrough.mp4\n[your name] · [your phone]\nReply STOP to opt out"
+    },
+    {
+      "name": "phone: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":356,\"cw\":356,\"iw\":415}"
+    },
+    {
+      "name": "phone: picking Price-reduced, fully verified and a city fills in William's verified prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at le"
+    },
+    {
+      "name": "phone: the chosen search shows in full in the Who to find box",
+      "ok": true,
+      "detail": "{\"text\":\"Price-reduced, fully verified\",\"w\":282,\"sw\":280,\"cw\":280}"
+    },
+    {
+      "name": "phone: New listings, last 7 days gives the texting-lane search",
+      "ok": true,
+      "detail": "Find 25 residential listings in Naples, FL that went on the market in the last 7 days.\n\nFor each one give me:\n• Property"
+    },
+    {
+      "name": "no page errors on either screen",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
