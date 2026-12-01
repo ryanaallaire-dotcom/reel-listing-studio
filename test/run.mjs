@@ -56,13 +56,14 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   const who = (ix.match(/const STR_WHO=\{[^\n]*\};/) || [""])[0], fn = (ix.match(/function strPrompt\(v\)\{[\s\S]*?\n\}/) || [""])[0];
   let P = null; try { P = new Function(`${who}\n${fn}\nreturn strPrompt;`)(); } catch (e) {}
   const a = P ? P({ loc: "Lake Geneva, WI", who: "managers", n: "50" }) : "", b = P ? P({}) : "", c = P ? P({ loc: "  ", who: "bogus", n: "9999" }) : "";
-  check("Agency tools: no prompt says Grok or ChatGPT only; both say Grok, Duet, Muse or your AI tool of choice",
-    !/Grok or ChatGPT/.test(ix) && (ix.match(/Grok, Duet, Muse or your AI tool of choice/g) || []).length === 2);
+  check("Agency tools: no prompt says Grok or ChatGPT only; the one Step 1 says Grok, Duet, Muse or your AI tool of choice",
+    !/Grok or ChatGPT/.test(ix) && (ix.match(/Grok, Duet, Muse or your AI tool of choice/g) || []).length === 1 && !/Step 1: find the listings/.test(ix)
+    && (ix.match(/\{t:"Step 1:/g) || []).length === 1);
   check("Agency tools: the leads group has its form, its prompt and a first message for agents and for rental hosts and managers, before Phone calls",
-    /Find leads by location: agents, rental hosts, property managers and business owners",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
+    /Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
     && /Step 2 for real estate agents: your first message/.test(ix) && /Step 2 for rental hosts and property managers: your first message/.test(ix) && /Step 2 for local business owners: your first message/.test(ix)
-    && ix.indexOf("Find leads by location: agents, rental hosts, property managers and business owners\",items") < ix.indexOf("Phone calls\",items")
-    && /<option value="agents">Real estate agents<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option><option value="biz">Local business owners<\/option>/.test(ix)
+    && ix.indexOf("Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners\",items") < ix.indexOf("Phone calls\",items")
+    && /<option value="agents">Real estate agents<\/option><option value="reduced">Price-reduced listings \(\$500K\+\)<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option><option value="biz">Local business owners<\/option>/.test(ix)
     && !/data-k="(fam|occ|rec|conn)"/.test(ix) && /Step 1: fill in your details, then copy the prompt/.test(ix) && !/fill in the form/.test(ix));
   check("Agency tools: the rentals prompt fills in the location, who to find and how many",
     /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
@@ -103,6 +104,15 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
       && /Hi \[Owner first name\],\\n\\nWhile looking at your business, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make short video ads/.test(ix)
       && /You can see examples here: \$\{biz\}\\n\\nWould you like one for \[business name\]\?\\n\\n\$\{cold\}`/.test(ix)
       && /biz=code\?`\$\{siteURL\(\)\}\/business\/r\/\$\{code\}`:`\$\{siteURL\(\)\}\/business`/.test(ix), bz.slice(0, 140));
+  }
+  {
+    const rd = P ? P({ loc: "Naples, FL", who: "reduced", n: "10" }) : "";
+    check("Agency tools: the lead finder sits at the top of the scripts, and its form now finds price-reduced listings in place of a second Step 1",
+      /return \[\n   \{g:"\u{1F50E} Find leads by location: agents, price-reduced listings/u.test(ix)
+      && ix.indexOf("Find leads by location: agents, price-reduced") < ix.indexOf("...offerGroup,") && ix.indexOf("...offerGroup,") < ix.indexOf("Price-reduced listings ($500K+, 60+ days on market)\",items")
+      && /^Find 10 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut, days on market, listing agent's full name, brokerage, and the agent's public business email or phone if it's listed\. Include the link to the listing\. Only include listings you can verify; don't guess\.$/.test(rd)
+      && /\{t:"Step 2 for price-reduced listings: email before the next price cut",w:"The first email\. Pick Price-reduced listings in Step 1 at the top, then fill in the details from your list\."/.test(ix)
+      && /and price-reduced listings open with the price change\./.test(ix), rd.slice(0, 120));
   }
   check("Agency tools: no Black Friday or Cyber Monday wording is left anywhere in the Studio", !/black.?friday|cyber.?monday/i.test(ix));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
