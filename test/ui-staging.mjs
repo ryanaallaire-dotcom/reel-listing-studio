@@ -315,7 +315,7 @@ try {
 
   // ===== the offer page: staging is in the packages, the FAQ and the chat, and nothing breaks =====
   step("offer page");
-  const offerShot = async (name, sel, block = "start") => { await ev(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:${JSON.stringify(block)}}); return true;`); await sleep(600); await shot(name); };
+  const offerShot = async (name, sel, block = "start") => { await ev(`document.documentElement.style.scrollBehavior="auto"; document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:${JSON.stringify(block)},behavior:"instant"}); return true;`); await sleep(900); await shot(name); };
   for (const [w, h, mob, tag] of [[1280, 900, false, "desk"], [390, 844, true, "phone"]]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mob ? 2 : 1, mobile: mob });
     await cdp("Page.navigate", { url: BASE + "/agents" }); await sleep(500);
@@ -323,12 +323,12 @@ try {
     await ev(`document.querySelectorAll(".reveal,[data-reveal]").forEach(e=>e.classList.add("in","on","shown")); return true;`);
     const o = await ev(`const t=s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\\s+/g," ").trim());
       return { gets:t(".gets li"), social:t('[data-pkg="social"] li'), launch:t('[data-pkg="launch"] li'), reel:t('[data-pkg="reel"] li'), addons:t(".addons")[0], faq:t(".faq summary"), fake:t(".faq details")[0], rows:t(".tbl tbody th"),
-        overflowX: document.documentElement.scrollWidth > innerWidth + 1, footer:t("footer p")[1] };`);
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1, footer:t("footer p")[1], hero:t(".hero .lede")[0]||"" };`);
     if (tag === "desk") {
       check("Offer: What you get lists virtual staging and the staged MLS photos (10 items, even grid)", o.gets.length === 10 && o.gets.some(x => /^Virtual staging/.test(x)) && o.gets.some(x => /^Staged photos for the MLS/.test(x)), JSON.stringify(o.gets.slice(-3)));
       check("Offer: Social Pack has 3 staged rooms, Full Launch 5, Listing Reel none", o.social.includes("Up to 3 empty rooms virtually staged") && o.launch.includes("Up to 5 empty rooms virtually staged") && !o.reel.some(x => /stag/i.test(x)), JSON.stringify([o.social, o.launch]));
       check("Offer: staging is an add-on, has its own FAQ and a comparison row", /virtual staging for empty rooms/.test(o.addons) && o.faq.includes("Can you stage empty rooms?") && o.rows.includes("Empty rooms"), o.addons);
-      check("Offer: the old 'no virtual furniture' claim is gone and the footer says staging is labeled", !/no virtual furniture/i.test(o.fake) && /Virtually staged/.test(o.fake) && /always labeled/.test(o.footer), o.fake.slice(0, 200));
+      check("Offer: the old 'no virtual furniture' and 'Nothing added' claims are gone and the footer says staging is labeled", !/Nothing added/.test(o.hero) && /never changes/.test(o.hero) && !/no virtual furniture/i.test(o.fake) && /Virtually staged/.test(o.fake) && /always labeled/.test(o.footer), o.fake.slice(0, 200));
     }
     check(`Offer (${tag}): nothing runs off the side of the page`, !o.overflowX);
     await offerShot(`20-offer-${tag}-gets`, ".gets", mob ? "start" : "center");
