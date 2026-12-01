@@ -59,13 +59,16 @@ if (!page) throw new Error("Chrome didn't start");
 const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 let seq = 0; const waiting = new Map(), events = [];
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.rej(new Error(m.error.message)) : w.res(m.result); } else events.forEach(f => f(m)); };
-const cdp = (method, params = {}) => new Promise((res, rej) => { const id = ++seq; waiting.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+const cdp = (method, params = {}) => new Promise((res, rej) => { const id = ++seq; const tm = setTimeout(() => { waiting.delete(id); rej(new Error(`no answer to ${method} in 60s`)); }, 60000);
+  waiting.set(id, { res: v => { clearTimeout(tm); res(v); }, rej: e => { clearTimeout(tm); rej(e); } }); ws.send(JSON.stringify({ id, method, params })); });
+const step = s => console.log("STEP " + s);
 const errors = [], netFails = [];
 events.push(m => {
   if (m.method === "Runtime.exceptionThrown") errors.push("exception: " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 400));
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push("console.error: " + m.params.args.map(a => a.value ?? a.description ?? "").join(" ").slice(0, 400));
   if (m.method === "Network.responseReceived" && m.params.response.status >= 400) netFails.push(`${m.params.response.status} ${m.params.response.url.slice(0, 120)}`);
   if (m.method === "Network.loadingFailed" && !m.params.canceled) netFails.push(`failed ${m.params.errorText} ${m.params.type}`);
+  if (m.method === "Page.javascriptDialogOpening") { console.log("page dialog:", m.params.type, m.params.message.slice(0, 200)); errors.push("unexpected page dialog: " + m.params.type + " " + m.params.message.slice(0, 120)); cdp("Page.handleJavaScriptDialog", { accept: true }).catch(() => {}); }
 });
 await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable"); await cdp("DOM.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -100,6 +103,7 @@ try {
   await ev(`window.__LR.vs.setPoll(120); return true;`);
   await ev(`document.querySelector("#pendingNote").scrollIntoView({block:"center"}); return true;`); await sleep(300); await shot("01-queued");
 
+  step('1) bedroom');
   // 1) bedroom: one good look, one that moved the room
   await ev(`document.querySelectorAll("#pendingThumbs .pt")[0].querySelector(".stg").click(); return true;`);
   await waitFor(`document.querySelector("#stageDlg").open&&document.querySelector("#vsBefore").getAttribute("src")`, "the staging window with the photo");
@@ -127,6 +131,7 @@ try {
   t = await tiles();
   check("Bedroom: Use closes the window and the tile shows STAGED with Change", !(await dlgState()).open && t[0].staged && t[0].btn === "Change", JSON.stringify(t));
 
+  step('phone-sized');
   // phone-sized window (agents stage from their phones)
   await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await ev(`document.querySelectorAll("#pendingThumbs .pt")[0].querySelector(".stg").click(); return true;`);
@@ -139,6 +144,7 @@ try {
   await ev(`document.querySelector("#stageDlg").close(); return true;`);
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(300);
 
+  step('2) living room');
   // 2) living room: both looks moved the room, so one free second try
   await ev(`document.querySelectorAll("#pendingThumbs .pt")[2].querySelector(".stg").click(); return true;`);
   await waitFor(`document.querySelector("#stageDlg").open&&document.querySelector("#vsBefore").getAttribute("src")`, "the living room window");
@@ -152,6 +158,7 @@ try {
   await shot("06-window-living");
   await ev(`document.querySelector("#vsUse").click(); return true;`); await sleep(300);
 
+  step('3) dining room');
   // 3) dining room: use, keep it empty, use again from the kept looks (no new credit)
   await ev(`document.querySelectorAll("#pendingThumbs .pt")[1].querySelector(".stg").click(); return true;`);
   await waitFor(`document.querySelector("#stageDlg").open&&document.querySelector("#vsBefore").getAttribute("src")`, "the dining window");
@@ -171,6 +178,7 @@ try {
   check("Queued photos: 3 staged, 2 not", t.filter(x => x.staged).length === 3 && !t[3].staged && !t[4].staged, JSON.stringify(t));
   await ev(`document.querySelector("#pendingNote").scrollIntoView({block:"center"}); return true;`); await sleep(300); await shot("07-queued-staged");
 
+  step('build the video');
   // build the video (no AI motion, no render: this checks the shots and frames)
   await ev(`const S=window.__LR.S; S.o.clips=0; S.o.autoRender=false; document.querySelector("#go").click(); return true;`);
   await waitFor(`/Shots are ready|Done!/.test(document.querySelector("#goStatus").textContent)`, "the shots to be built", 60000);
@@ -182,6 +190,7 @@ try {
   check("Results: the MLS box says 3 rooms are staged and offers the ZIP", !box.hidden && /^3 rooms are virtually staged/.test(box.text) && box.zip, JSON.stringify(box));
   await ev(`document.querySelector("#photos").scrollIntoView({block:"start"}); return true;`); await sleep(300); await shot("08-shots");
 
+  step('the label on every');
   // the label on every staged frame (also in MLS mode), never on the others
   const frames = await ev(`
     const L=window.__LR, segs=L.SEGS, seen=[]; const orig=CanvasRenderingContext2D.prototype.fillText;
@@ -198,6 +207,7 @@ try {
   check("Video: every staged shot carries VIRTUALLY STAGED, no other shot does", frames.out.length >= 5 && frames.out.every(f => f.label === f.staged), JSON.stringify(frames.out) + " gl=" + frames.gl);
   check("Video: the label stays in the MLS (unbranded) version", frames.mlsLabel);
 
+  step('the MLS ZIP');
   // the MLS ZIP: original first, then the labeled staged photo, then the disclosure
   const zip = await ev(`
     let cap=null; const oc=HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click=function(){ if(/\\.zip$/.test(this.download)){ cap={href:this.href,name:this.download}; return; } return oc.call(this); };
@@ -211,6 +221,7 @@ try {
   check("ZIP: the disclosure text names each room and the listing-remarks line", zip && /Some photos have been virtually staged/.test(zip.text) && (zip.text.match(/Original:/g) || []).length === 3 && /Coastal style/.test(zip.text) && /Modern style/.test(zip.text), zip && zip.text.slice(0, 200));
   check("ZIP: the Studio says it downloaded 3 rooms", zip && /Downloaded 3 staged rooms/.test(zip.status), zip && zip.status);
 
+  step('a built shot: keep');
   // a built shot: keep it empty, then put the look back, without spending
   const li = built.findIndex(b => b.room === "living");
   await ev(`document.querySelectorAll("#photos .ph")[${li}].querySelector(".ph-stage").click(); return true;`); await waitFor(`document.querySelector("#stageDlg").open`, "a shot's staging window"); await sleep(300);
@@ -227,6 +238,7 @@ try {
   after = await ev(`return {staged:window.__LR.S.photos.filter(p=>window.__LR.vs.vsIs(p)).length, box:document.querySelector("#stageBoxText").textContent};`);
   check("Shot: picking another kept look stages it again, no credit used", after.staged === 3 && await credits() === 2, JSON.stringify(after));
 
+  step('a built shot that');
   // a built shot that isn't an empty room: looks that don't line up are flagged, one free retry, then Use it anyway is offered
   const pi = built.findIndex(b => !b.staged && b.kind !== "ext");
   await ev(`document.querySelectorAll("#photos .ph")[${pi}].querySelector(".ph-stage").click(); return true;`);
@@ -241,10 +253,13 @@ try {
   const still = await ev(`return window.__LR.vs.vsIs(window.__LR.S.photos[${pi}]);`);
   check("Shot: closing without Use leaves the photo as it was", still === false);
 
+  step('out of credits');
   // out of credits: the plans window opens instead of a request
   await api("/api/account/admin", { email: "agent@test.com", credits: 0 });
   await sleep(2500);     // the Studio saves the session a moment after each change
+  step("reload");
   await go(BASE + "/studio");
+  step("restore");
   await waitFor(`/Restored your last session/.test(document.querySelector("#goStatus").textContent)`, "the session to restore", 60000);
   const rs = await ev(`const L=window.__LR; return {n:L.S.photos.length, staged:L.S.photos.filter(p=>L.vs.vsIs(p)).length, list:L.vs.vsList().map(p=>({style:p.vs.style, room:p.vs.room, before:p.vs.before instanceof Blob})), box:document.querySelector("#stageBoxText").textContent, hidden:document.querySelector("#stageBox").hidden};`);
   check("Restore: after a reload the 3 staged rooms come back with their originals", rs.n === 5 && rs.staged === 3 && rs.list.every(x => x.before) && /^3 rooms/.test(rs.box) && !rs.hidden, JSON.stringify(rs));

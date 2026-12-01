@@ -2,9 +2,12 @@ name: ui-staging
 on:
   push:
     branches: [vs-uitest]
+permissions:
+  contents: write
 jobs:
   ui:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,7 +15,11 @@ jobs:
       - run: npm ci
       - run: google-chrome --version
       - run: node test/ui-staging.mjs
+        timeout-minutes: 6
         env: { UI_OUT: ui-out }
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: ui-out, path: ui-out }
+        name: Save the screenshots to a throwaway branch
+        run: |
+          mkdir /tmp/o && cp -r ui-out/. /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "UI test output [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/vs-uitest-out
