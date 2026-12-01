@@ -264,15 +264,19 @@ try {
     for(const room of ["living","bedroom","dining","basement"]){
       const e=await canv(room+"-empty"), crop=V.vsCrop(e); out.sizes[room]={w:e.width,h:e.height,crop:crop.canvas.width+"x"+crop.canvas.height,aspect:crop.aspect,len:V.vsJpeg(crop.canvas).length};
       for(const n of Object.keys(F).filter(k=>k.startsWith(room+"-")&&k!==room+"-empty").concat(room==="bedroom"?["caught-bedroom"]:[])){
-        const c=await canv(n), r=V.vsFraming(crop.canvas,c); out.pairs.push({n,ok:r.ok,ncc:+(r.ncc||0).toFixed(3),rec:+(r.rec||0).toFixed(3),w:c.width,h:c.height}); } }
+        const c=await canv(n), r=V.vsFraming(crop.canvas,c); out.pairs.push({n,ok:r.ok,ncc:+(r.ncc||0).toFixed(3),rec:+(r.rec||0).toFixed(3),line:r.line,w:c.width,h:c.height}); } }
     // worst case: a photo that is pure noise, the hardest kind to compress
     const z=Object.assign(document.createElement("canvas"),{width:3000,height:2000}), g=z.getContext("2d"), im=g.createImageData(3000,2000); for(let k=0;k<im.data.length;k++) im.data[k]=(k%4===3)?255:(Math.random()*256)|0; g.putImageData(im,0,0);
     const zc=V.vsCrop(z); out.noise={len:V.vsJpeg(zc.canvas).length, at90:zc.canvas.toDataURL("image/jpeg",.9).length};
     return out;`);
   console.log("full-size:", JSON.stringify(hd));
-  const bad = hd.pairs.filter(p => p.n === "caught-bedroom"), good = hd.pairs.filter(p => p.n !== "caught-bedroom");
-  check("Full-size: every good look passes the framing check", good.length === 19 && good.every(p => p.ok), JSON.stringify(good));
-  check("Full-size: the look that redrew the bedroom is flagged", bad.length === 1 && !bad[0].ok, JSON.stringify(bad));
+  // three real looks changed the room: one redrew the bedroom, one closed the dining room's hallway opening,
+  // one moved the basement's right wall in and added a curved ceiling; the other 17 kept the room
+  const BAD = ["caught-bedroom", "dining-v3-1", "basement-v3-1"];
+  const bad = hd.pairs.filter(p => BAD.includes(p.n)), good = hd.pairs.filter(p => !BAD.includes(p.n));
+  for (const p of hd.pairs) console.log(`  ${p.ok ? "pass" : "FLAG"} ${p.n} ncc=${p.ncc} rec=${p.rec} line=${p.line}`);
+  check("Full-size: every good look passes the framing check", good.length === 17 && good.every(p => p.ok), JSON.stringify(good.filter(p => !p.ok)));
+  check("Full-size: the three looks that changed the room are flagged", bad.length === 3 && bad.every(p => !p.ok), JSON.stringify(bad));
   check("Full-size: each photo is sent at 2048 px in its own shape, under the cap", Object.values(hd.sizes).every(z => z.crop === "2048x1365" && z.aspect === "3:2" && z.len < 5.2e6), JSON.stringify(hd.sizes));
   check("Full-size: even a photo of pure noise is saved small enough to send", hd.noise.len <= 5.2e6, JSON.stringify(hd.noise));
   // stage a full-size photo for real (uses the last credit)
