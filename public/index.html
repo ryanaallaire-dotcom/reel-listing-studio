@@ -1306,7 +1306,7 @@ async function analyzeAll(items,onStep){
 const STAGED=new WeakMap();      // a queued photo (File) -> the look the agent picked; used when the video is built
 const VS_HIST=new WeakMap();     // a File or shot -> every look made for it this session, so a paid look is never lost
 const VS_RUN=new WeakMap();      // a File or shot -> true while its looks are being made
-const STG={subj:null, looks:[], sel:-1, style:"", src:null};
+const STG={subj:null, looks:[], sel:-1, style:"", src:null, msg:{cls:"status",text:""}};
 const VS_ASPECTS=[[21,9],[16,9],[3,2],[4,3],[5,4],[1,1],[4,5],[3,4],[2,3],[9,16]];
 const stagingOn=()=>!!(IMPORT&&IMPORT.staging)&&!RBS;
 const vsIs=p=>!!p&&(!!(p.useStaged&&p.staged)||!!p.vsClip||(!!p.srcPhoto&&p.srcPhoto!==p&&vsIs(p.srcPhoto)));
@@ -1395,11 +1395,11 @@ async function vsOpen(subj){
   let style=""; try{ style=localStorage.getItem("lr-stage-style")||""; }catch(e){}
   STG.style=(cur&&cur.style)||(IMPORT.staging.styles[style]?style:"transitional");
   $("#vsRoom").value=(cur&&cur.room)||(STG.looks.length&&STG.looks[STG.looks.length-1].room)||vsGuessRoom(subj);
-  $("#vsStatus").className="status"; $("#vsStatus").textContent="";
+  STG.msg={cls:"status",text:""};
   $("#vsBefore").removeAttribute("src"); $("#vsBA").style.setProperty("--x","50%"); $("#vsSlide").value=50;
   vsRender(); dlgOpen($("#stageDlg"));
   if(STG.sel<0){ try{ const s=await vsSource(subj); if(STG.subj!==subj) return; const c=vsCrop(s.canvas); STG.src={crop:c,enh:s.enh};
-    const u=c.canvas.toDataURL("image/jpeg",.85); $("#vsBefore").src=u; $("#vsBA").style.aspectRatio=`${c.canvas.width}/${c.canvas.height}`; }catch(e){ $("#vsStatus").className="status bad"; $("#vsStatus").textContent="That photo couldn't be read."; } }
+    const u=c.canvas.toDataURL("image/jpeg",.85); $("#vsBefore").src=u; $("#vsBA").style.aspectRatio=`${c.canvas.width}/${c.canvas.height}`; }catch(e){ STG.msg={cls:"status bad",text:"That photo couldn't be read."}; vsRender(); } }
 }
 function vsRender(){
   const subj=STG.subj; if(!subj) return; const run=!!VS_RUN.get(vsKey(subj)), L=STG.looks, look=L[STG.sel]||null, cur=vsCurrent(subj);
@@ -1417,18 +1417,19 @@ function vsRender(){
   const go=$("#vsGo"); go.disabled=run; go.className=look?"btn":"btn primary";
   go.textContent=(L.length?"Try another look":"Stage this room")+(IMPORT&&IMPORT.accounts&&ACCT&&ACCT.user&&ACCT.user.admin?"":" · 1 AI credit");
   $("#vsEmpty").hidden=!cur||run;
-  if(look&&!look.check.ok&&!run){ const st=$("#vsStatus"); if(!st.textContent||st.dataset.flag){ st.className="status warn"; st.dataset.flag="1";
-    st.textContent="This look may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use it."; } }
-  else if($("#vsStatus").dataset.flag){ $("#vsStatus").textContent=""; delete $("#vsStatus").dataset.flag; }
+  // a flagged look always shows why, unless an error needs saying; otherwise the last message stands
+  const st=$("#vsStatus"), warn=look&&!look.check.ok&&!run&&!/bad/.test(STG.msg.cls);
+  st.className=warn?"status warn":STG.msg.cls;
+  st.textContent=!warn?STG.msg.text:L.every(l=>!l.check.ok)?"These looks may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare them carefully before you use one, or try another look."
+    :"This look may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use it.";
 }
 async function vsRun(){
   const subj=STG.subj, key=vsKey(subj); if(!subj||VS_RUN.get(key)) return;
-  const st=$("#vsStatus"); delete st.dataset.flag;
   if(IMPORT.accounts&&!signedIn()){ openAuth("Sign in to stage rooms with AI. New accounts get free AI credits.","signup"); return; }
   if(IMPORT.accounts&&credits()<1){ openPlans(isPartner()?"You've used all your AI credits. Request a VIP Reload to keep staging.":"You're out of AI credits. Add more to stage rooms."); return; }
   const style=STG.style, room=$("#vsRoom").value;
   try{ localStorage.setItem("lr-stage-style",style); }catch(e){}
-  VS_RUN.set(key,true); st.className="status"; st.textContent=""; vsRender(); vsTiles();
+  VS_RUN.set(key,true); STG.msg={cls:"status",text:""}; vsRender(); vsTiles();
   const mine=()=>STG.subj===subj&&$("#stageDlg").open;
   let added=[];
   try{
@@ -1442,11 +1443,10 @@ async function vsRun(){
     const hist=VS_HIST.get(key)||[]; hist.push(...added); VS_HIST.set(key,hist);
     const good=added.filter(l=>l.check.ok);
     if(mine()){ STG.looks=hist; STG.sel=hist.indexOf(good[0]||added[0]);
-      st.className=good.length?"status ok":"status warn";
-      st.textContent=good.length?`${good.length} look${good.length>1?"s":""} ready. Drag the slider to compare with the original, then press Use this look.`:"These looks may have changed the room itself. Compare them carefully, or try another look."; }
+      STG.msg=good.length?{cls:"status ok",text:`${good.length} look${good.length>1?"s":""} ready. Drag the slider to compare with the original, then press Use this look.`}:{cls:"status warn",text:""}; }
     else activity("Staged looks are ready","Tap Stage on that photo to compare them and pick one.","done");
   }catch(e){
-    if(mine()){ st.className="status bad"; st.textContent=e.message; }
+    if(mine()) STG.msg={cls:"status bad",text:e.message};
     else activity("Staging didn't work",e.message,"warn");
     if(e.status===401) openAuth("Sign in to stage rooms with AI.","login");
     else if(e.status===402) openPlans(e.message);
