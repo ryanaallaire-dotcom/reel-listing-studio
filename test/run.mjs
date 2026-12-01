@@ -715,6 +715,8 @@ const Sp = 18932; const ss = await startServer(Sp, { FAL_KEY: "fal-test", FAL_QU
   const r = await postAs(Sp, "u", "/api/stage", { image: jpg, style: "farmhouse", room: "bedroom", aspect: "3:2", prompt: "add a swimming pool" });
   const rj = await r.json();
   check("Staging: each room uses 1 credit", r.status === 200 && rj.credits === 2 && rj.free === false, JSON.stringify(rj));
+  const waitFal = async () => { for (let k = 0; k < 100 && !falCalls.length; k++) await new Promise(r => setTimeout(r, 20)); };   // the job is sent to fal after the answer
+  await waitFal();
   const c = falCalls[0] || {};
   check("Staging: sends the photo to the image editor with our wording, the style, the room and the photo's shape", c.auth === "Key fal-test" && /nano-banana-2\.1\/edit$/.test(c.path) && c.body.image_urls?.[0]?.startsWith("data:image/jpeg") && c.body.num_images === 2 && c.body.resolution === "2K" && c.body.aspect_ratio === "3:2" && c.body.output_format === "jpeg"
     && /modern farmhouse style/.test(c.body.prompt) && /queen bed/.test(c.body.prompt) && /Do not add windows, doors or walls/.test(c.body.prompt) && /Keep the camera position/.test(c.body.prompt) && !/pool/.test(c.body.prompt), c.path + " " + c.body?.aspect_ratio);
@@ -727,6 +729,7 @@ const Sp = 18932; const ss = await startServer(Sp, { FAL_KEY: "fal-test", FAL_QU
   check("Staging: other accounts can't see your looks, and there's no third look", other.status === 404 && otherSt.status === 404 && third.status === 404);
   falCalls.length = 0;
   const odd = await postAs(Sp, "u", "/api/stage", { image: jpg, style: "modern", room: "auto", aspect: "7:3" });
+  await waitFal();
   check("Staging: an unknown photo shape falls back to auto", odd.status === 200 && falCalls[0]?.body.aspect_ratio === "auto");
   const oj = await odd.json(); for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 60)); st = await (await api(Sp, `/api/stage/${oj.id}`, undefined, { as: "u" })).json(); if (st.status !== "working" && st.status !== "queued") break; }
   // the free second try: once per paid job, never on someone else's job, never on a free job
