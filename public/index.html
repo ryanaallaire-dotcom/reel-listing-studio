@@ -362,6 +362,41 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 #rightsNote{margin:6px 0 4px}
 .pthint{flex-basis:100%;font-size:13px;color:var(--muted)}
 .pthumbs span{font-size:13px;color:var(--muted);padding:0 6px}
+/* virtual staging */
+.pt .stg{position:absolute;right:4px;bottom:4px;height:24px;padding:0 9px;border-radius:12px;border:0;background:rgba(0,0,0,.78);color:#fff;font:600 12px/24px system-ui;cursor:pointer}
+.pt .stg:hover{background:var(--brand)}
+.pt .sb{position:absolute;left:5px;bottom:5px;padding:0 6px;height:18px;border-radius:5px;background:var(--gold);color:#120f18;font:800 10px/18px system-ui;letter-spacing:.06em}
+.pt .stg.wait{background:var(--brand)}
+.ph-badge.st{background:var(--gold);color:#120f18}
+.ph-stage{width:100%;background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 6px;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600}
+.ph-stage:hover{color:var(--fg);border-color:var(--accent)}
+.ph-stage.on{border-color:var(--gold);color:var(--gold)}
+.vs-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr);gap:20px;margin-top:12px}
+@media (max-width:760px){.vs-grid{grid-template-columns:1fr}}
+.ba{position:relative;border-radius:12px;overflow:hidden;background:#0a0910;border:1px solid var(--line);aspect-ratio:3/2;--x:50%;user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.ba .after{clip-path:inset(0 0 0 var(--x))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
+.ba .bar::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#120f18;font:700 18px/34px system-ui;text-align:center}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba .tg{position:absolute;top:10px;padding:3px 9px;border-radius:6px;background:rgba(10,8,14,.75);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.ba .tg.l{left:10px} .ba .tg.r{right:10px;background:var(--gold);color:#120f18}
+.ba .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(10,8,14,.62);text-align:center;padding:16px}
+.ba .wait .sp{width:30px;height:30px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 30%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.ba .wait small{color:var(--muted)}
+.vs-looks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vs-looks button{position:relative;width:96px;height:64px;padding:0;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:#000;cursor:pointer}
+.vs-looks button img{width:100%;height:100%;object-fit:cover;display:block}
+.vs-looks button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.vs-looks button span{position:absolute;left:3px;bottom:3px;padding:0 5px;border-radius:4px;background:rgba(10,8,14,.78);color:#fff;font:600 10.5px/16px system-ui}
+.vs-looks button.flag span{background:var(--bad);color:#120f18}
+.vs-side{display:flex;flex-direction:column;gap:12px}
+.vs-side select{width:100%}
+.vs-styles{display:flex;flex-wrap:wrap;gap:6px}
+.vs-styles button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.vs-styles button[aria-checked=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.vs-check{border-left:3px solid var(--gold);padding:4px 0 4px 10px}
+.vs-side .btn{width:100%}
 /* always-visible progress, pinned to the bottom of the screen */
 .activity{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:min(680px,calc(100vw - 32px));
   background:#1d1830;border:1px solid var(--accent);border-radius:14px;padding:12px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:15px;font-weight:600}
@@ -483,6 +518,35 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       </div>
       <div class="row" style="gap:10px;align-items:center;margin-top:8px"><button class="btn sm primary" type="button" id="ofSave">Save offer</button><span class="small" id="ofStatus" aria-live="polite"></span></div>
       <p class="small" style="margin-top:6px">A free video uses one of your own video credits when you make it, so set an end date or turn it off when you've used them.</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="dlg wide" id="stageDlg" aria-labelledby="stageTitle">
+  <div class="dlg-in">
+    <div class="dlg-h"><h2 id="stageTitle">Virtually stage this room</h2><button class="dlg-x" data-close aria-label="Close">×</button></div>
+    <p class="small">AI adds furniture and decor to an empty room. Walls, windows, floors and fixtures stay as they are. 1 AI credit gives you 2 looks to choose from.</p>
+    <div class="vs-grid">
+      <div>
+        <div class="ba" id="vsBA">
+          <img id="vsBefore" alt="The original photo">
+          <img id="vsAfter" class="after" alt="The staged look" hidden>
+          <span class="tg l" id="vsTagL">Original</span><span class="tg r" id="vsTagR" hidden>Staged</span>
+          <div class="bar" id="vsBar" hidden></div>
+          <input type="range" id="vsSlide" min="0" max="100" value="50" aria-label="Slide to compare the original and the staged look" hidden>
+          <div class="wait" id="vsWait" hidden><div class="sp"></div><b id="vsWaitText">Staging this room…</b><small>About 30 to 60 seconds. You can close this and keep working.</small></div>
+        </div>
+        <div class="vs-looks" id="vsLooks" hidden></div>
+        <p class="small vs-check" id="vsCheck" hidden>Drag the slider and compare with the original before you use a look: walls, windows, doors, floors and fixtures must be unchanged. Only furniture and decor may be added.</p>
+      </div>
+      <div class="vs-side">
+        <label class="f"><span>Room</span><select id="vsRoom"></select></label>
+        <div><div class="lbl" style="margin-bottom:6px">Style</div><div class="vs-styles" id="vsStyles" role="radiogroup" aria-label="Style"></div></div>
+        <button class="btn primary" type="button" id="vsUse" hidden>Use this look</button>
+        <button class="btn primary" type="button" id="vsGo">Stage this room · 1 AI credit</button>
+        <button class="btn" type="button" id="vsEmpty" hidden>Keep it empty</button>
+        <p class="status" id="vsStatus" aria-live="polite"></p>
+        <p class="fine" style="margin:0">Staged photos are labeled “Virtually staged” in your video. The MLS download puts the original empty photo right before each staged one, which most MLSs require.</p>
+      </div>
     </div>
   </div>
 </dialog>
@@ -639,6 +703,9 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           <h3 class="wz"><span>✓</span>Your video is ready</h3>
           <div id="heroRenders"></div>
           <div class="report" id="shotReport" hidden></div>
+          <div class="report" id="stageBox" hidden><b>Virtually staged photos for the MLS</b>
+            <p class="small" style="margin:4px 0 8px" id="stageBoxText"></p>
+            <div class="row" style="gap:10px;align-items:center"><button class="btn" type="button" id="stageZip">Download MLS photos (ZIP)</button><span class="status" id="stageZipStatus" aria-live="polite"></span></div></div>
           <div class="report" id="fixBox" hidden><b>Something not right? Describe it and we'll fix those shots</b>
             <p class="small" style="margin:4px 0 8px">Paste notes the way you'd tell an editor, e.g. "fire in front of the bed, no ceiling fan in the bathroom, couch changes color". We find the shots, correct what moves, and re-make only those.</p>
             <textarea id="fixNote" rows="3" maxlength="1500" style="width:100%" placeholder="What should we fix?"></textarea>
@@ -928,7 +995,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove}:{blob:p.origBlob,caption:p.caption,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||""});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -1149,9 +1216,9 @@ async function analyzeBlob(item){
 }
 function selectBest(raw,N){
   const why=new Map();
-  const clips=raw.filter(p=>p.video); const keepClips=new Set(clips.slice(0,N)); clips.slice(N).forEach(p=>why.set(p,"Over the shot limit"));
+  const clips=raw.filter(p=>p.video||STAGED.has(p.blob)); const keepClips=new Set(clips.slice(0,N)); clips.slice(N).forEach(p=>why.set(p,"Over the shot limit"));
   N=Math.max(0,N-keepClips.size);
-  const cand=raw.filter(p=>{ if(p.video) return false; if(p.mp<.2){why.set(p,"Too small");return false;} if(p.m.white>.5&&p.m.sat<.08){why.set(p,"Floor plan or graphic");return false;} return true; });
+  const cand=raw.filter(p=>{ if(p.video||STAGED.has(p.blob)) return false; if(p.mp<.2){why.set(p,"Too small");return false;} if(p.m.white>.5&&p.m.sat<.08){why.set(p,"Floor plan or graphic");return false;} return true; });
   const kept=[]; for(const p of [...cand].sort((a,b)=>b.score-a.score)){ if(kept.some(k=>isDup(k,p))) why.set(p,"Near-duplicate"); else kept.push(p); }
   const sharpOK=kept.filter(p=>p.sharp>=.42); const pool=(sharpOK.length>=Math.min(N,kept.length)?sharpOK:kept);
   kept.filter(p=>!pool.includes(p)).forEach(p=>why.set(p,"Blurry"));
@@ -1209,8 +1276,8 @@ function focusOf(c){
   return [bx,by];
 }
 async function derive(p){
-  if(!(p.useFixed&&p.fixed) && !p.orig && p.origBlob) p.orig=await origCanvas(p);
-  const main=(p.useFixed&&p.fixed)||p.orig; p.src=main; p.focus=focusOf(main);
+  if(!(p.useStaged&&p.staged) && !(p.useFixed&&p.fixed) && !p.orig && p.origBlob) p.orig=await origCanvas(p);
+  const main=(p.useStaged&&p.staged)||(p.useFixed&&p.fixed)||p.orig; p.src=main; p.focus=focusOf(main);
   if(p.useFixed&&p.fixed&&p.origBlob) p.orig=null;   // drop the second full-size canvas
   const tiny=mk(40,40*main.height/main.width); tiny.getContext("2d").drawImage(main,0,0,tiny.width,tiny.height);
   const blur=mk(360,360*main.height/main.width), bg=blur.getContext("2d"); bg.imageSmoothingQuality="high"; bg.drawImage(tiny,0,0,blur.width,blur.height); p.blur=blur;
@@ -1224,13 +1291,245 @@ async function materialize(raw,level,extra){
   const orig=bmpToCanvas(await decodeBitmap(raw.blob),MAXSIDE);
   const origBlob=await new Promise(r=>orig.toBlob(r,"image/jpeg",.92));
   const p={id:++uid, raw, orig, origBlob, fixed:null, useFixed:true, caption:"", sample:false, kind:raw.kind||"int", ...(extra||{})};
+  const sm=p.stagedFrom||(STAGED.get(raw.blob)&&(l=>({look:l,blob:l.blob,canvas:l.canvas,beforeBlob:l.beforeBlob,style:l.style,room:l.room,enh:l.enh}))(STAGED.get(raw.blob).look)); delete p.stagedFrom;
   if(level&&level!=="off"){ await yieldUI(); p.fixed=enhanceCanvas(orig,level); }
+  if(sm) await vsAttach(p,sm,level);
   return derive(p);
 }
 async function analyzeAll(items,onStep){
   const out=[]; let bad=0;
   for(let i=0;i<items.length;i++){ onStep&&onStep(i,items.length); try{ out.push(await analyzeBlob(items[i])); }catch(e){ bad++; } if(i%3===2) await yieldUI(); }
   return {raw:out, bad};
+}
+
+/* ---------- virtual staging: AI furnishes an empty room, the agent compares each look with the original and picks one ---------- */
+const STAGED=new WeakMap();      // a queued photo (File) -> the look the agent picked; used when the video is built
+const VS_HIST=new WeakMap();     // a File or shot -> every look made for it this session, so a paid look is never lost
+const VS_RUN=new WeakMap();      // a File or shot -> true while its looks are being made
+const STG={subj:null, looks:[], sel:-1, style:"", src:null};
+const VS_ASPECTS=[[21,9],[16,9],[3,2],[4,3],[5,4],[1,1],[4,5],[3,4],[2,3],[9,16]];
+const stagingOn=()=>!!(IMPORT&&IMPORT.staging)&&!RBS;
+const vsIs=p=>!!p&&(!!(p.useStaged&&p.staged)||!!p.vsClip||(!!p.srcPhoto&&p.srcPhoto!==p&&vsIs(p.srcPhoto)));
+const vsBase=p=>p&&p.aiClip&&p.srcPhoto?p.srcPhoto:p;
+const vsKey=subj=>subj.file||(subj.photo.raw&&subj.photo.raw.blob)||subj.photo;
+const vsBusy=()=>{ for(const f of PENDING) if(VS_RUN.get(f)) return true; return S.photos.some(p=>VS_RUN.get(vsKey({photo:vsBase(p)}))); };
+function vsAspect(w,h){ const r=w/h; let best=VS_ASPECTS[0], d=1e9; for(const a of VS_ASPECTS){ const e=Math.abs(Math.log(r/(a[0]/a[1]))); if(e<d){ d=e; best=a; } } return best; }
+// center-crop to the nearest shape the model takes, so the staged photo lines up with the original exactly
+function vsCrop(src){
+  const [aw,ah]=vsAspect(src.width,src.height), r=aw/ah; let w=src.width, h=src.height;
+  if(w/h>r) w=Math.round(h*r); else h=Math.round(w/r);
+  const s=Math.min(1,2048/Math.max(w,h)), c=mk(w*s,h*s), g=c.getContext("2d"); g.imageSmoothingQuality="high";
+  g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,c.width,c.height);
+  return {canvas:c, aspect:`${aw}:${ah}`};
+}
+function vsGray(src,w){
+  const h=Math.max(4,Math.round(w*src.height/src.width)), c=mk(w,h), g=c.getContext("2d",{willReadFrequently:true}); g.imageSmoothingQuality="high"; g.drawImage(src,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data, a=new Float32Array(w*h);
+  for(let i=0,j=0;j<a.length;i+=4,j++) a[j]=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;
+  return {a,w,h};
+}
+// Did the model keep the room? Staging adds furniture low in the frame, so the top quarter (ceiling, upper walls,
+// window and door tops, light fixtures) should match the original. A redrawn or re-framed room fails this.
+function vsFraming(orig,staged){
+  if(Math.abs(Math.log((orig.width/orig.height)/(staged.width/staged.height)))>.03) return {ok:false,why:"shape"};
+  const A=vsGray(orig,96), B=vsGray(staged,96), rows=Math.floor(Math.min(A.h,B.h)*.25), n=rows*96;
+  let ma=0, mb=0; for(let i=0;i<n;i++){ ma+=A.a[i]; mb+=B.a[i]; } ma/=n; mb/=n;
+  let sab=0, saa=0, sbb=0, mad=0; for(let i=0;i<n;i++){ const x=A.a[i]-ma, y=B.a[i]-mb; sab+=x*y; saa+=x*x; sbb+=y*y; mad+=Math.abs(A.a[i]-B.a[i]); }
+  const ncc=sab/Math.sqrt(saa*sbb+1e-9), sd=Math.sqrt(saa/n); mad/=n;
+  if(sd<.02) return {ok:mad<.06,ncc,mad,flat:true};      // a plain ceiling: compare brightness instead
+  const edges=x=>{ const {a,w,h}=x, e=new Float32Array(w*h); for(let y=1;y<h-1;y++) for(let i=1;i<w-1;i++){ const k=y*w+i; e[k]=Math.hypot(a[k+1]-a[k-1],a[k+w]-a[k-w]); } return e; };
+  const C=vsGray(orig,160), D=vsGray(staged,160), r2=Math.floor(Math.min(C.h,D.h)*.25), E1=edges(C), E2=edges(D), w=160;
+  let tot=0, hit=0;
+  for(let y=0;y<r2;y++) for(let x=0;x<w;x++){ const k=y*w+x; if(E1[k]<=.08) continue; tot++;
+    if(E2[k]>.05||(x>0&&E2[k-1]>.05)||(x<w-1&&E2[k+1]>.05)||(y>0&&E2[k-w]>.05)||(y<r2-1&&E2[k+w]>.05)) hit++; }
+  const rec=tot?hit/tot:1;
+  if(tot<20) return {ok:ncc>=.75,ncc,rec};
+  return {ok:rec>=.85&&ncc>=.75,ncc,rec};
+}
+const vsHeaders=()=>{ const h={"content-type":"application/json"}; if(IMPORT&&IMPORT.keyRequired) h["x-access-key"]=$("#accessKey").value.trim(); return h; };
+// one paid request (or the free second try): returns the looks, each checked against the original
+async function vsRequest(crop,style,room,retryOf,enh){
+  const headers=vsHeaders();
+  const r=await fetch("/api/stage",{method:"POST",headers,body:JSON.stringify({image:crop.canvas.toDataURL("image/jpeg",.9),style,room,aspect:crop.aspect,retryOf:retryOf||undefined})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const e=new Error(j.error||"Staging couldn't start. Your credit was not used."); e.status=r.status; throw e; }
+  if(ACCT&&ACCT.user&&typeof j.credits==="number"){ ACCT.user.credits=j.credits; renderAcct(); }
+  const t0=Date.now(); let s;
+  for(;;){
+    await new Promise(res=>setTimeout(res,VS_POLL));
+    s=await fetch(`/api/stage/${j.id}`,{headers,cache:"no-store"}).then(r=>r.json()).catch(()=>({status:"working"}));
+    if(s.status==="done") break;
+    if(s.status==="failed") throw new Error(s.error||"Staging didn't work. Your credit was not used.");
+    if(s.error&&!s.status) throw new Error(s.error);
+    if(Date.now()-t0>7*60e3) throw new Error("Staging took too long. Try again in a few minutes.");
+  }
+  const beforeBlob=await new Promise(res=>crop.canvas.toBlob(res,"image/jpeg",.92)), beforeURL=URL.createObjectURL(beforeBlob), looks=[];
+  for(let n=0;n<(s.looks||0);n++){
+    const b=await fetch(`/api/stage/${j.id}/${n}.jpg`,{headers,cache:"no-store"}).then(r=>r.ok?r.blob():null).catch(()=>null); if(!b) continue;
+    try{ const c=bmpToCanvas(await decodeBitmap(b),MAXSIDE);
+      looks.push({blob:b, canvas:c, url:URL.createObjectURL(b), before:crop.canvas, beforeBlob, beforeURL, style, room, enh, job:j.id, free:!!j.free, check:vsFraming(crop.canvas,c)}); }catch(e){}
+  }
+  if(!looks.length) throw new Error("The staged photos couldn't be downloaded. Try again.");
+  return {id:j.id, free:!!j.free, looks};
+}
+let VS_POLL=3000;
+// the photo that gets staged: a queued photo as it was taken, or a shot as it shows now (touch-up included)
+async function vsSource(subj){
+  if(subj.file) return {canvas:bmpToCanvas(await decodeBitmap(subj.file),MAXSIDE), enh:true};
+  const p=subj.photo; return {canvas:(p.useFixed&&p.fixed)||p.orig||await origCanvas(p), enh:false};
+}
+const VS_GUESS=[[/primary|master|owner/i,"primary"],[/nursery/i,"nursery"],[/kid|child|bunk/i,"kids"],[/bed/i,"bedroom"],[/dining|breakfast nook/i,"dining"],[/office|study|den\b/i,"office"],[/basement|lower level|rec ?room|bonus/i,"basement"],[/sun ?room|three.season|four.season|porch/i,"sunroom"],[/family|great room/i,"family"],[/living|lounge|sitting/i,"living"]];
+function vsGuessRoom(subj){ const t=subj.photo?(subj.photo.caption||""):((subj.file.name||"").replace(/[_-]+/g," ")); for(const [re,k] of VS_GUESS) if(re.test(t)) return k; return "auto"; }
+function vsSetupDlg(){
+  const st=IMPORT.staging, rs=$("#vsRoom"); if(rs.options.length) return;
+  rs.innerHTML=Object.entries(st.rooms).map(([k,v])=>`<option value="${k}">${escapeHtml(v)}</option>`).join("");
+  $("#vsStyles").innerHTML=Object.entries(st.styles).map(([k,v])=>`<button type="button" role="radio" data-k="${k}" aria-checked="false">${escapeHtml(v)}</button>`).join("");
+  $$("#vsStyles button").forEach(b=>b.onclick=()=>{ STG.style=b.dataset.k; vsRender(); });
+  $("#vsSlide").oninput=e=>$("#vsBA").style.setProperty("--x",e.target.value+"%");
+}
+function vsCurrent(subj){ if(subj.file){ const m=STAGED.get(subj.file); return m?m.look:null; } const b=subj.photo; return b.useStaged&&b.vs?b.vs.look||null:null; }
+async function vsOpen(subj){
+  if(!stagingOn()) return; vsSetupDlg();
+  STG.subj=subj; STG.looks=VS_HIST.get(vsKey(subj))||[]; STG.src=null;
+  const cur=vsCurrent(subj); STG.sel=cur?STG.looks.indexOf(cur):STG.looks.length-1;
+  let style=""; try{ style=localStorage.getItem("lr-stage-style")||""; }catch(e){}
+  STG.style=(cur&&cur.style)||(IMPORT.staging.styles[style]?style:"transitional");
+  $("#vsRoom").value=(cur&&cur.room)||(STG.looks.length&&STG.looks[STG.looks.length-1].room)||vsGuessRoom(subj);
+  $("#vsStatus").className="status"; $("#vsStatus").textContent="";
+  $("#vsBefore").removeAttribute("src"); $("#vsBA").style.setProperty("--x","50%"); $("#vsSlide").value=50;
+  vsRender(); dlgOpen($("#stageDlg"));
+  if(STG.sel<0){ try{ const s=await vsSource(subj); if(STG.subj!==subj) return; const c=vsCrop(s.canvas); STG.src={crop:c,enh:s.enh};
+    const u=c.canvas.toDataURL("image/jpeg",.85); $("#vsBefore").src=u; $("#vsBA").style.aspectRatio=`${c.canvas.width}/${c.canvas.height}`; }catch(e){ $("#vsStatus").className="status bad"; $("#vsStatus").textContent="That photo couldn't be read."; } }
+}
+function vsRender(){
+  const subj=STG.subj; if(!subj) return; const run=!!VS_RUN.get(vsKey(subj)), L=STG.looks, look=L[STG.sel]||null, cur=vsCurrent(subj);
+  $$("#vsStyles button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.k===STG.style)));
+  if(look){ $("#vsBefore").src=look.beforeURL; $("#vsAfter").src=look.url; $("#vsBA").style.aspectRatio=`${look.canvas.width}/${look.canvas.height}`; }
+  ["#vsAfter","#vsTagR","#vsBar","#vsSlide"].forEach(s=>$(s).hidden=!look);
+  $("#vsWait").hidden=!run;
+  const box=$("#vsLooks"); box.hidden=!L.length; box.innerHTML="";
+  L.forEach((l,i)=>{ const b=document.createElement("button"); b.type="button"; b.className=l.check.ok?"":"flag"; b.setAttribute("aria-pressed",String(i===STG.sel));
+    b.setAttribute("aria-label",`Look ${i+1}${l.check.ok?"":" (may have changed the room)"}${l===cur?" (in use)":""}`);
+    b.innerHTML=`<img alt=""><span>${l===cur?"In use":l.check.ok?"Look "+(i+1):"Check"}</span>`; b.querySelector("img").src=l.url;
+    b.onclick=()=>{ STG.sel=i; vsRender(); }; box.appendChild(b); });
+  $("#vsCheck").hidden=!look;
+  const use=$("#vsUse"); use.hidden=!look||look===cur||run; use.textContent=look&&!look.check.ok?"Use it anyway":"Use this look";
+  const go=$("#vsGo"); go.disabled=run; go.className=look?"btn":"btn primary";
+  go.textContent=(L.length?"Try another look":"Stage this room")+(IMPORT&&IMPORT.accounts&&ACCT&&ACCT.user&&ACCT.user.admin?"":" · 1 AI credit");
+  $("#vsEmpty").hidden=!cur||run;
+  if(look&&!look.check.ok&&!run){ const st=$("#vsStatus"); if(!st.textContent||st.dataset.flag){ st.className="status warn"; st.dataset.flag="1";
+    st.textContent="This look may have changed the room itself (the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use it."; } }
+  else if($("#vsStatus").dataset.flag){ $("#vsStatus").textContent=""; delete $("#vsStatus").dataset.flag; }
+}
+async function vsRun(){
+  const subj=STG.subj, key=vsKey(subj); if(!subj||VS_RUN.get(key)) return;
+  const st=$("#vsStatus"); delete st.dataset.flag;
+  if(IMPORT.accounts&&!signedIn()){ openAuth("Sign in to stage rooms with AI. New accounts get free AI credits.","signup"); return; }
+  if(IMPORT.accounts&&credits()<1){ openPlans(isPartner()?"You've used all your AI credits. Request a VIP Reload to keep staging.":"You're out of AI credits. Add more to stage rooms."); return; }
+  const style=STG.style, room=$("#vsRoom").value;
+  try{ localStorage.setItem("lr-stage-style",style); }catch(e){}
+  VS_RUN.set(key,true); st.className="status"; st.textContent=""; vsRender(); vsTiles();
+  const mine=()=>STG.subj===subj&&$("#stageDlg").open;
+  let added=[];
+  try{
+    const src=STG.src&&!STG.looks.length?STG.src:await vsSource(subj).then(s=>({crop:vsCrop(s.canvas),enh:s.enh}));
+    const res=await vsRequest(src.crop,style,room,null,src.enh); added=res.looks;
+    // every look changed the room's shape: one free second try with a new seed
+    if(added.every(l=>!l.check.ok)){
+      if(mine()){ $("#vsWaitText").textContent="Those looks moved part of the room, so we're making new ones at no charge…"; }
+      try{ const r2=await vsRequest(src.crop,style,room,res.id,src.enh); added=added.concat(r2.looks); }catch(e){}
+    }
+    const hist=VS_HIST.get(key)||[]; hist.push(...added); VS_HIST.set(key,hist);
+    const good=added.filter(l=>l.check.ok);
+    if(mine()){ STG.looks=hist; STG.sel=hist.indexOf(good[0]||added[0]);
+      st.className=good.length?"status ok":"status warn";
+      st.textContent=good.length?`${good.length} look${good.length>1?"s":""} ready. Drag the slider to compare with the original, then press Use this look.`:"These looks may have changed the room itself. Compare them carefully, or try another look."; }
+    else activity("Staged looks are ready","Tap Stage on that photo to compare them and pick one.","done");
+  }catch(e){
+    if(mine()){ st.className="status bad"; st.textContent=e.message; }
+    else activity("Staging didn't work",e.message,"warn");
+    if(e.status===401) openAuth("Sign in to stage rooms with AI.","login");
+    else if(e.status===402) openPlans(e.message);
+  }finally{
+    VS_RUN.delete(key); $("#vsWaitText").textContent="Staging this room…";
+    if(IMPORT&&IMPORT.accounts) loadMe();
+    if(STG.subj===subj) vsRender(); vsTiles();
+  }
+}
+// the staged canvas a shot shows: the look, touched up like the rest of the video when it was made from the untouched photo
+async function vsCanvas(m,level){ let c=m.canvas||bmpToCanvas(await decodeBitmap(m.blob),MAXSIDE); if(m.enh!==false&&level&&level!=="off"){ await yieldUI(); c=enhanceCanvas(c,level); } return c; }
+async function vsAttach(p,m,level){
+  p.staged=await vsCanvas(m,level); p.useStaged=true;
+  p.vs={blob:m.blob, before:m.beforeBlob||m.before, style:m.style, room:m.room, enh:m.enh!==false, look:m.look||null};
+}
+function vsDropClip(base){ const i=S.photos.findIndex(p=>p!==base&&p.srcPhoto===base); if(i<0) return false; const vp=S.photos[i]; S.photos[i]=base;
+  CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==vp); try{ vp.video&&vp.video.pause(); }catch(e){} return true; }
+async function vsUse(){
+  const subj=STG.subj, look=STG.looks[STG.sel]; if(!subj||!look) return;
+  let note="";
+  if(subj.file){ STAGED.set(subj.file,{look}); updatePending(); }
+  else { const b=subj.photo;
+    await vsAttach(b,{look,blob:look.blob,canvas:look.canvas,beforeBlob:look.beforeBlob,style:look.style,room:look.room,enh:look.enh},S.o.enh);
+    b.id=++uid; b.depth=null; await derive(b); if(vsDropClip(b)) note=" Its AI motion clip was removed; the staged photo uses a camera move. Re-make AI motion from the shot if you want it.";
+    build(); renderPhotos(); refresh(); queueDepth(); }
+  $("#stageDlg").close();
+  activity("Staged look added ✓",(subj.file?"It's used when you press Make my video, labeled “Virtually staged”.":"Press Update my video to render it. It's labeled “Virtually staged”.")+note,"done");
+}
+async function vsEmpty(){
+  const subj=STG.subj; if(!subj) return;
+  if(subj.file){ STAGED.delete(subj.file); updatePending(); }
+  else { const b=subj.photo; vsDropClip(b); b.staged=null; b.useStaged=false; b.vs=null; b.id=++uid; b.depth=null; await derive(b); build(); renderPhotos(); refresh(); queueDepth(); }
+  $("#stageDlg").close(); activity("Staging removed","This room shows empty again. The looks you made are kept: tap Stage to use one again.","done");
+}
+$("#vsGo").onclick=vsRun; $("#vsUse").onclick=vsUse; $("#vsEmpty").onclick=vsEmpty;
+// queued-photo tiles: keep the Stage buttons in step while a look is being made
+function vsTiles(){ if($("#pendingThumbs")&&!$("#pendingNote").hidden) renderPendingThumbs($("#pendingThumbs"),PENDING.filter(f=>/\.zip$/i.test(f.name)||f.type==="application/zip").length); }
+function vsList(){ return S.photos.map(vsBase).filter(p=>p&&!p.isVideo&&p.vs&&p.useStaged&&p.staged); }
+function vsSync(){
+  const box=$("#stageBox"); if(!box) return; const L=vsList(), clips=S.photos.filter(p=>p.vsClip&&!(p.srcPhoto)).length;
+  box.hidden=!L.length&&!clips; if(box.hidden) return;
+  $("#stageBoxText").textContent=`${L.length} room${L.length===1?" is":"s are"} virtually staged and labeled “Virtually staged” in the video. Most MLSs require that label and the original empty photo right before each staged one. This ZIP has both, in that order, plus a disclosure line for your listing remarks.`;
+  $("#stageZip").disabled=!L.length;
+}
+function vsSlug(s){ return String(s||"").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/[\s_]+/g,"-").replace(/-+/g,"-").slice(0,40)||"room"; }
+// the staged photo as it goes to the MLS: "Virtually Staged" burned into the corner
+function vsLabeled(c){
+  const o=mk(c.width,c.height), g=o.getContext("2d"); g.drawImage(c,0,0);
+  const fs=Math.max(18,Math.round(c.width*.021)), padX=fs*.75, txt="Virtually Staged"; g.font=`700 ${fs}px Figtree, system-ui, sans-serif`;
+  const tw=g.measureText(txt).width, bw=tw+padX*2, bh=fs*1.8, x=Math.round(c.width*.025), y=c.height-Math.round(c.width*.025)-bh;
+  g.fillStyle="rgba(10,10,14,.72)"; g.beginPath(); g.roundRect(x,y,bw,bh,bh/2); g.fill();
+  g.fillStyle="#fff"; g.textBaseline="middle"; g.fillText(txt,x+padX,y+bh/2+fs*.04);
+  return o;
+}
+async function vsZip(){
+  const st=$("#stageZipStatus"), btn=$("#stageZip"), L=vsList(); if(!L.length) return;
+  if(!window.JSZip){ st.className="status warn"; st.textContent="ZIP support didn't load. Check your connection and try again."; return; }
+  busyBtn(btn,true,"Preparing…"); st.className="status"; st.textContent="";
+  try{
+    const z=new JSZip(), rooms=IMPORT&&IMPORT.staging?IMPORT.staging.rooms:{}, styles=IMPORT&&IMPORT.staging?IMPORT.staging.styles:{}, lines=[];
+    const jpg=c=>new Promise(res=>c.toBlob(res,"image/jpeg",.92)); let n=0;
+    for(const p of L){ n++; const pre=String(n).padStart(2,"0"), nm=vsSlug(p.caption||(rooms[p.vs.room]!=="Let AI decide"&&rooms[p.vs.room])||"room");
+      let before=bmpToCanvas(await decodeBitmap(p.vs.before),MAXSIDE); if(p.vs.enh&&S.o.enh&&S.o.enh!=="off"){ await yieldUI(); before=enhanceCanvas(before,S.o.enh); }
+      const a=`${pre}-${nm}-1-original.jpg`, b=`${pre}-${nm}-2-virtually-staged.jpg`;
+      z.file(a,await jpg(before)); z.file(b,await jpg(vsLabeled(p.staged)));
+      lines.push(`${pre}  ${p.caption||rooms[p.vs.room]||"Room"} (${styles[p.vs.style]||"staged"} style)\n    Original: ${a}\n    Staged:   ${b}`); await yieldUI(); }
+    z.file("MLS-disclosure.txt",`Virtually staged photos\n\nThese photos were virtually staged with AI. Furniture and decor were added digitally and are not included with the property. Walls, floors, windows and fixtures are shown as they are.\n\nEach staged photo is labeled "Virtually Staged" and comes right after the original, unstaged photo of the same room. Upload them to the MLS in that order.\n\nSuggested line for your listing remarks:\nSome photos have been virtually staged. Furniture and decor are not included.\n\nRooms:\n${lines.join("\n")}\n\nCheck your MLS's own rules before you upload. Some also ask for "Virtually Staged" in each photo's caption.\n`);
+    const blob=await z.generateAsync({type:"blob"}), a=document.createElement("a"), base=vsSlug(S.d.address||"listing");
+    a.href=URL.createObjectURL(blob); a.download=`${base}-virtually-staged-MLS.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+    st.className="status ok"; st.textContent=`Downloaded ${L.length} staged room${L.length>1?"s":""}, each with its original.`;
+  }catch(e){ console.error(e); st.className="status bad"; st.textContent="The ZIP couldn't be made. Try again."; }
+  finally{ busyBtn(btn,false,"Download MLS photos (ZIP)"); }
+}
+$("#stageZip").onclick=vsZip;
+// the disclosure in the video itself, on every staged shot (also in the MLS version)
+function vsLabel(A,B,tr,m0){
+  const a=A&&vsIs(A.img)?(tr?1-m0:1):0, b=tr&&B&&vsIs(B.img)?m0:0, al=Math.max(a,b); if(al<=.01) return;
+  ctx.save(); ctx.globalAlpha=al; font(700,19*u,BODY); setLS(2.5*u);
+  const txt="VIRTUALLY STAGED", tw=ctx.measureText(txt).width, bh=40*u, bw=tw+30*u, x=W-pad-bw;
+  const y=S.o.tpl==="bold"?pad*.6+22*u:pad*.7+(S.o.bars&&W>H?(H-W/2.39)/2:0);
+  ctx.fillStyle="rgba(10,10,14,.62)"; ctx.beginPath(); ctx.roundRect(x,y,bw,bh,bh/2); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(txt,x+15*u,y+bh/2+1*u);
+  ctx.restore(); setLS(0);
 }
 
 /* ---------- GPU camera + grade ---------- */
@@ -1364,7 +1663,8 @@ GLC.addEventListener("webglcontextrestored",()=>{ U={}; glOK=glInit(); refresh()
 const TEX=new Map(); let frameNo=0;
 function texFor(p){
   if(p.isVideo&&p.video) return videoTex(p);
-  const src=p.src, key=p.id+(src===p.fixed?"f":"o"); let e=TEX.get(key);
+  const src=p.src, key=p.id+(src===p.staged?"s":src===p.fixed?"f":"o"); let e=TEX.get(key);
+  if(e&&e.src!==src){ gl.deleteTexture(e.t); TEX.delete(key); e=null; }
   if(!e){
     const s=Math.max(src.width,src.height)>maxTex?scaleTo(src,maxTex):src;
     gl.activeTexture(gl.TEXTURE2); // scratch unit, so creating a texture never disturbs the bound A/B shots
@@ -1373,7 +1673,7 @@ function texFor(p){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     if(aniso) gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
-    e={t,w:src.width,h:src.height,last:0}; TEX.set(key,e);
+    e={t,w:src.width,h:src.height,last:0,src}; TEX.set(key,e);
   }
   e.last=frameNo; return e;
 }
@@ -1943,6 +2243,7 @@ function renderFrame(t,shutter){
   if(tr){ overlayShade(A,1-m0); drawOverlay(seg,local,m0); }
   else drawOverlay(seg,local,1);
   if(S.o.tpl==="bold") storyBars(t);
+  vsLabel(A,B,tr,m0);
   if(watermarkOn()){ ctx.save(); font(600,20*u,BODY); ctx.textAlign="right"; ctx.textBaseline="bottom"; ctx.globalAlpha=.78; ctx.fillStyle="#fff"; ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=10*u;
     ctx.fillText(RBS?"Made with Reel Business Studio":"Made with Reel Listing Studio",W-28*u,H-28*u); ctx.restore(); }
   if(glOK){ const nx=SEGS[k+1]; if(nx&&local>seg.dur-1.2) texFor(nx.img); texGC(); }
@@ -2117,10 +2418,10 @@ function renderPhotos(){
   const box=$("#photos"); box.innerHTML="";
   const shotOf=p=>{ const s=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")); return s?SHOT_NAMES[s.move]:""; };
   S.photos.forEach((p,i)=>{
-    const el=document.createElement("div"); el.className="ph"; el.draggable=true;
-    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}</div>
+    const el=document.createElement("div"); el.className="ph"; el.draggable=true; const stg=vsIs(p);
+    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${stg?`<span class="ph-badge fx st">STAGED</span>`:p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}</div>
       <div class="ph-body"><input type="text" id="cap-${p.id}" maxlength="40" placeholder="Room label" aria-label="Label for shot ${i+1}">
-      <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
+      <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed&&!stg?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
     el.querySelector("img").src=p.thumb; el.querySelector(".shot").textContent=shotOf(p); el.querySelector(".shot").hidden=!shotOf(p);
     const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; refresh(); saveSession(); };
     // what really moves in this room: the client corrects the AI here (the label above is shown on the video)
@@ -2144,6 +2445,14 @@ function renderPhotos(){
       });
       el.querySelector(".ph-body").appendChild(mv);
     }
+    if(stagingOn()&&!p.sample&&!(p.isVideo&&!p.aiClip)&&!p.vsClip&&(base.kind||"int")!=="ext"){
+      const sb=document.createElement("button"); sb.type="button"; sb.className="ph-stage"+(stg?" on":"");
+      const running=!!VS_RUN.get(vsKey({photo:base}));
+      sb.textContent=running?"Staging\u2026":stg?"Staged \u00b7 compare or change":(VS_HIST.get(vsKey({photo:base}))||[]).length?"Pick a staged look":"Stage this room (AI)";
+      sb.title="Furnish this empty room with AI. Walls, windows and floors stay as they are.";
+      sb.onclick=e=>{ e.stopPropagation(); if(building||busy) return; vsOpen({photo:base}); };
+      el.querySelector(".ph-body").appendChild(sb);
+    }
     el.querySelectorAll(".ph-ctl button").forEach(b=>b.onclick=async ()=>{ const a=b.dataset.a;
       if(a==="t"){ p.useFixed=!p.useFixed; await derive(p); }
       else if(a==="x"){ const [gone]=S.photos.splice(i,1); if(gone.raw&&gone.raw.thumbO){ S.left.unshift({p:gone.raw,why:"Removed"}); renderLeft(); } }
@@ -2161,7 +2470,7 @@ function renderPhotos(){
     e.innerHTML=`<svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="14" y="4" width="46" height="34" rx="6" opacity=".45"/><rect x="4" y="14" width="46" height="34" rx="6" fill="#17141f"/><path d="M12 40l10-11 8 8 6-6 8 9" stroke-linejoin="round"/><circle cx="36" cy="23" r="3.5"/></svg><h3>No shots yet</h3><p>Drop listing photos, a folder, a Grabber ZIP or video clips. We'll pick the best and build the video for you.</p>`;
     const b=document.createElement("button"); b.className="btn primary"; b.textContent="Add photos or clips"; b.onclick=()=>$("#file").click(); e.appendChild(b); box.appendChild(e); }
   const tag=$("#sampleTag"); if(tag) tag.hidden=!S.photos.length||!S.photos.every(p=>p.sample);
-  saveSession();
+  vsSync(); saveSession();
 }
 function renderLeft(){
   const wrap=$("#leftWrap"), box=$("#left"); wrap.hidden=!S.left.length; $("#leftSum").textContent=`Left out (${S.left.length}): tap Use to add one back`;
@@ -2224,8 +2533,11 @@ function renderPendingThumbs(th,zips,pics){
   th.innerHTML="";
   PENDING.forEach((f,i)=>{ if(!isImg(f)&&!isVid(f)) return;
     const t=document.createElement("div"); t.className="pt"; t.dataset.i=i; t.title="Drag to change the order";
-    t.innerHTML=`${isImg(f)?`<img alt="">`:`<div class="vid">Video</div>`}<span class="n">${i+1}</span><button class="x" type="button" aria-label="Remove this photo" title="Remove">\u00d7</button>`;
-    if(isImg(f)) t.querySelector("img").src=urlFor(f);
+    const sm=STAGED.get(f), run=!!VS_RUN.get(f), made=(VS_HIST.get(f)||[]).length, canStage=stagingOn()&&isImg(f);
+    t.innerHTML=`${isImg(f)?`<img alt="">`:`<div class="vid">Video</div>`}<span class="n">${i+1}</span><button class="x" type="button" aria-label="Remove this photo" title="Remove">\u00d7</button>${sm?`<span class="sb">STAGED</span>`:""}${canStage?`<button class="stg${run?" wait":""}" type="button">${run?"Staging\u2026":sm?"Change":made?"Pick look":"Stage"}</button>`:""}`;
+    if(isImg(f)) t.querySelector("img").src=sm?sm.look.url:urlFor(f);
+    const sbt=t.querySelector(".stg"); if(sbt){ sbt.title="Furnish this empty room with AI"; sbt.setAttribute("aria-label",`Virtually stage photo ${i+1}`);
+      sbt.onclick=e=>{ e.stopPropagation(); if(building||busy) return; vsOpen({file:f}); }; sbt.onpointerdown=e=>e.stopPropagation(); }
     t.querySelector(".x").onclick=e=>{ e.stopPropagation(); PENDING.splice(i,1); updatePending(); };
     t.querySelector(".x").onpointerdown=e=>e.stopPropagation();
     t.onpointerdown=e=>startThumbDrag(e,t,th);
@@ -2233,6 +2545,7 @@ function renderPendingThumbs(th,zips,pics){
   if(zips){ const sp=document.createElement("span"); sp.textContent="Photos inside the ZIP appear once you press Make my video"; th.appendChild(sp); }
   const nImg=th.querySelectorAll(".pt").length;
   if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`; th.appendChild(w); }
+  if(stagingOn()&&th.querySelector(".pt .stg")){ const h=document.createElement("div"); h.className="pthint"; h.textContent="Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from, and the video labels it \u201cVirtually staged\u201d."; th.appendChild(h); }
   if(th.querySelectorAll(".pt").length>1){ const h=document.createElement("div"); h.className="pthint"; h.textContent=USER_ORDER?"Your order will be kept: photo 1 opens the video. Drag to rearrange, \u00d7 removes one.":"Drag photos to set the order yourself (otherwise we pick the best tour order). \u00d7 removes one."; th.appendChild(h); }
 }
 function startThumbDrag(e,t,th){
@@ -3145,7 +3458,7 @@ $$("#enhSeg button").forEach(b=>b.onclick=async ()=>{
   if(fixing||busy||building) return; S.o.enh=b.dataset.v; syncStyle(); persist();
   const real=S.photos.filter(p=>!p.sample&&!p.isVideo); if(!real.length) return;
   fixing=true; lock(true); const st=$("#goStatus"); st.className="status";
-  try{ for(let i=0;i<real.length;i++){ st.textContent=`Re-touching ${i+1} of ${real.length}…`; await yieldUI(); const p=real[i]; p.fixed=S.o.enh==="off"?null:enhanceCanvas(await origCanvas(p),S.o.enh); p.useFixed=true; await derive(p); } }
+  try{ for(let i=0;i<real.length;i++){ st.textContent=`Re-touching ${i+1} of ${real.length}…`; await yieldUI(); const p=real[i]; p.fixed=S.o.enh==="off"?null:enhanceCanvas(await origCanvas(p),S.o.enh); p.useFixed=true; if(p.useStaged&&p.vs&&p.vs.enh){ p.staged=await vsCanvas({blob:p.vs.blob,canvas:p.vs.look&&p.vs.look.canvas,enh:true},S.o.enh); } await derive(p); } }
   finally{ lock(false); }
   st.textContent=S.o.enh==="off"?"Touch-up off: using original photos.":`Touch-up set to ${S.o.enh}.`; fixing=false; renderPhotos(); refresh();
 });
@@ -3472,7 +3785,8 @@ Reply with only JSON: {"caption":"the full caption with line breaks","hashtags":
     if(!cap) throw {code:"invalid_json"};
     const rawTags=Array.isArray(r.hashtags)?r.hashtags:typeof r.hashtags==="string"?r.hashtags.split(/[\s,]+/):[];
     const tags=[...new Set(rawTags.map(h=>aStr(h,40).replace(/^#/,"").replace(/[^\p{L}\p{N}_]/gu,"")).filter(Boolean))].slice(0,15).map(h=>"#"+h).join(" ");
-    $("#capText").value=cap+(tags?"\n\n"+tags:""); $("#capOut").hidden=false;
+    const vsn=S.photos.some(vsIs)?"\n\nSome photos are virtually staged.":"";
+    $("#capText").value=cap+vsn+(tags?"\n\n"+tags:""); $("#capOut").hidden=false;
   }catch(e){ st.className="status bad"; st.textContent=aiErr(e); }
   busyBtn(btn,false,"Write caption");
 };
@@ -3710,7 +4024,7 @@ async function makeClips(n,onProg,only){
   if(IMPORT&&IMPORT.accounts){ if(!signedIn()) return {ok:0,fail:0,err:"",skipped:"signin"}; n=Math.min(n,credits()); if(n<=0) return {ok:0,fail:0,err:"",skipped:"credits"}; }
   // spend AI motion where it shows most: shots with a fan, fire or water first, then the best of the rest
   const pool=S.photos.filter(p=>!p.isVideo&&!p.sample);
-  const cands=only?only.filter(p=>S.photos.includes(p)).slice(0,n):[...pool.filter(p=>liveScore(p)>=2).sort((a,b)=>liveScore(b)-liveScore(a)),...pool.filter(p=>liveScore(p)<2)].slice(0,n);
+  const cands=only?only.filter(p=>S.photos.includes(p)).slice(0,n):[...pool.filter(p=>liveScore(p)>=2).sort((a,b)=>liveScore(b)-liveScore(a)),...pool.filter(p=>liveScore(p)<2)].sort((a,b)=>vsIs(a)-vsIs(b)).slice(0,n);   // staged rooms last: their furniture stays exactly as approved
   if(!only) CLIP_REPORT=[];
   if(!cands.length) return {ok:0,fail:0,err:""};
   let done=0, ok=0, fail=0, err=""; onProg&&onProg(0,cands.length);
@@ -3825,6 +4139,7 @@ async function autoBuild(files){
 }
 $("#pendingClear").onclick=()=>{ PENDING=[]; updatePending(); };
 $("#go").onclick=()=>{
+  if(PENDING.length&&vsBusy()){ const st=$("#goStatus"); st.className="status warn"; st.textContent="A room is still being staged. Wait for its looks (about a minute), pick one, then press Make my video."; return; }
   if(PENDING.length){ const f=PENDING, keep=USER_ORDER; PENDING=[]; updatePending(); BUILD_USER_ORDER=keep; return autoBuild(f); }
   const link=($("#url").value||"").trim(), hasOwn=S.raw.length||S.photos.some(p=>!p.sample);
   if(IMPORT&&link&&!hasOwn) return importFromLink();
@@ -3842,7 +4157,7 @@ async function restoreSession(){
     if(Array.isArray(sess.items)&&sess.items.length){
       lock(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
-        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int"}); out.push(p); }catch(e){} }
+        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       if(out.length){ S.photos=out; build(); renderPhotos(); refresh(); queueDepth(); st.className="status ok"; st.textContent=`Restored your last session (${out.length} photos).`; }
       else st.textContent="";
       lock(false);
@@ -3942,7 +4257,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp};
+  window.__LR={camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
