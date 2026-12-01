@@ -1,0 +1,421 @@
+{
+  "results": [
+    {
+      "name": "Setup: an agent account with 5 AI credits",
+      "ok": true,
+      "detail": "200 200"
+    },
+    {
+      "name": "Studio: staging shows up when the server has it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Queued photos: every photo has a Stage button, with the hint",
+      "ok": true,
+      "detail": "[{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"}]"
+    },
+    {
+      "name": "Window: opens on the photo, guesses Bedroom from the file name, nothing staged yet",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[],\"use\":null,\"go\":\"Stage this room · 1 AI credit\",\"empty\":false,\"status\":\"\",\"statusClass\":\"status\",\"room\":\"bedroom\",\"style\":\"transitional\",\"wait\":false,\"before\":true,\"after\":false}"
+    },
+    {
+      "name": "Bedroom: 1 request for 2 looks at 2K in the photo's shape, coastal style",
+      "ok": true,
+      "detail": "[{\"url\":\"/google/nano-banana-2.1/edit\",\"room\":\"bedroom\",\"aspect\":\"3:2\",\"num\":2,\"res\":\"2K\",\"fmt\":\"jpeg\",\"img\":\"data:image/jpeg;base64,\",\"imgLen\":35963,\"style\":\"Virtually stage this real estate listing photo of an empty bedroom. Add a queen bed with neatly made bedding against a wall, nightstands with lamps, a rug, a bench or chair, art and a plant, in a relaxed coastal style: white and sand-colored"
+    },
+    {
+      "name": "Bedroom: the good look is shown first, the one that moved the room is flagged",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 1\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"}],\"use\":\"Use this look\",\"go\":\"Try another look · 1 AI credit\",\"empty\":false,\"status\":\"1 look ready. Drag the slider to compare with the original, then press Use this look.\",\"statusClass\":\"status ok\",\"room\":\"bedroom\",\"style\":\"coastal\",\"wait\":false,\"befor"
+    },
+    {
+      "name": "Bedroom: 1 credit used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bedroom: picking the flagged look warns and says Use it anyway",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":false,\"pressed\":\"false\",\"label\":\"Look 1\"},{\"flag\":true,\"pressed\":\"true\",\"label\":\"Look 2 (may have changed the room)\"}],\"use\":\"Use it anyway\",\"go\":\"Try another look · 1 AI credit\",\"empty\":false,\"status\":\"This look may have changed the room itself (a wall, the ceiling or the top of a window or door doesn't line up with the original). Compare it carefully before you use "
+    },
+    {
+      "name": "Bedroom: going back to the good look clears the warning",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 1\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"}],\"use\":\"Use this look\",\"go\":\"Try another look · 1 AI credit\",\"empty\":false,\"status\":\"1 look ready. Drag the slider to compare with the original, then press Use this look.\",\"statusClass\":\"status ok\",\"room\":\"bedroom\",\"style\":\"coastal\",\"wait\":false,\"befor"
+    },
+    {
+      "name": "Bedroom: Use closes the window and the tile shows STAGED with Change",
+      "ok": true,
+      "detail": "[{\"staged\":true,\"btn\":\"Change\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"}]"
+    },
+    {
+      "name": "Bedroom: reopening shows the look in use and offers Keep it empty",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 1 (in use)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"}],\"use\":null,\"go\":\"Try another look · 1 AI credit\",\"empty\":true,\"status\":\"\",\"statusClass\":\"status\",\"room\":\"bedroom\",\"style\":\"coastal\",\"wait\":false,\"before\":true,\"after\":true}"
+    },
+    {
+      "name": "Phone: the window fits the screen with no sideways scroll",
+      "ok": true,
+      "detail": "{\"w\":353,\"right\":371.5,\"vw\":390,\"sw\":351,\"cw\":351}"
+    },
+    {
+      "name": "Living room: room guessed, last style remembered (Coastal)",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[],\"use\":null,\"go\":\"Stage this room · 1 AI credit\",\"empty\":false,\"status\":\"\",\"statusClass\":\"status\",\"room\":\"living\",\"style\":\"coastal\",\"wait\":false,\"before\":true,\"after\":false}"
+    },
+    {
+      "name": "Living room: both first looks flagged, a free second try made 2 good ones, the first good one is shown",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 1 (may have changed the room)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"},{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 3\"},{\"flag\":false,\"pressed\":\"false\",\"label\":\"Look 4\"}],\"use\":\"Use this look\",\"go\":\"Try another look · 1 AI credit\",\"empty\":false,\"status\":\"2 looks ready. Drag the slider to compar"
+    },
+    {
+      "name": "Living room: the free try didn't use a credit (1 for the room)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Dining: Keep it empty takes the staging off the tile, and its looks are kept (Pick look)",
+      "ok": true,
+      "detail": "[{\"staged\":true,\"btn\":\"Change\"},{\"staged\":false,\"btn\":\"Pick look\"},{\"staged\":true,\"btn\":\"Change\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"}]"
+    },
+    {
+      "name": "Dining: reopening shows the 2 kept looks, ready to use again",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":false,\"pressed\":\"false\",\"label\":\"Look 1\"},{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 2\"}],\"use\":\"Use this look\",\"go\":\"Try another look · 1 AI credit\",\"empty\":false,\"status\":\"\",\"statusClass\":\"status\",\"room\":\"dining\",\"style\":\"modern\",\"wait\":false,\"before\":true,\"after\":true}"
+    },
+    {
+      "name": "Dining: 1 credit for the room, none for using a kept look again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Queued photos: 3 staged, 2 not",
+      "ok": true,
+      "detail": "[{\"staged\":true,\"btn\":\"Change\"},{\"staged\":true,\"btn\":\"Change\"},{\"staged\":true,\"btn\":\"Change\"},{\"staged\":false,\"btn\":\"Stage\"},{\"staged\":false,\"btn\":\"Stage\"}]"
+    },
+    {
+      "name": "Queued photos: the STAGED badge is inside the tile and clear of the number, × and Change button",
+      "ok": true,
+      "detail": "[{\"inside\":true,\"stg\":false,\"n\":false,\"x\":false},{\"inside\":true,\"stg\":false,\"n\":false,\"x\":false},{\"inside\":true,\"stg\":false,\"n\":false,\"x\":false}]"
+    },
+    {
+      "name": "Photos: under the queued photos, a Download staged photos button says 3 rooms are staged, no video needed",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"3 rooms staged. Get the photos now, no video needed: each staged photo is labeled “Virtually staged” and comes right after its original, ready for the MLS.\",\"btn\":\"Download staged photos\",\"hint\":\"Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from. Use them in the video, download them as photos, or both. Each is labeled “Vir"
+    },
+    {
+      "name": "Photos: the tip under the photos says looks can be used in the video or downloaded as photos",
+      "ok": true,
+      "detail": "Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from. Use them in the video, download them as photos, or both. Each is labeled “Virtually staged”. | Drag photos to set the order yourself (otherwise we pick the best tour order). × removes one."
+    },
+    {
+      "name": "Photos: before any video, the ZIP has 3 rooms, each original right before its labeled staged photo, plus the disclosure",
+      "ok": true,
+      "detail": "{\"names\":[\"01-bedroom-1-original.jpg\",\"01-bedroom-2-virtually-staged.jpg\",\"02-dining-room-1-original.jpg\",\"02-dining-room-2-virtually-staged.jpg\",\"03-living-room-1-original.jpg\",\"03-living-room-2-virtually-staged.jpg\",\"MLS-disclosure.txt\"],\"labels\":3}"
+    },
+    {
+      "name": "Photos: the staged photos are full size (at least 1000 px wide) and match their originals",
+      "ok": true,
+      "detail": "[[1600,1066],[1600,1066],[1600,1066],[1600,1066],[1600,1066],[1600,1066]]"
+    },
+    {
+      "name": "Photos: files are named by room (bedroom, living room, dining room)",
+      "ok": true,
+      "detail": "01-bedroom-1-original.jpg,01-bedroom-2-virtually-staged.jpg,02-dining-room-1-original.jpg,02-dining-room-2-virtually-staged.jpg,03-living-room-1-original.jpg,03-living-room-2-virtually-staged.jpg"
+    },
+    {
+      "name": "Photos: the Studio says it downloaded 3 rooms and spent nothing",
+      "ok": true,
+      "detail": "Downloaded 3 staged rooms, each with its original. credits=2 fal=4"
+    },
+    {
+      "name": "Window: a staged look offers Download photo",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"Download photo\"}"
+    },
+    {
+      "name": "Window: Download photo saves one labeled JPEG named for the room, at full size",
+      "ok": true,
+      "detail": "{\"name\":\"living-room-virtually-staged.jpg\",\"type\":\"image/jpeg\",\"labels\":1,\"dims\":[[1600,1072]]}"
+    },
+    {
+      "name": "Window: it says the photo downloaded, stays open and the button is ready again",
+      "ok": true,
+      "detail": "{\"status\":\"Photo downloaded, labeled “Virtually staged”. For the MLS, upload the original empty photo right before it.\",\"btn\":\"Download photo\",\"busy\":\"false\",\"open\":true}"
+    },
+    {
+      "name": "Window: a flagged look says Download it anyway",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"Download it anyway\"}"
+    },
+    {
+      "name": "Window: downloading changed nothing in the queue, the credits or the AI calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Phone: the Download staged photos row fits the screen",
+      "ok": true,
+      "detail": "{\"over\":false,\"w\":177,\"right\":210}"
+    },
+    {
+      "name": "Video: built from all 5 photos, the 3 rooms use their staged looks",
+      "ok": true,
+      "detail": "[{\"staged\":false,\"w\":0,\"cap\":\"\",\"kind\":\"ext\"},{\"staged\":true,\"w\":1600,\"cap\":\"\",\"kind\":\"int\",\"style\":\"coastal\",\"room\":\"bedroom\"},{\"staged\":true,\"w\":1600,\"cap\":\"\",\"kind\":\"int\",\"style\":\"modern\",\"room\":\"dining\"},{\"staged\":true,\"w\":1600,\"cap\":\"\",\"kind\":\"int\",\"style\":\"modern\",\"room\":\"living\"},{\"staged\":false,\"w\":0,\"cap\":\"\",\"kind\":\"int\"}]"
+    },
+    {
+      "name": "Shots: staged rooms show the STAGED badge and Staged · compare or change; other rooms offer staging, exteriors don't",
+      "ok": true,
+      "detail": "[{\"badge\":false,\"btn\":null},{\"badge\":true,\"btn\":\"Staged · compare or change\"},{\"badge\":true,\"btn\":\"Staged · compare or change\"},{\"badge\":true,\"btn\":\"Staged · compare or change\"},{\"badge\":false,\"btn\":\"Stage this room (AI)\"}] [\"ext\",\"int\",\"int\",\"int\",\"int\"]"
+    },
+    {
+      "name": "Results: the MLS box says 3 rooms are staged and offers the ZIP",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"3 rooms are virtually staged and labeled “Virtually staged” in the video. Most MLSs require that label and the original empty photo right before each staged one. This ZIP has both, in that order, plus a disclosure line for your listing remarks.\",\"zip\":true}"
+    },
+    {
+      "name": "Video: every staged shot carries VIRTUALLY STAGED, no other shot does",
+      "ok": true,
+      "detail": "[{\"type\":\"intro\",\"staged\":false,\"label\":false},{\"type\":\"photo\",\"staged\":true,\"label\":true},{\"type\":\"photo\",\"staged\":true,\"label\":true},{\"type\":\"photo\",\"staged\":true,\"label\":true},{\"type\":\"photo\",\"staged\":false,\"label\":false}] gl=true"
+    },
+    {
+      "name": "Video: the label stays in the MLS (unbranded) version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP: 3 rooms, each original right before its staged photo, plus the disclosure",
+      "ok": true,
+      "detail": "[\"01-bedroom-1-original.jpg\",\"01-bedroom-2-virtually-staged.jpg\",\"02-dining-room-1-original.jpg\",\"02-dining-room-2-virtually-staged.jpg\",\"03-living-room-1-original.jpg\",\"03-living-room-2-virtually-staged.jpg\",\"MLS-disclosure.txt\"] 1847-linden-ridge-court-virtually-staged-MLS.zip"
+    },
+    {
+      "name": "ZIP: the disclosure text names each room and the listing-remarks line",
+      "ok": true,
+      "detail": "Virtually staged photos\n\nThese photos were virtually staged with AI. Furniture and decor were added digitally and are not included with the property. Walls, floors, windows and fixtures are shown as t"
+    },
+    {
+      "name": "ZIP: the Studio says it downloaded 3 rooms",
+      "ok": true,
+      "detail": "Downloaded 3 staged rooms, each with its original."
+    },
+    {
+      "name": "Shot: reopening a staged shot shows its looks and Keep it empty",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 1 (may have changed the room)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"},{\"flag\":false,\"pressed\":\"true\",\"label\":\"Look 3 (in use)\"},{\"flag\":false,\"pressed\":\"false\",\"label\":\"Look 4\"}],\"use\":null,\"go\":\"Try another look · 1 AI credit\",\"empty\":true,\"status\":\"\",\"statusClass\":\"status\",\"room\":\"living\",\"s"
+    },
+    {
+      "name": "Shot: Keep it empty turns the shot back to the empty room",
+      "ok": true,
+      "detail": "{\"staged\":2,\"box\":\"2 rooms are virtually staged and labeled “Virtually staged” in the video. Most MLSs require that label and the original empty photo right before each staged one. This ZIP has both, in that order, plus a disclosure line for your listing remarks.\"}"
+    },
+    {
+      "name": "Shot: picking another kept look stages it again, no credit used",
+      "ok": true,
+      "detail": "{\"staged\":3,\"box\":\"3 rooms are virtually staged and labeled “Virtually staged” in the video. Most MLSs require that label and the original empty photo right before each staged one. This ZIP has both, in that order, plus a disclosure line for your listing remarks.\"}"
+    },
+    {
+      "name": "Shot: when every look moves the room, all are flagged and the warning stays",
+      "ok": true,
+      "detail": "{\"open\":true,\"looks\":[{\"flag\":true,\"pressed\":\"true\",\"label\":\"Look 1 (may have changed the room)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 2 (may have changed the room)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 3 (may have changed the room)\"},{\"flag\":true,\"pressed\":\"false\",\"label\":\"Look 4 (may have changed the room)\"}],\"use\":\"Use it anyway\",\"go\":\"Try another look · 1 AI credit\",\"empty\":fa"
+    },
+    {
+      "name": "Shot: that cost 1 credit (the second try was free)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shot: closing without Use leaves the photo as it was",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Full-size: the test photos downloaded",
+      "ok": true,
+      "detail": "basement-empty.jpg,basement-farmhouse-1.jpg,basement-farmhouse-2.jpg,basement-v3-1.jpg,basement-v3-2.jpg,basement-v3-3.jpg,basement-v3-4.jpg,bedroom-coastal-1.jpg,bedroom-coastal-2.jpg,bedroom-empty.jpg,bedroom-farmhouse-1.jpg,bedroom-farmhouse-2.jpg,bedroom-v3-1.jpg,bedroom-v3-2.jpg,caught-bedroom.jpg,dining-empty.jpg,dining-modern-1.jpg,dining-modern-2.jpg,dining-v3-1.jpg,dining-v3-2.jpg,living-"
+    },
+    {
+      "name": "Full-size: every good look passes the framing check",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Full-size: the three looks that changed the room are flagged",
+      "ok": true,
+      "detail": "[{\"n\":\"caught-bedroom\",\"ok\":false,\"ncc\":0.675,\"rec\":0.676,\"line\":10,\"w\":2528,\"h\":1696},{\"n\":\"dining-v3-1\",\"ok\":false,\"ncc\":0.693,\"rec\":0.797,\"line\":0,\"w\":2528,\"h\":1696},{\"n\":\"basement-v3-1\",\"ok\":false,\"ncc\":0.838,\"rec\":1,\"line\":14,\"w\":2528,\"h\":1696}]"
+    },
+    {
+      "name": "Full-size: each photo is sent at 2048 px in its own shape, under the cap",
+      "ok": true,
+      "detail": "{\"living\":{\"w\":2528,\"h\":1696,\"crop\":\"2048x1365\",\"aspect\":\"3:2\",\"len\":513771},\"bedroom\":{\"w\":2528,\"h\":1696,\"crop\":\"2048x1365\",\"aspect\":\"3:2\",\"len\":470459},\"dining\":{\"w\":2528,\"h\":1696,\"crop\":\"2048x1365\",\"aspect\":\"3:2\",\"len\":378507},\"basement\":{\"w\":2528,\"h\":1696,\"crop\":\"2048x1365\",\"aspect\":\"3:2\",\"len\":657027}}"
+    },
+    {
+      "name": "Full-size: even a photo of pure noise is saved small enough to send",
+      "ok": true,
+      "detail": "{\"len\":2657127,\"at90\":2657127}"
+    },
+    {
+      "name": "Full-size: a real-size basement photo is accepted and staged (room guessed: basement)",
+      "ok": true,
+      "detail": "{\"room\":\"basement\",\"calls\":[{\"room\":\"finished basement\",\"len\":657027},{\"room\":\"finished basement\",\"len\":657027}],\"status\":\"These looks may have changed the room itself (a wall, the ceiling or the top of a window or door doesn't line up with the original). Compare them carefully before you use one, or try another look.\"}"
+    },
+    {
+      "name": "Restore: after a reload the 3 staged rooms come back with their originals",
+      "ok": true,
+      "detail": "{\"n\":5,\"staged\":3,\"list\":[{\"style\":\"coastal\",\"room\":\"bedroom\",\"before\":true},{\"style\":\"modern\",\"room\":\"dining\",\"before\":true},{\"style\":\"modern\",\"room\":\"living\",\"before\":true}],\"box\":\"3 rooms are virtually staged and labeled “Virtually staged” in the video. Most MLSs require that label and the original empty photo right before each staged one. This ZIP has both, in that order, plus a disclosure lin"
+    },
+    {
+      "name": "Restore: restored staged shots still carry the label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No credits: pressing Stage opens the buy-more window and sends nothing",
+      "ok": true,
+      "detail": "{\"plans\":true,\"n\":8}"
+    },
+    {
+      "name": "Offer: What you get lists virtual staging and the staged MLS photos (10 items, even grid)",
+      "ok": true,
+      "detail": "[\"Ad copy for boosting the listing, Social Pack and Full Launch\",\"Virtual staging empty rooms furnished in the style you pick, Social Pack and Full Launch\",\"Staged photos for the MLS labeled “Virtually staged”, each right after its original empty photo\"]"
+    },
+    {
+      "name": "Offer: Social Pack has 3 staged rooms, Full Launch 5, Listing Reel none",
+      "ok": true,
+      "detail": "[[\"Up to 20 photos brought to life\",\"All 3 versions\",\"Up to 3 empty rooms virtually staged\",\"2 extra reels\",\"Just Listed and Open House cuts\",\"3 ad copy variations\",\"1 revision\",\"24-hour delivery\"],[\"Everything in the Social Pack\",\"Ads built and launched for you with our AI ad engine (ad spend separate)\",\"Up to 5 empty rooms virtually staged\",\"5 extra reels\",\"Just Sold cut\",\"5 ad copy variations\","
+    },
+    {
+      "name": "Offer: staging is an add-on, has its own FAQ and a comparison row",
+      "ok": true,
+      "detail": "Bonus: on your first listing we also build and launch a live ad with your video, free setup. See howAdd-ons: extra reels, virtual staging for empty rooms, 12-hour rush, and an Airbnb or VRBO version. Not sure which? Pick “Not sure yet” on the form and we’ll recommend one from your photos."
+    },
+    {
+      "name": "Offer: the old 'no virtual furniture' and 'Nothing added' claims are gone and the footer says staging is labeled",
+      "ok": true,
+      "detail": "Is this fake or misleading to buyers?No. Every frame comes from your actual listing photos. We add motion (a fan turning, a fire flickering, the camera moving through the room), but the property itsel"
+    },
+    {
+      "name": "Offer (desk): nothing runs off the side of the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Offer (phone): nothing runs off the side of the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Offer chat: staging questions get the staging answer, Instagram doesn't, and 'misleading' mentions the label",
+      "ok": true,
+      "detail": "{\"stage\":\"We furnish empty rooms with AI in the style you pick. The Social Pack includes up to 3 rooms and the Full Launch up to 5, and you can add staging to any package. Only furniture and decor are added; walls, floors, windows and fixtures stay as they are. Staged rooms are labeled “Virtually st"
+    },
+    {
+      "name": "No JavaScript errors in the page",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "netFails": [
+    "failed net::ERR_BLOCKED_BY_ORB Image"
+  ],
+  "falCalls": [
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "bedroom",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 35963,
+      "style": "Virtually stage this real estate listing photo of an empty bedroom. Add a queen bed with neatly made bedding against a wall, nightstands with lamps, a rug, a bench or chair, art and a plant, in a relaxed coastal style: white and sand-colored fabrics, light natural wood, rattan and linen textures, soft blue accents. Size everything realistically for the room and arrange it the way a professional ho",
+      "id": "q1"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "living room",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 42663,
+      "style": "Virtually stage this real estate listing photo of an empty living room. Add a sofa, accent chairs, a coffee table, side tables with lamps, a rug, art and a few plants, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a professional home ",
+      "id": "q2"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "living room",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 42663,
+      "style": "Virtually stage this real estate listing photo of an empty living room. Add a sofa, accent chairs, a coffee table, side tables with lamps, a rug, art and a few plants, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a professional home ",
+      "id": "q3"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "dining room",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 36211,
+      "style": "Virtually stage this real estate listing photo of an empty dining room. Add a dining table with chairs sized to the room, centered under any existing light fixture, a rug and a sideboard or art, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it t",
+      "id": "q4"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "room",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 127939,
+      "style": "Virtually stage this real estate listing photo of an empty room. Add furniture that suits how this room would most likely be used, chosen the way a professional home stager would, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a profes",
+      "id": "q5"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "room",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 127939,
+      "style": "Virtually stage this real estate listing photo of an empty room. Add furniture that suits how this room would most likely be used, chosen the way a professional home stager would, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a profes",
+      "id": "q6"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "finished basement",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 657027,
+      "style": "Virtually stage this real estate listing photo of an empty finished basement. Add a comfortable sectional, a coffee table, a media console, a rug, lamps and a few plants, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a professional ho",
+      "id": "q7"
+    },
+    {
+      "url": "/google/nano-banana-2.1/edit",
+      "room": "finished basement",
+      "aspect": "3:2",
+      "num": 2,
+      "res": "2K",
+      "fmt": "jpeg",
+      "img": "data:image/jpeg;base64,",
+      "imgLen": 657027,
+      "style": "Virtually stage this real estate listing photo of an empty finished basement. Add a comfortable sectional, a coffee table, a media console, a rug, lamps and a few plants, in a clean modern style: simple low-profile furniture, neutral white, warm gray and black accents, light wood, simple art and a few green plants. Size everything realistically for the room and arrange it the way a professional ho",
+      "id": "q8"
+    }
+  ]
+}
