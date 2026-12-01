@@ -49,6 +49,7 @@ const open = async (label, w, h, mobile) => {
   await sleep(600);
   const wide = await ev(`const W=document.documentElement.clientWidth, out=[]; for(const el of document.querySelectorAll("body *")){ const r=el.getBoundingClientRect(); if(r.width&&r.right>W+1&&getComputedStyle(el).position!=="fixed") out.push((el.id?"#"+el.id:el.tagName.toLowerCase()+"."+[...el.classList].join("."))+" right="+Math.round(r.right)); } return { iw: innerWidth, cw: W, sw: document.documentElement.scrollWidth, out: out.slice(0,12) };`);
   check(`${label}: the Studio page itself, before Agency tools opens (width report)`, true, JSON.stringify(wide));
+  await ev(`document.querySelector("#toolsPill").click();`);
   await waitFor(`document.querySelector("#toolsDlg").open`, `${label}: Agency tools to open`);
   await ev(`document.querySelector('#toolsSeg button[data-v="scripts"]').click(); document.querySelector("#toolsDlg").scrollTop=0;`);
   await waitFor(`!document.querySelector("#toolsScripts").hidden && document.querySelector("#toolsScripts .tools-group")`, `${label}: the scripts to show`);
