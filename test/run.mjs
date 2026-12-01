@@ -59,10 +59,10 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   check("Agency tools: no prompt says Grok or ChatGPT only; both say Grok, Duet, Muse or your AI tool of choice",
     !/Grok or ChatGPT/.test(ix) && (ix.match(/Grok, Duet, Muse or your AI tool of choice/g) || []).length === 2);
   check("Agency tools: the leads group has its form, its prompt and a first message for agents and for rental hosts and managers, before Phone calls",
-    /Find leads by location: agents, rental hosts and property managers",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
-    && /Step 2 for real estate agents: your first message/.test(ix) && /Step 2 for rental hosts and property managers: your first message/.test(ix)
-    && ix.indexOf("Find leads by location: agents, rental hosts and property managers\",items") < ix.indexOf("Phone calls\",items")
-    && /<option value="agents">Real estate agents<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option>/.test(ix)
+    /Find leads by location: agents, rental hosts, property managers and business owners",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
+    && /Step 2 for real estate agents: your first message/.test(ix) && /Step 2 for rental hosts and property managers: your first message/.test(ix) && /Step 2 for local business owners: your first message/.test(ix)
+    && ix.indexOf("Find leads by location: agents, rental hosts, property managers and business owners\",items") < ix.indexOf("Phone calls\",items")
+    && /<option value="agents">Real estate agents<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option><option value="biz">Local business owners<\/option>/.test(ix)
     && !/data-k="(fam|occ|rec|conn)"/.test(ix) && /Step 1: fill in your details, then copy the prompt/.test(ix) && !/fill in the form/.test(ix));
   check("Agency tools: the rentals prompt fills in the location, who to find and how many",
     /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
@@ -78,7 +78,7 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   check("Agency tools: the message to hosts opens with what you noticed, then says plainly why you're writing",
     /Hi \[Host first name\],\\n\\nWhile looking at your listings, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make walkthrough videos/.test(ix)
     && /Hi \[Agent first name\],\\n\\nWhile looking at your listings, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make walkthrough videos/.test(ix)
-    && !/I came across \[property name\]/.test(ix) && !/you're into/i.test(ix) && (ix.match(/This is F\.O\.R\.M\.: the opener is your What I noticed line \(their Family, Occupation or Recreation\), then the Message\./g) || []).length === 2);
+    && !/I came across \[property name\]/.test(ix) && !/you're into/i.test(ix) && (ix.match(/This is F\.O\.R\.M\.: the opener is your What I noticed line \(their Family, Occupation or Recreation\), then the Message\./g) || []).length === 3);
   check("Agency tools: an empty or odd form still gives a usable prompt with placeholders",
     /^Find 25 real estate agents with active listings in \[city, area or county, state\]\./.test(b) && /^Find 25 real estate agents with active listings in \[city, area or county, state\]\./.test(c), b.slice(0, 120));
   {
@@ -91,6 +91,18 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
       && /If nothing genuine stands out, name something specific about the listing instead\./.test(ga) && /If it's personal, like adopting a child or charity work/.test(ga)
       && /and the hosts and owners behind them\./.test(gh) && /For example: "your listing says your family has hosted guests at the lake house since the 1980s\."/.test(gh)
       && /If nothing genuine stands out, name something specific about the property instead\./.test(gh), ga.slice(0, 160));
+  }
+  {
+    const bz = P ? P({ loc: "Hudson, WI", who: "biz", n: "10" }) : "";
+    check("Agency tools: business owners get their own F.O.R.M. prompt and first message, opening with what you noticed about their business",
+      /^Find 10 local businesses in Hudson, WI that would stand out with short video ads, like restaurants, cafes, salons, contractors, gyms and shops, and the owners behind them\./.test(bz)
+      && /• Business name\n• Type of business\n• Owner's name, if it's listed\n• Website or main business page\n• Their public business email or phone\n• F\.O\.R\.M\. notes: what the owner shares publicly/.test(bz)
+      && /finish the sentence "While looking at your business, I noticed\.\.\."/.test(bz) && !/Group properties|listings, I noticed/.test(bz)
+      && /Use only what the owner shares on their website, Google or Facebook business page or other business pages, never their personal social media, and never make anything up\./.test(bz)
+      && /If nothing genuine stands out, name something specific about the business instead\./.test(bz) && /Never name their children or say where they live\./.test(bz)
+      && /Hi \[Owner first name\],\\n\\nWhile looking at your business, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make short video ads/.test(ix)
+      && /You can see examples here: \$\{biz\}\\n\\nWould you like one for \[business name\]\?\\n\\n\$\{cold\}`/.test(ix)
+      && /biz=code\?`\$\{siteURL\(\)\}\/business\/r\/\$\{code\}`:`\$\{siteURL\(\)\}\/business`/.test(ix), bz.slice(0, 140));
   }
   check("Agency tools: no Black Friday or Cyber Monday wording is left anywhere in the Studio", !/black.?friday|cyber.?monday/i.test(ix));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
