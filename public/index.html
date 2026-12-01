@@ -1346,11 +1346,13 @@ function vsFraming(orig,staged){
   if(tot<20) return {ok:ncc>=.75,ncc,rec};
   return {ok:rec>=.85&&ncc>=.75,ncc,rec};
 }
+// the photo sent for staging, as a JPEG under the server's size cap (a very detailed photo is saved a little smaller)
+function vsJpeg(c){ let u=""; for(const q of [.9,.82,.72,.6]){ u=c.toDataURL("image/jpeg",q); if(u.length<=5.2e6) break; } return u; }
 const vsHeaders=()=>{ const h={"content-type":"application/json"}; if(IMPORT&&IMPORT.keyRequired) h["x-access-key"]=$("#accessKey").value.trim(); return h; };
 // one paid request (or the free second try): returns the looks, each checked against the original
 async function vsRequest(crop,style,room,retryOf,enh){
   const headers=vsHeaders();
-  const r=await fetch("/api/stage",{method:"POST",headers,body:JSON.stringify({image:crop.canvas.toDataURL("image/jpeg",.9),style,room,aspect:crop.aspect,retryOf:retryOf||undefined})});
+  const r=await fetch("/api/stage",{method:"POST",headers,body:JSON.stringify({image:vsJpeg(crop.canvas),style,room,aspect:crop.aspect,retryOf:retryOf||undefined})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok){ const e=new Error(j.error||"Staging couldn't start. Your credit was not used."); e.status=r.status; throw e; }
   if(ACCT&&ACCT.user&&typeof j.credits==="number"){ ACCT.user.credits=j.credits; renderAcct(); }
@@ -4257,7 +4259,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
