@@ -361,6 +361,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .rights-row.need{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
 #rightsNote{margin:6px 0 4px}
 .pthint{flex-basis:100%;font-size:13px;color:var(--muted)}
+.vs-dl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}.vs-dl span:not(.status){flex:1 1 260px}.vs-dl .status:empty{display:none}
 .pthumbs span{font-size:13px;color:var(--muted);padding:0 6px}
 /* virtual staging */
 .pt .stg{position:absolute;right:4px;bottom:4px;height:24px;padding:0 9px;border-radius:12px;border:0;background:rgba(0,0,0,.78);color:#fff;font:600 12px/24px system-ui;cursor:pointer}
@@ -543,10 +544,11 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <label class="f"><span>Room</span><select id="vsRoom"></select></label>
         <div><div class="lbl" style="margin-bottom:6px">Style</div><div class="vs-styles" id="vsStyles" role="radiogroup" aria-label="Style"></div></div>
         <button class="btn primary" type="button" id="vsUse" hidden>Use this look</button>
+        <button class="btn" type="button" id="vsDl" hidden>Download photo</button>
         <button class="btn primary" type="button" id="vsGo">Stage this room · 1 AI credit</button>
         <button class="btn" type="button" id="vsEmpty" hidden>Keep it empty</button>
         <p class="status" id="vsStatus" aria-live="polite"></p>
-        <p class="fine" style="margin:0">Staged photos are labeled “Virtually staged” in your video. The MLS download puts the original empty photo right before each staged one, which most MLSs require.</p>
+        <p class="fine" style="margin:0">Staged photos are labeled “Virtually staged” in your video and in every download. Download photo saves this look on its own. Download staged photos (under your photos) puts the original empty photo right before each staged one, which most MLSs require.</p>
       </div>
     </div>
   </div>
@@ -627,7 +629,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <input type="file" id="autoDir" webkitdirectory multiple hidden>
           </div>
         </div>
-        <div class="pending" id="pendingNote" hidden><div class="status ok" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0"><span id="pendingText"></span><button class="btn sm" id="pendingClear" type="button">Clear</button></div><div class="pthumbs" id="pendingThumbs"></div></div>
+        <div class="pending" id="pendingNote" hidden><div class="status ok" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0"><span id="pendingText"></span><button class="btn sm" id="pendingClear" type="button">Clear</button></div><div class="pthumbs" id="pendingThumbs"></div><div class="vs-dl" id="pendStage" hidden><button class="btn sm" type="button" id="pendStageZip">Download staged photos</button><span id="pendStageText"></span><span class="status" id="pendStageZipStatus" aria-live="polite"></span></div></div>
         <details class="mini lockable"><summary>Zillow, Airbnb or VRBO link won't import? Use the free Chrome Grabber</summary>
         <div class="grab">
           <div class="grab-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11l9-5.5z"/></svg></div>
@@ -1428,6 +1430,7 @@ function vsRender(){
     b.onclick=()=>{ STG.sel=i; vsRender(); }; box.appendChild(b); });
   $("#vsCheck").hidden=!look;
   const use=$("#vsUse"); use.hidden=!look||look===cur||run; use.textContent=look&&!look.check.ok?"Use it anyway":"Use this look";
+  const dl=$("#vsDl"); dl.hidden=!look||run; if(dl.getAttribute("aria-busy")!=="true") dl.textContent=look&&!look.check.ok?"Download it anyway":"Download photo";
   const go=$("#vsGo"); go.disabled=run; go.className=look?"btn":"btn primary";
   go.textContent=(L.length?"Try another look":"Stage this room")+(IMPORT&&IMPORT.accounts&&ACCT&&ACCT.user&&ACCT.user.admin?"":" · 1 AI credit");
   $("#vsEmpty").hidden=!cur||run;
@@ -1495,7 +1498,19 @@ async function vsEmpty(){
   else { const b=subj.photo; vsDropClip(b); b.staged=null; b.useStaged=false; b.vs=null; b.id=++uid; b.depth=null; await derive(b); build(); renderPhotos(); refresh(); queueDepth(); }
   $("#stageDlg").close(); activity("Staging removed","This room shows empty again. The looks you made are kept: tap Stage to use one again.","done");
 }
-$("#vsGo").onclick=vsRun; $("#vsUse").onclick=vsUse; $("#vsEmpty").onclick=vsEmpty;
+// one staged look as a photo, labeled, touched up the way the video shows it; no video needed
+async function vsDownload(){
+  const subj=STG.subj, look=STG.looks[STG.sel], btn=$("#vsDl"); if(!subj||!look||btn.getAttribute("aria-busy")==="true") return;
+  const idle=btn.textContent; busyBtn(btn,true,"Preparing\u2026");
+  try{
+    const rooms=IMPORT&&IMPORT.staging?IMPORT.staging.rooms:{}, c=vsLabeled(await vsCanvas(look,S.o.enh));
+    const nm=vsSlug((subj.photo&&subj.photo.caption)||(look.room!=="auto"&&rooms[look.room])||"room");
+    vsSave(await new Promise(res=>c.toBlob(res,"image/jpeg",.92)),`${nm}-virtually-staged.jpg`);
+    if(STG.subj===subj) STG.msg={cls:"status ok",text:"Photo downloaded, labeled \u201cVirtually staged\u201d. For the MLS, upload the original empty photo right before it."};
+  }catch(e){ console.error(e); if(STG.subj===subj) STG.msg={cls:"status bad",text:"The photo couldn't be saved. Try again."}; }
+  finally{ busyBtn(btn,false,idle); if(STG.subj===subj) vsRender(); }
+}
+$("#vsGo").onclick=vsRun; $("#vsUse").onclick=vsUse; $("#vsEmpty").onclick=vsEmpty; $("#vsDl").onclick=vsDownload;
 // queued-photo tiles: keep the Stage buttons in step while a look is being made
 function vsTiles(){ if($("#pendingThumbs")&&!$("#pendingNote").hidden) renderPendingThumbs($("#pendingThumbs"),PENDING.filter(f=>/\.zip$/i.test(f.name)||f.type==="application/zip").length); }
 function vsList(){ return S.photos.map(vsBase).filter(p=>p&&!p.isVideo&&p.vs&&p.useStaged&&p.staged); }
@@ -1515,26 +1530,33 @@ function vsLabeled(c){
   g.fillStyle="#fff"; g.textBaseline="middle"; g.fillText(txt,x+padX,y+bh/2+fs*.04);
   return o;
 }
-async function vsZip(){
-  const st=$("#stageZipStatus"), btn=$("#stageZip"), L=vsList(); if(!L.length) return;
+function vsSave(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3); }
+// staged rooms to download: shots already in the video, or queued photos before any video is made
+function vsShotItems(){ return vsList().map(p=>({name:p.caption||"", style:p.vs.style, room:p.vs.room, before:p.vs.before, enh:!!p.vs.enh, staged:async()=>p.staged})); }
+function vsQueueItems(){ return PENDING.filter(f=>STAGED.has(f)).map(f=>{ const l=STAGED.get(f).look; return {name:"", style:l.style, room:l.room, before:l.beforeBlob, enh:l.enh!==false, staged:()=>vsCanvas(l,S.o.enh)}; }); }
+async function vsZip(L,btn,st,idle){
+  if(!L.length||btn.getAttribute("aria-busy")==="true") return;
   if(!window.JSZip){ st.className="status warn"; st.textContent="ZIP support didn't load. Check your connection and try again."; return; }
   busyBtn(btn,true,"Preparing…"); st.className="status"; st.textContent="";
   try{
     const z=new JSZip(), rooms=IMPORT&&IMPORT.staging?IMPORT.staging.rooms:{}, styles=IMPORT&&IMPORT.staging?IMPORT.staging.styles:{}, lines=[];
     const jpg=c=>new Promise(res=>c.toBlob(res,"image/jpeg",.92)); let n=0;
-    for(const p of L){ n++; const pre=String(n).padStart(2,"0"), nm=vsSlug(p.caption||(rooms[p.vs.room]!=="Let AI decide"&&rooms[p.vs.room])||"room");
-      let before=bmpToCanvas(await decodeBitmap(p.vs.before),MAXSIDE); if(p.vs.enh&&S.o.enh&&S.o.enh!=="off"){ await yieldUI(); before=enhanceCanvas(before,S.o.enh); }
+    for(const p of L){ n++; const pre=String(n).padStart(2,"0"), nm=vsSlug(p.name||(p.room!=="auto"&&rooms[p.room])||"room");
+      let before=bmpToCanvas(await decodeBitmap(p.before),MAXSIDE); if(p.enh&&S.o.enh&&S.o.enh!=="off"){ await yieldUI(); before=enhanceCanvas(before,S.o.enh); }
       const a=`${pre}-${nm}-1-original.jpg`, b=`${pre}-${nm}-2-virtually-staged.jpg`;
-      z.file(a,await jpg(before)); z.file(b,await jpg(vsLabeled(p.staged)));
-      lines.push(`${pre}  ${p.caption||rooms[p.vs.room]||"Room"} (${styles[p.vs.style]||"staged"} style)\n    Original: ${a}\n    Staged:   ${b}`); await yieldUI(); }
+      z.file(a,await jpg(before)); z.file(b,await jpg(vsLabeled(await p.staged())));
+      lines.push(`${pre}  ${p.name||(p.room!=="auto"&&rooms[p.room])||"Room"} (${styles[p.style]||"staged"} style)\n    Original: ${a}\n    Staged:   ${b}`); await yieldUI(); }
     z.file("MLS-disclosure.txt",`Virtually staged photos\n\nThese photos were virtually staged with AI. Furniture and decor were added digitally and are not included with the property. Walls, floors, windows and fixtures are shown as they are.\n\nEach staged photo is labeled "Virtually Staged" and comes right after the original, unstaged photo of the same room. Upload them to the MLS in that order.\n\nSuggested line for your listing remarks:\nSome photos have been virtually staged. Furniture and decor are not included.\n\nRooms:\n${lines.join("\n")}\n\nCheck your MLS's own rules before you upload. Some also ask for "Virtually Staged" in each photo's caption.\n`);
-    const blob=await z.generateAsync({type:"blob"}), a=document.createElement("a"), base=vsSlug(S.d.address||"listing");
-    a.href=URL.createObjectURL(blob); a.download=`${base}-virtually-staged-MLS.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+    vsSave(await z.generateAsync({type:"blob"}),`${vsSlug(S.d.address||"listing")}-virtually-staged-MLS.zip`);
     st.className="status ok"; st.textContent=`Downloaded ${L.length} staged room${L.length>1?"s":""}, each with its original.`;
   }catch(e){ console.error(e); st.className="status bad"; st.textContent="The ZIP couldn't be made. Try again."; }
-  finally{ busyBtn(btn,false,"Download MLS photos (ZIP)"); }
+  finally{ busyBtn(btn,false,idle); }
 }
-$("#stageZip").onclick=vsZip;
+$("#stageZip").onclick=()=>vsZip(vsShotItems(),$("#stageZip"),$("#stageZipStatus"),"Download MLS photos (ZIP)");
+// before any video: staged queued photos can be downloaded straight away
+function vsPendSync(){ const box=$("#pendStage"); if(!box) return; const n=stagingOn()?PENDING.filter(f=>STAGED.has(f)).length:0; box.hidden=!n; if(!n) return;
+  $("#pendStageText").textContent=`${n} room${n>1?"s":""} staged. Get the photos now, no video needed: each staged photo is labeled \u201cVirtually staged\u201d and comes right after its original, ready for the MLS.`; }
+$("#pendStageZip").onclick=()=>vsZip(vsQueueItems(),$("#pendStageZip"),$("#pendStageZipStatus"),"Download staged photos");
 // the disclosure in the video itself, on every staged shot (also in the MLS version)
 function vsLabel(A,B,tr,m0){
   const a=A&&vsIs(A.img)?(tr?1-m0:1):0, b=tr&&B&&vsIs(B.img)?m0:0, al=Math.max(a,b); if(al<=.01) return;
@@ -2559,7 +2581,7 @@ function renderPendingThumbs(th,zips,pics){
   if(zips){ const sp=document.createElement("span"); sp.textContent="Photos inside the ZIP appear once you press Make my video"; th.appendChild(sp); }
   const nImg=th.querySelectorAll(".pt").length;
   if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`; th.appendChild(w); }
-  if(stagingOn()&&th.querySelector(".pt .stg")){ const h=document.createElement("div"); h.className="pthint"; h.textContent="Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from, and the video labels it \u201cVirtually staged\u201d."; th.appendChild(h); }
+  if(stagingOn()&&th.querySelector(".pt .stg")){ const h=document.createElement("div"); h.className="pthint"; h.textContent="Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from. Use them in the video, download them as photos, or both. Each is labeled \u201cVirtually staged\u201d."; th.appendChild(h); }
   if(th.querySelectorAll(".pt").length>1){ const h=document.createElement("div"); h.className="pthint"; h.textContent=USER_ORDER?"Your order will be kept: photo 1 opens the video. Drag to rearrange, \u00d7 removes one.":"Drag photos to set the order yourself (otherwise we pick the best tour order). \u00d7 removes one."; th.appendChild(h); }
 }
 function startThumbDrag(e,t,th){
@@ -2585,6 +2607,7 @@ function updatePending(){
   box.hidden=false; const useN=Math.min(pics,S.o.count)+vids;
   $("#pendingText").textContent=pics>S.o.count?`${parts} added. Nothing has started yet: tap \u00d7 on the ones you don't want. Make my video uses ${useN} (the best ${S.o.count} photos${vids?" plus your clips":""}).`:`${parts} added. Nothing has started yet: tap \u00d7 to remove any, drag to reorder, then press Make my video.`;
   const th=$("#pendingThumbs"); if(th) renderPendingThumbs(th,zips,pics);
+  vsPendSync();
   $("#go").classList.add("pulse");
 }
 dropZone($("#autoDrop"),files=>queueFiles(files));
