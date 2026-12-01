@@ -1,0 +1,525 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agency tools preview: William Donahue's verified playbook</title>
+<style>
+/* Layout: editing bay — form steps on the left, sticky "monitor" with the reel on the right; stacks with the monitor first on phones.
+   Direction: a night-shift edit suite. Ink-plum neutrals, one confident violet for actions, a gold spark for "live" moments. */
+:root{
+  --bg:#0f0d14; --panel:#17141f; --panel-2:#201c2b; --panel-3:#2a2538; --line:#332c46;
+  --fg:#f4f1f8; --muted:#aaa3bb; --faint:#7c7590;
+  --brand:#6d4ae0; --brand-hover:#7c5bef; --on-brand:#ffffff;
+  --accent:#b9a6ff; --gold:#f2c14e;
+  --accent-ink:#ffffff;
+  --ok:#6fd39b; --warn:#f2c14e; --bad:#ff8a80;
+  --ok-bg:rgba(111,211,155,.10); --warn-bg:rgba(242,193,78,.10); --bad-bg:rgba(255,138,128,.10);
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body:Figtree, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --r:12px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:0 56px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance}
+
+/* header + logo */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;max-width:1400px;margin:0 auto;padding-block:20px 18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo svg{width:40px;height:40px;flex:none}
+.brand{font-family:var(--f-display);font-size:26px;font-weight:700;letter-spacing:-.015em;margin:0;line-height:1}
+.brand em{font-style:normal;color:var(--accent)}
+.brand .studio-word{font-weight:500;color:var(--muted);font-size:.72em;letter-spacing:.02em;margin-left:6px}
+.tag{color:var(--muted);font-size:14.5px;margin:0;max-width:52ch}
+
+.studio{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:28px;padding-top:24px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:18px;min-width:0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step-h{display:flex;align-items:center;gap:12px;margin:0 0 6px;flex-wrap:wrap}
+.step-h h2{font-family:var(--f-display);font-weight:650;font-size:22px;margin:0;letter-spacing:-.01em}
+.num{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:color-mix(in srgb,var(--brand) 22%,transparent);border-radius:999px;padding:3px 10px}
+.hint{color:var(--muted);font-size:14.5px;margin:0 0 16px;max-width:66ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f>span,.lbl{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=url],input[type=tel],input[type=password],select,textarea{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0;transition:border-color .15s,background .15s}
+input[type=text]:hover,input[type=url]:hover,input[type=tel]:hover,input[type=password]:hover,select:hover,textarea:hover{border-color:var(--panel-3)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 35%,transparent)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:9px 15px;cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--accent);background:var(--panel-3)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn.ai::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.btn.sm{padding:5px 11px;font-size:13.5px}
+.btn.big{padding:13px 24px;font-size:16.5px;border-radius:12px}
+/* loading: a spinner on whichever action is working */
+.btn[aria-busy=true]::before,#go:disabled::before,#render:disabled::before,#renderBoth:disabled::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;background:none;box-shadow:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* status messages: quiet when idle, clear callouts for success, warnings and errors */
+.status{font-size:14px;color:var(--muted);min-height:1.2em}
+.status:empty{display:none}
+.status.ok,.status.warn,.status.bad{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:10px;line-height:1.45;color:var(--fg);border:1px solid}
+.status.ok{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.status.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.status.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.status.ok::before,.status.warn::before,.status.bad::before{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#120f18;margin-top:1px}
+.status.ok::before{content:"✓";background:var(--ok)}
+.status.warn::before{content:"!";background:var(--warn)}
+.status.bad::before{content:"!";background:var(--bad)}
+.notice{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--fg);background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;padding:9px 12px;margin:0}
+.notice::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#120f18;background:var(--warn);margin-top:1px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);background:var(--warn-bg);border-radius:999px;padding:3px 6px 3px 11px}
+.small{font-size:13px;color:var(--muted);margin:0}
+
+/* hero */
+.hero{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--panel)),var(--panel) 55%)}
+.hero h2{font-size:28px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grab-ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 25%,transparent);display:grid;place-items:center;color:var(--accent)}
+.grab-ic svg{width:18px;height:18px}
+.grab ol{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+.grab b{font-weight:650}
+.drop{border:1.5px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:color-mix(in srgb,var(--panel-2) 60%,transparent);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--brand) 16%,var(--panel))}
+.drop p{margin:0;color:var(--muted);font-size:14.5px}
+.drop strong{color:var(--fg);font-weight:650}
+.drop.big{padding:28px 24px;min-height:140px}
+.drop.big strong{font-family:var(--f-display);font-size:19px;display:block;margin-bottom:4px;letter-spacing:-.01em}
+.link-row{display:flex;gap:8px;min-width:0}
+.key-row{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.link-row input{flex:1}
+@media (max-width:520px){.link-row{flex-direction:column}}
+.pipe{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pipe li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.pipe li::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--faint)}
+.pipe li.on{color:var(--fg);border-color:var(--accent)}
+.pipe li.on::before{border:2px solid var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
+.pipe li.done{color:var(--fg)}
+.pipe li.done::before{content:"✓";display:grid;place-items:center;font-size:9px;font-weight:800;color:#0d1a12;background:var(--ok);border-color:var(--ok)}
+.pipe li.skip{opacity:.5}
+.pipe li small{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+
+/* photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px;margin-top:14px}
+.ph{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .15s}
+.ph:hover{border-color:var(--panel-3)}
+.ph.dragging{opacity:.4}
+.ph.target{outline:2px solid var(--accent)}
+.ph-img{position:relative;aspect-ratio:4/3;background:#000;cursor:grab}
+.ph-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph-badge{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(10,8,14,.72);color:#fff;border-radius:6px;padding:2px 7px}
+.ph-badge.cover{background:var(--brand);color:var(--on-brand)}
+.ph-badge.fx{left:auto;right:6px;background:color-mix(in srgb,var(--ok) 88%,#000);color:#0b1a10}
+.ph-badge.ai{left:auto;right:6px;top:auto;bottom:6px;background:var(--gold);color:#120f18}
+.ph-badge.shot{top:auto;bottom:6px;font-weight:600;letter-spacing:.03em}
+.ph-body{padding:8px;display:flex;flex-direction:column;gap:6px}
+.ph-body input{padding:7px 9px;font-size:13.5px}
+.ph-ctl{display:flex;gap:4px}
+.ph-ctl button{flex:1;background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 0;cursor:pointer;color:var(--muted);font-size:14px;line-height:1.2}
+.ph-ctl button:hover{color:var(--fg);border-color:var(--accent)}
+.ph-moves{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.ph-moves .lbl{font-size:11px;color:var(--muted);width:100%}
+.ph-moves button{flex:1;background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 6px;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.2;white-space:nowrap}
+.ph-moves button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ph-moves .remake{flex-basis:100%;border-radius:7px;color:var(--fg);border-color:var(--accent)}
+.empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel-2) 50%,transparent)}
+.empty svg{width:64px;height:52px;color:var(--accent)}
+.empty h3{font-family:var(--f-display);font-size:18px;font-weight:650;margin:0}
+.empty p{margin:0;color:var(--muted);font-size:14.5px;max-width:46ch}
+.left-wrap{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.left-wrap summary{cursor:pointer;color:var(--muted);font-size:14.5px}
+.left{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.left figure{margin:0;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.left img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;opacity:.7}
+.left figcaption{font-size:12.5px;color:var(--muted);padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.left figcaption button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--fg);font-size:12px;font-weight:600;padding:1px 8px;cursor:pointer}
+
+/* segmented + template cards */
+.seg{display:inline-flex;gap:3px;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;flex-wrap:wrap;width:max-content;max-width:100%}
+.seg button{background:transparent;border:0;padding:7px 13px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;transition:background .15s,color .15s}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tpl{text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.tpl:hover{border-color:var(--panel-3);transform:translateY(-1px)}
+.tpl[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 60%,transparent)}
+.tpl-sw{height:86px;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;position:relative}
+.tpl-sw.luxe{background:linear-gradient(160deg,#2a2f38,#121418);font-family:"Bodoni Moda",serif;font-size:24px;font-style:italic;justify-content:center}
+.tpl-sw.luxe::after{content:"";position:absolute;left:50%;top:22px;width:44px;height:1px;background:#c9a86a;transform:translateX(-50%)}
+.tpl-sw.bold{background:#191b20;font-family:Anton,Impact,sans-serif;font-size:30px;letter-spacing:.01em;text-transform:uppercase;line-height:.95}
+.tpl-sw.bold span{background:#f4c542;color:#111;padding:0 6px}
+.tpl-sw.stay{background:linear-gradient(160deg,#3d4b46,#1f2725);font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600}
+.tpl-sw.walk{background:linear-gradient(160deg,#cdb79a,#6d5a46);font:600 22px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;justify-content:center;align-items:center;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.tpl-sw.stay::before{content:"Now booking";position:absolute;left:12px;top:12px;font:500 11px Jost,sans-serif;background:#fff;color:#1f2523;border-radius:99px;padding:2px 8px}
+.tpl-t{padding:10px 12px 12px}
+.tpl-t b{display:block;font-weight:700;font-size:15px}
+.tpl-t small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:2px}
+.opt-row{display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:18px;align-items:flex-end}
+.toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14.5px}
+.toggle input{width:18px;height:18px;accent-color:var(--brand)}
+input[type=range]{accent-color:var(--brand);width:170px}
+input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);padding:3px;cursor:pointer}
+
+/* stage */
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.monitor{background:#07060a;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.screen{position:relative;display:flex;justify-content:center;max-width:100%}
+.monitor canvas{display:block;max-width:100%;max-height:min(82vh,960px);width:auto;height:auto;border-radius:10px;background:#000}
+.screen-tag{position:absolute;top:10px;left:10px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#120f18;background:var(--gold);border-radius:999px;padding:3px 10px;pointer-events:none}
+.screen-busy{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,13,20,.86);backdrop-filter:blur(6px);border:1px solid var(--line);font-size:13.5px;pointer-events:none}
+.screen-busy::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
+.screen-busy span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen-busy b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.booting .monitor canvas{opacity:.35}
+.screen-boot{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:14px}
+.booting .screen-boot{display:grid}
+.transport{display:flex;align-items:center;gap:10px;width:100%}
+.play{width:42px;height:42px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);cursor:pointer;display:grid;place-items:center;flex:none;transition:background .15s}
+.play:hover{background:var(--brand-hover)}
+.play:disabled{opacity:.45}
+.play svg{width:16px;height:16px}
+.transport input[type=range]{flex:1;width:auto;min-width:0}
+.tc{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted);flex:none;min-width:86px;text-align:right}
+.export{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.export>.row:first-child>strong{font-family:var(--f-display);font-size:17px;font-weight:650}
+.export .row{justify-content:space-between}
+.bar{height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .2s linear}
+.renders{display:flex;flex-direction:column;gap:14px}
+.renders-empty{display:flex;gap:12px;align-items:center;padding:14px;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px}
+.renders-empty svg{width:32px;height:32px;flex:none;color:var(--accent)}
+.render-item{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.render-item video{width:100%;max-height:420px;border-radius:10px;background:#000}
+.render-item b{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.cap-out{display:flex;flex-direction:column;gap:8px}
+.cap-out textarea{min-height:150px;font-size:14.5px}
+.ai-off .ai-only{display:none!important}
+@media (max-width:1060px){
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static;order:-1}
+  .monitor canvas{max-height:72vh}
+}
+@media (max-width:640px){
+  .grid2,.grid3,.tpls{grid-template-columns:minmax(0,1fr)}
+  .tpl{flex-direction:row}
+  .tpl-sw{width:120px;height:auto;min-height:74px;flex:none}
+  .step{padding:16px}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grab{grid-template-columns:minmax(0,1fr)}
+  .brand{font-size:23px}
+  .hero h2{font-size:24px}
+}
+/* account + plans */
+.acct{display:flex;align-items:center;gap:10px;margin-left:auto}
+.credit-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.credit-pill b{color:var(--gold);font-variant-numeric:tabular-nums}
+.credit-pill:hover{border-color:var(--accent)}
+dialog.dlg{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:18px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+dialog.dlg.wide{width:min(1060px,calc(100vw - 32px))}
+dialog.dlg::backdrop{background:rgba(8,6,12,.72);backdrop-filter:blur(3px)}
+.dlg-in{padding:24px}
+.dlg-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.dlg-h h2{font-family:var(--f-display);font-size:24px;margin:0;line-height:1.15}
+.dlg-x{border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.dlg-x:hover{color:var(--fg)}
+.dlg form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.dlg label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600}
+.dlg input[type=email],.dlg input[type=password],.dlg input[type=text],.dlg input[type=number]{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--fg);font-size:15px}
+.swap{font-size:14px;color:var(--muted);margin:14px 0 0}
+.linkish{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+.plan{border:1px solid var(--line);background:var(--panel-2);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.plan.pop{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.plan.current{border-color:var(--ok)}
+.plan h3{margin:0;font-family:var(--f-display);font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plan .tagx{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--brand) 30%,transparent);color:var(--accent)}
+.plan.current .tagx{background:var(--ok-bg);color:var(--ok)}
+.plan .price{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.plan .price small{font-size:14px;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:4px}
+.plan ul b{color:var(--fg)}
+.plan .pp{margin-top:auto;min-height:44px}
+.topup{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.topup .pp{width:min(260px,100%)}
+.fine{font-size:12.5px;color:var(--faint);margin:14px 0 0}
+.admin-box{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.admin-box form{flex-direction:row;flex-wrap:wrap;align-items:flex-end}
+/* guided 1-2-3 flow */
+.wz{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:19px;font-weight:700;margin:22px 0 10px}
+.wz:first-of-type{margin-top:6px}
+.wz span{width:30px;height:30px;flex:none;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px}
+.wz small{font-family:var(--f-body);font-weight:500;font-size:13.5px;color:var(--muted)}
+details.mini{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel-2)}
+details.mini>summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+details.mini[open]>summary{margin-bottom:10px}
+.target-seg button{min-width:0}
+.brand-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:12px}
+.results{margin-top:18px;border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));background:var(--ok-bg);border-radius:14px;padding:16px}
+.results .wz{margin-top:0}
+.res-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.res-item:first-of-type{border-top:0}
+details.fine-tune{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+details.fine-tune>summary{cursor:pointer;font-family:var(--f-display);font-size:20px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+details.fine-tune>summary::-webkit-details-marker{display:none}
+details.fine-tune>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.fine-tune[open]>summary::before{transform:rotate(90deg)}
+details.fine-tune>summary small{font-family:var(--f-body);font-weight:500;font-size:14px;color:var(--muted)}
+details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
+.update-row{position:sticky;bottom:12px;margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#go.pulse{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 70%,transparent);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 65%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.report{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.report ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.report li{display:flex;gap:8px;align-items:baseline}
+.report .ok{color:var(--ok)} .report .low{color:var(--warn)} .report .bad{color:var(--bad)}
+.pending{margin-top:10px}
+.pthumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.pthumbs img{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.pthumbs{gap:8px}
+.pt{position:relative;width:112px;height:84px;border-radius:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.pt img{width:100%;height:100%;border-radius:8px;pointer-events:none;display:block}
+.pt .n{position:absolute;left:5px;top:5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:600 12px/20px system-ui;text-align:center}
+.pt .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.75);color:#fff;font:700 15px/26px system-ui;cursor:pointer;padding:0}
+.pt .x:hover{background:#c0392b}
+.pt.drag{opacity:.9;transform:scale(1.06);z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:grabbing}
+.pt.over{outline:3px solid var(--accent,#8b7cf6);outline-offset:2px}
+.pt .vid{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:8px;background:#222;color:#ddd;display:flex;align-items:center;justify-content:center;font:600 12px system-ui}
+.tools-pill{background:var(--accent,#7c6cf0);color:#fff;border-color:transparent}
+.tools-pane{margin-top:14px}
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.vid-card{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-2);display:flex;flex-direction:column;gap:8px}
+.vid-card video{width:100%;max-height:340px;border-radius:8px;background:#000}
+.vid-card .t{font-weight:700}
+.vid-card .row{display:flex;gap:6px;flex-wrap:wrap}
+.script{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel-2)}
+.script .h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.script .when{font-size:13px;color:var(--muted)}
+.script pre{white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.5;margin:0;background:var(--panel,#1a1a24);border-radius:8px;padding:10px;user-select:text}
+.script .subj{font-size:14px;margin:0 0 6px}
+.script .str-form{margin:2px 0 10px}
+.script .str-form label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.tools-group{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.vip{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;grid-column:1/-1}
+.vip>div{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel-2)}
+.vip-right{border-color:var(--brand)!important;box-shadow:0 0 0 1px var(--brand) inset}
+.vip-tag{display:inline-block;background:var(--brand);color:var(--on-brand);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.vip-num{font-size:44px;font-weight:800;line-height:1;margin:10px 0 6px}
+.vip-num small{font-size:16px;font-weight:600;color:var(--muted)}
+.vip select,.vip input{width:100%;margin-top:4px}
+@media (max-width:700px){ .vip{grid-template-columns:1fr} }
+.plan-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2)}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linkbox input{flex:1 1 220px;min-width:0}
+.lead{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel-2);font-size:14.5px}
+.lead b{font-size:15.5px}
+.lead .meta{color:var(--muted);font-size:13px}
+.lead a{color:inherit}
+.tools-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tools-form input,.tools-form select{width:100%}
+.ord-pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel-3);color:var(--fg);margin-left:6px;vertical-align:1px}
+.ord-pill.go{background:var(--gold,#f2c14e);color:#13161B}.ord-pill.ok{background:#3c8d58;color:#fff}.ord-pill.bad{background:#a3261b;color:#fff}
+.ord-steps{font-size:13px;color:var(--muted);margin:4px 0}.ord-steps b{font-size:13px;color:var(--fg)}
+.ord-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ord-new{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--panel-2)}
+.ord-incl{grid-column:1/-1;font-size:13px;color:var(--muted);margin:-4px 0 0}
+.ord-incl ul{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.ord-incl li::before{content:"\2713  ";color:var(--ok,#3fb950);font-weight:700}
+.ord-new pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;background:var(--panel,#1a1a24);border-radius:8px;padding:10px;user-select:text}
+.pk-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:12px}
+.pk-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.pk-card.own{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.pk-card .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pk-card .h b{font-size:15.5px}
+.pk-tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel-3);color:var(--muted)}
+.pk-card.own .pk-tag{background:var(--brand);color:var(--on-brand)}
+.pk-line{display:flex;gap:4px;align-items:center}
+.pk-line::before{content:"\2713";flex:none;width:16px;color:var(--ok);font-weight:800}
+.pk-line input{flex:1 1 auto;padding:7px 9px!important;font-size:14px}
+.pk-line button{flex:none;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:14px;line-height:1}
+.pk-line button:hover{color:var(--fg);border-color:var(--panel-3)}
+.pk-line button:disabled{opacity:.35;cursor:default}
+.pk-add{align-self:flex-start;margin-top:2px}
+.chkline{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.chkline input{width:18px;height:18px;flex:none;margin-top:2px}
+.rights-row{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.rights-row.need{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 30%,transparent)}
+#rightsNote{margin:6px 0 4px}
+.pthint{flex-basis:100%;font-size:13px;color:var(--muted)}
+.pthumbs span{font-size:13px;color:var(--muted);padding:0 6px}
+/* always-visible progress, pinned to the bottom of the screen */
+.activity{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:min(680px,calc(100vw - 32px));
+  background:#1d1830;border:1px solid var(--accent);border-radius:14px;padding:12px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:15px;font-weight:600}
+.activity .sp{width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--accent) 30%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.activity.done{border-color:var(--ok)} .activity.done .sp{animation:none;border-color:var(--ok);background:var(--ok)}
+.activity.warn{border-color:var(--warn)} .activity.warn .sp{animation:none;border-color:var(--warn);background:var(--warn)}
+.activity small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+.locked .lockable{opacity:.5;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>.pv-wrap{max-width:780px;margin:0 auto;padding:20px 16px 90px}.pv-card{background:var(--panel,#16161d);border:1px solid var(--line,#333);border-radius:14px;padding:18px;margin-top:14px}
+.pv-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.pv-shots figure{margin:0}.pv-shots img{width:100%;display:block;border-radius:10px;border:1px solid var(--line,#333)}.pv-shots .ph img{max-width:300px}@media (max-width:640px){.pv-shots{grid-template-columns:1fr}}
+.pv-note{border-left:3px solid var(--gold,#f2c14e);padding:6px 0 6px 12px;margin:12px 0 0}.pv-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pvbar{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#141414;color:#fff;font:500 14px/1.4 system-ui,sans-serif;padding:10px 16px}</style>
+</head><body>
+<div class="pv-wrap">
+<h1 style="margin:6px 0 4px;font-size:26px">Agency tools: William Donahue's verified playbook</h1>
+<p class="small">What a partner sees in the Studio's Text, email &amp; Messenger scripts. Sample partner: Jordan Lee, with the standard package prices. The form works here: pick who to find, type a city, and the prompt fills itself in.</p>
+<div class="small pv-note"><b>What's new:</b> Who to find has a new section, William Donahue's verified playbook, with three searches: <b>Price-reduced, fully verified</b>, <b>Long days on market, verified</b> and <b>New listings, last 7 days</b> (for texting). The playbook's own group of 16 cards sits right after the price-reduced messages. Everything already there stays as it was.</div>
+<div class="pv-jump"><button class="btn sm" type="button" id="jumpFinder">Go to Who to find</button><button class="btn sm primary" type="button" id="jumpPlaybook">Go to the playbook</button></div>
+<div class="pv-card"><div id="toolsScripts" class="tools-pane"></div></div>
+<h2 style="margin:28px 0 4px;font-size:20px">Checked in Chrome on a computer and a phone</h2>
+<p class="small">Screens from the real Studio, signed in, captured by the automatic check. All 26 checks passed with no page errors.</p>
+<div class="pv-shots">
+<figure><img src="img/computer-picked.png" alt="Agency tools on a computer with Price-reduced, fully verified picked for Naples, FL"><figcaption class="small">Computer: Price-reduced, fully verified picked for Naples, FL.</figcaption></figure>
+<figure><img src="img/computer-playbook.png" alt="Agency tools on a computer: the start of William Donahue's verified playbook"><figcaption class="small">Computer: the start of the playbook.</figcaption></figure>
+<figure class="ph"><img src="img/phone-picked.png" alt="Agency tools on a phone with Price-reduced, fully verified picked"><figcaption class="small">Phone: the verified search picked.</figcaption></figure>
+<figure class="ph"><img src="img/phone-day5.png" alt="Agency tools on a phone: the Day 5 text with the STOP line and the state texting rule"><figcaption class="small">Phone: the Day 5 text, with the STOP line.</figcaption></figure>
+</div>
+</div>
+<div id="pvbar"><b>Preview</b> built from the real Studio code on the work branch. Nothing here is live.</div>
+<script>
+(() => {
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ACCT={ user:{ partner:true, email:"jordan@example.com", refCode:"jordan", offer:null, packages:null } };
+const siteURL=()=>"https://www.reellistingstudio.com", mediaURL=(id,ext)=>"https://www.reellistingstudio.com/media/"+id+"."+(ext||"mp4");
+const toolsMe=()=>({ name:"Jordan Lee", phone:"5550100142", email:"jordan@example.com", linkMode:"page", demo:"demo-lakefront-walkthrough", p1:"$497", p2:"$797", p3:"$1,297" });
+const pkMine=()=>({});
+const pkEmail=(id,std)=>{ const own=pkMine("rls")[id]; return own?own.map(t=>String(t).trim().replace(/[.;,]+$/,"")).join("; ")+".":std; };
+const fmtPhone=p=>{ const d=String(p||"").replace(/\D/g,""); return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d.length===11&&d[0]==="1"?`(${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}`:String(p||""); };
+function scriptList(me){
+  const code=ACCT&&ACCT.user&&ACCT.user.refCode, first=(me.name||"").split(" ")[0]||"[your name]", name=me.name||"[your name]", phone=fmtPhone(me.phone)||"[your phone]", email=me.email||"[your email]", demo=me.linkMode==="video"||!code?mediaURL(me.demo):`${siteURL()}/${code}`;
+  const sig=`${name}\n${phone}\n${email}`, biz=code?`${siteURL()}/business/r/${code}`:`${siteURL()}/business`;
+  const cold=`${name}\n${phone}\n${email}\n[your business mailing address]\n\nIf you'd rather not hear from me, just reply "no thanks" and I won't email again.`;
+  const optOut=`${name}\n${phone}\n${email}\n[your business mailing address]\n\nIf you'd rather not hear from me, reply "no thanks" and I won't email again.`;
+  const pkList=`\u2022 Listing Reel \u2014 ${me.p1}: ${pkEmail("reel",`walkthrough video (up to 10 shots) in vertical, branded widescreen and unbranded MLS versions, plus a post caption. 24 hours.`)}\n\u2022 Social Pack \u2014 ${me.p2}: ${pkEmail("social",`up to 20 shots, all 3 versions, 2 extra social reels, \u201cJust Listed\u201d and \u201cOpen House\u201d cuts, 3 Facebook/Instagram ad copy variations, 1 revision round. 24 hours.`)}\n\u2022 Full Launch \u2014 ${me.p3}: ${pkEmail("launch",`everything in the Social Pack plus 5 extra reels, a \u201cJust Sold\u201d cut, 5 ad copy variations with hashtags, 2 revision rounds and top-of-the-queue 24-hour delivery.`)}`;
+  const vidPara=`I make walkthrough videos straight from the listing photos you already have: no shoot, no second visit, no seller coordination. Ceiling fans spin, fireplaces flicker and the camera glides room to room, so buyers feel like they've walked through. You get versions for Reels, Facebook and YouTube and an unbranded one for the MLS, back within 24 hours.`;
+  const of=(ACCT&&ACCT.user&&ACCT.user.offer)||null, ofTxt=!of?"":of.type==="free"?`your first listing video is free (a ${of.pkg||"Listing Reel"}, on me)`:`${of.pct?of.pct+"% off":"$"+of.amt+" off"} your listing video with code ${of.code}`;
+  const ofEnd=of&&of.ends?` through ${new Date(of.ends+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}`:"";
+  const offerGroup=!of?[]:[{g:"🎁 Your offer",items:[
+    {t:"Text",w:"Agents you know.",b:`Hi [Agent], ${first} here. I'm doing something for a few local agents: ${ofTxt}${ofEnd}. It's a walkthrough video made from your listing photos, back in 24 hours. Want in? ${demo}\n${name} \u00b7 ${phone}`},
+    {t:"Email",w:"Your agent list.",s:of.type==="free"?"Your first listing video is on me":`${of.pct?of.pct+"% off":"$"+of.amt+" off"} your next listing video`,b:`Hi [Agent],\n\nQuick offer for you${ofEnd}: ${ofTxt}.\n\nSend me a listing link and you'll get back a walkthrough video made from your photos, with fans spinning, fireplaces flickering and smooth camera moves, in vertical, widescreen and unbranded MLS versions, within 24 hours.\n\nClaim it here (the ${of.type==="free"?"offer is":"code is"} already filled in): ${demo}\n\n${cold}`},
+    {t:"Post caption",w:"Facebook, Instagram, LinkedIn.",b:`Agents: ${ofTxt}${ofEnd}. 🎬 Your listing photos, turned into a walkthrough video that looks filmed, back in 24 hours. ${demo}`}]}];
+  return [
+   {g:"🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners",items:[
+    {t:"Step 1: fill in your details, then copy the prompt into Grok, Duet, Muse or your AI tool of choice",w:"Pick who to find and where. The AI uses F.O.R.M. (Family, Occupation, Recreation) from what each lead shares publicly to write a sincere opener, and price-reduced listings open with the price change. William Donahue's verified playbook choices check every date and contact first. Check each result before you reach out.",form:"str",b:""},
+    {t:"Step 2 for real estate agents: your first message (for Muse to send, or send it yourself)",w:"Email or DM each agent on your list. This is F.O.R.M.: the opener is your What I noticed line (their Family, Occupation or Recreation), then the Message. Read it once to be sure it sounds like you.",s:`A walkthrough video for [listing address]`,b:`Hi [Agent first name],\n\nWhile looking at your listings, I noticed [what you noticed, from your list].\n\nI'm reaching out because I make walkthrough videos from the listing photos you already have, so there's no shoot and no second visit with the seller. Ceiling fans spin, fireplaces flicker and the camera glides room to room, so buyers feel like they've walked through.\n\nYou get vertical, widescreen and unbranded MLS versions, back within 24 hours.\n\nHere's an example: ${demo}\n\nWould you like one for [listing address]?\n\n${cold}`},
+    {t:"Step 2 for rental hosts and property managers: your first message (for Muse to send, or send it yourself)",w:"Email or DM each host or property manager on your list. This is F.O.R.M.: the opener is your What I noticed line (their Family, Occupation or Recreation), then the Message. Read it once to be sure it sounds like you.",s:`A walkthrough video for [property name]`,b:`Hi [Host first name],\n\nWhile looking at your listings, I noticed [what you noticed, from your list].\n\nI'm reaching out because I make walkthrough videos from the listing photos you already have, so there's no shoot and nothing to schedule around guests. Ceiling fans spin, fireplaces flicker and the camera glides room to room, so guests feel like they've already stayed there.\n\nYou get a vertical version for Reels and TikTok and a widescreen one for YouTube and your booking page, back within 24 hours. It works for one property or a whole portfolio.\n\nHere's an example: ${demo}\n\nWould you like one for [property name]?\n\n${cold}`},
+    {t:"Step 2 for local business owners: your first message (for Muse to send, or send it yourself)",w:"Email or DM each business owner on your list. This is F.O.R.M.: the opener is your What I noticed line (their Family, Occupation or Recreation), then the Message. Read it once to be sure it sounds like you.",s:`A video ad for [business name]`,b:`Hi [Owner first name],\n\nWhile looking at your business, I noticed [what you noticed, from your list].\n\nI'm reaching out because I make short video ads from photos you already have of your food, your work or your space. They get real camera moves, captions, music and your logo at the end, and nothing is added to or changed in what you sell.\n\nYou can see examples here: ${biz}\n\nWould you like one for [business name]?\n\n${cold}`}]},
+   ...offerGroup,
+   {g:"⭐ Price-reduced listings ($500K+, 60+ days on market)",items:[
+    {t:"Step 2 for price-reduced listings: email before the next price cut",w:"The first email. Pick Price-reduced listings in Step 1 at the top, then fill in the details from your list.",s:`[address]: before another price cut`,b:`Hi [Agent first name],\n\nI noticed [address] has been on the market about [days] days and the price came down to [current price] on [date of reduction]. I'd like to help you get it sold before it needs another reduction.\n\nI make walkthrough videos straight from the listing photos you already have: no shoot, no second visit, no seller coordination. Ceiling fans spin, fireplaces flicker, the camera glides room to room, so buyers feel like they've walked through. It's fresh content you can relaunch the listing with on Reels, Facebook, YouTube and an unbranded MLS version, back to you within 24 hours.\n\nIn our own testing with client agents, listings with a walkthrough video saw up to 75% more showings and inquiries, and sold faster.\n\nHere's an example: ${demo}\n\nWe're working with a growing number of listing agents who love the results, and I'd like to make one for [address] next. Want me to show you what it would look like?\n\n${cold}`},
+    {t:"Follow-up email (3–4 days later)",w:"If they haven't replied.",s:`Re: [address]: before another price cut`,b:`Hi [Agent first name],\n\nFollowing up on [address]. A walkthrough video gives the listing a fresh relaunch moment, something new to post and send to buyers without touching the price again. In our own testing with client agents, listings with a walkthrough video saw up to 75% more showings and inquiries, and sold faster.\n\nIf you reply with "yes," I'll take it from there. All I need is the listing link.\n\nExample: ${demo}\n\n${cold}`},
+    {t:"Text version",w:"Only to agents whose business number is public on the listing.",b:`Hi [Agent first name], ${first} here. Saw [address] was reduced to [current price] recently. I make walkthrough videos from the listing photos (no shoot) to help relaunch a listing before another cut. In our testing, listings with one got up to 75% more showings and inquiries. 24-hour turnaround. Example: ${demo}\n\nWant one for this listing? Reply STOP and I won't text again.`},
+    {t:"DM version",w:"Facebook or Instagram, if they post their listings.",b:`Hi [Agent first name]! Saw [address] had a price change recently. I make walkthrough videos from listing photos, no shoot, to give a listing a fresh push before another reduction. Here's one: ${demo}\n\nWould a video for [address] help? – ${first}`}]},
+   {g:"✅ Verified price-cut playbook, from William Donahue (ProsperousDad Consulting)",items:[
+    {t:"Read first: how the verified playbook works",w:"William Donahue of ProsperousDad Consulting built this stricter version of the price-reduced outreach while running it live. Start with Price-reduced, fully verified in Step 1 at the top.",b:`The steps\n1. Find: in Step 1 at the top, pick Price-reduced, fully verified. Where price cuts are rare but listings sit a long time, pick Long days on market, verified.\n2. Check every fact below before you send.\n3. Day 1: first email. Day 3: short check-in. Day 5: one message on one other channel. Day 7: the photo email. Day 14: last nudge.\n4. A reply on any channel, comments and DMs included, ends that agent's sequence. An opt-out ends everything, for good.\n5. Listings that check out but have no agent email go on a parked list for the second pass at the end.\n\nCheck before you send\n• The price-cut date. Your email names it, so if you can't confirm the date, hold the listing.\n• Don't trust Zillow alone for status, price or dates, since it can run a month behind. Confirm them on Redfin, Compass, the brokerage's own site or Homes.com, and go with the freshest dated source when they disagree.\n• The listed-on date, on two sites. The date a listing was passed on to another site can look like the date it was listed.\n• The agent's email must be their own published address, from the listing credits, their brokerage profile or their own site. Never guess one from their name.\n• The listing's status, on the day you send. If it has gone Pending or Under Contract, stop the follow-ups and add the agent to your Just Sold list.\n• Video or tour. If the listing already has one, add the tour paragraph to your Day 1 email.`},
+    {t:"Day 1: first email",w:"Send it once every fact checks out. Keep the subject as it is: no subject line mentions video. If a first name on your list looks wrong, start with “Hello,” instead.",s:`[street address]: before another price cut`,b:`Hi [Agent first name],\n\nI noticed [street address] has been on the market about [days] days and the price came down to [current price] on [date of the price cut]. I'd like to help you get it sold before it needs another reduction.\n\n${vidPara}\n\nHere's an example: ${demo}\n\nWould you like one for [street address]?\n\n${optOut}`},
+    {t:"If the listing already has a video or tour: add this paragraph",w:"Put it right after the first paragraph of your Day 1 email. If an agent says they already have videos when they ask the price, add it to the price reply too.",b:`I saw the listing already has a tour, which is great for buyers who find it. It sits on the listing page, though, where a buyer has to come looking for it. What I'd make is a short vertical cut of the same photos for Reels, Facebook and YouTube, where a tour link doesn't travel.`},
+    {t:"Day 3: short check-in",w:"Two or three lines and the example again, as a reply to your Day 1 email.",s:`Re: [street address]: before another price cut`,b:`Hi [Agent first name],\n\nJust checking in on [street address]. A short walkthrough video from the photos you already have could give it a fresh push this week.\n\nHere's the example again: ${demo}\n\n${optOut}`},
+    {t:"Day 5 tips: pick one channel",w:"Read these before the Day 5 message.",b:`• One channel only, never two, and in different words from your emails.\n• Instagram first: a DM with no link, since links push DMs into the requests folder. Many agent accounts are private, so follow them a few days ahead and wait for them to accept.\n• Otherwise Facebook Messenger, sent from your personal account, not your business Page. Messages sent as a Page often can't reach people.\n• Otherwise a LinkedIn connection request with a short note about the listing. Free accounts allow about 200 characters.\n• If you have a genuinely local market stat from a named source, it can replace the middle sentence. Cite the source and don't round it.\n• If none of these work, one text can replace the Day 5 message (below). If you can't reach them anywhere, send the Day 7 photo email on Day 5 instead of adding another email.`},
+    {t:"Day 5 message: Instagram, Facebook or LinkedIn",w:"Under 200 characters, so it also fits a LinkedIn note. No link in an Instagram DM.",b:`Hi [Agent first name], I saw [street address] has been on the market a while. I turn listing photos into short walkthrough videos for Reels and YouTube, no shoot needed. Want me to send an example? – ${first}`},
+    {t:"Day 5 text, only if no other channel works",w:"Never on top of a DM. Only to the agent's own published mobile, from the listing credits or their own page, never a brokerage, team or office line. Check your state's rules on texting before you cold-text anyone.",b:`Hi [Agent first name], ${first} here. I saw [street address] has been on the market a while. I turn listing photos into short walkthrough videos for Reels, YouTube and the MLS, usually within 24 hours. Example: ${demo}\n${name} · ${phone}\nReply STOP to opt out`},
+    {t:"Day 7: the photo email",w:"Attach 3 to 5 of the listing's own photos, compressed to under about 1 MB in all. Don't make the sample yet: make it only after they reply, so your credits go to agents who are interested.",s:`Re: [street address]: before another price cut`,b:`Hi [Agent first name],\n\nI've attached a few of the photos from [street address]. If you reply, I'll turn these exact photos into a short walkthrough sample so you can see it before you decide anything.\n\nHere's a finished example: ${demo}\n\n${optOut}`},
+    {t:"Day 14: last nudge",w:"The last message. If they don't reply, you're done: don't email them again.",s:`Re: [street address]: before another price cut`,b:`Hi [Agent first name],\n\nOne last note on [street address]. If a walkthrough video would help before another price change, just reply "yes" and I'll take it from there. All I need is the listing link.\n\nExample: ${demo}\n\n${optOut}`},
+    {t:"Price reply: send the same one every time",w:"When an agent asks the price. If they say they already have videos, add the tour paragraph above.",b:`Hi [Agent first name],\n\nThanks for asking! Here are the listing video packages:\n\n${pkList}\n\nAll I need is the listing link or the photos. Example video: ${demo}\n\nWhich package fits [street address]?\n\n${optOut}`},
+    {t:"Days on market version: first email",w:"For markets where price cuts are rare but listings sit a long time. Use it with Long days on market, verified in Step 1, and check the days on market and price on the day you send. Everywhere else, use the price-cut email.",s:`[street address]: [days] days on market`,b:`Hi [Agent first name],\n\nI noticed [street address] has been on the market [days] days, listed at [current price]. I'd like to help you get it moving.\n\n${vidPara}\n\nHere's an example: ${demo}\n\nWould you like one for [street address]?\n\n${optOut}`},
+    {t:"Just Sold: when a listing goes under contract",w:"If a listing goes Pending or Under Contract during the sequence, stop the follow-ups and put the agent on a Just Sold list. Once you've confirmed the sale has closed, send this. Skip anyone who opted out.",s:`Congrats on [street address]`,b:`Hi [Agent first name],\n\nCongratulations on closing [street address]! A Just Sold video is a great way to show your next sellers what you do for a listing. I can make one from the listing photos you already have, back within 24 hours.\n\nExample: ${demo}\n\nWould you like one?\n\n${optOut}`},
+    {t:"Texting lane: new listings from the last 7 days",w:"Its own lane, separate from the emails. Pick New listings, last 7 days in Step 1, and read the texting rules below before you send.",b:`Hi [Agent first name], congrats on the new listing at [street address]! I can turn its photos into a walkthrough video for Reels, YouTube and an unbranded MLS version, usually within 24 hours, starting at ${me.p1}. Example: ${demo}\n${name} · ${phone}\nReply STOP to opt out`},
+    {t:"Texting rules",w:"Read these before you send any text.",b:`• New listings only: listed in the last 7 days.\n• Text only the agent's own published number, from the listing credits or their own page. Skip brokerage, team and office lines.\n• Check your state's rules on texting before you cold-text anyone.\n• Send by hand and build up slowly: 5 in the morning and 5 in the afternoon on the first day, then 10 and 10.\n• Make every text different, with the agent's name and the address. Near-identical texts with links to people who don't know you are what get a number flagged.\n• End every text with "Reply STOP to opt out". Anyone who replies STOP or says no goes on your do-not-text list for good. If you text from Google Voice, it won't do this for you, so check your replies before every round.`},
+    {t:"List hygiene, for a bought or scraped list",w:"Do this before you send to any big list.",b:`• Check that every email domain has a working mail server (an MX check), and drop the dead ones before you send.\n• Keep one master opt-out list across every batch, list and lane. Check each new list against it first, and add opt-outs the moment they come in.\n• Log bounces. Resend once, only to another address the agent has published on their profile or a listing. If there isn't one, close the lead as unreachable. Never guess an address.\n• If an agent replies with a better address, resend there and count their follow-up days from that send.\n• If an email bounces but the agent has their own published mobile, they can move to the texting lane.\n• First names on bought lists are often wrong. If one looks off, start with “Hello,” instead.\n• Check Google Postmaster Tools before each send day. If spam complaints show up, stop sending until you know why.`},
+    {t:"Second pass: contacts for your verified, no email list",w:"For listings that check out on every fact but have no agent email. Keep them parked rather than deleting them, and copy this into your AI tool with your list pasted at the end.",b:`For each listing below, find the listing agent's own published business email or mobile number. Look in this order:\n1. Other portals for the same listing (Redfin, Zillow, Compass and Homes.com show different contact details)\n2. The agent's profile in their brokerage's own agent directory\n3. The agent's own website and their Instagram or Facebook bio and link pages\n\nOnly give an email or number that's printed on a public page, with the link to that page. Never guess an address from a name pattern. Skip brokerage, team and office lines. If nothing is published, write "none found".\n\n[paste your verified, no email list here]`}]},
+   {g:"📞 Phone calls",items:[
+    {t:"Call an agent you know",w:"Warm call. Keep it under 2 minutes.",b:`Hey [Agent], it's ${first}. Got a quick minute?\n\n[Wait for yes]\n\nI'm calling because I've started doing something I think you'd like. I take your listing photos, the ones you already have, and turn them into a walkthrough video. Ceiling fans spin, fireplaces flicker, the camera glides room to room, so it looks like it was filmed. No shoot, no second visit to the house.\n\nYou get a vertical version for Reels, a widescreen one for YouTube and an unbranded MLS version, usually back within 24 hours.\n\nDo you have a listing right now, or one coming up, that could use it?\n\n[If yes] Perfect. I'll text you a short example right now. Just reply with the listing link and I'll take it from there.\n[If not right now] No problem. Can I text you the example so you have it for your next one?\n\n[After the call, text them] Great talking with you! Here's the example: ${demo}\n${name} · ${phone}`},
+    {t:"Call about a new listing",w:"When they just posted a listing. Call their business number.",b:`Hi, is this [Agent]? This is ${first}. I saw your new listing at [address]. Congratulations!\n\nThe reason I'm calling: I make walkthrough videos from listing photos. No videographer, no shoot. The rooms come to life, with the fans spinning and the camera moving through the house, and it's ready within 24 hours for Reels, YouTube and the MLS.\n\nI'd love to make one for [address] so you have something fresh to post this week. Would that be helpful?\n\n[If yes] Great. I'll text you an example and you can just reply with the listing link.\n[If they ask the price] It depends on the package. I'll text you the options with the example so you can pick what fits.`},
+    {t:"Price-reduced listing call",w:"From your price-reduced list. Business numbers only.",b:`Hi [Agent], this is ${first}. I'm calling about [address]. I saw the price came down to [current price] recently.\n\nI help agents relaunch listings like this before another price cut. I turn the listing photos you already have into a walkthrough video, no shoot needed, so you have something new to post and send to buyers. In our own testing with client agents, listings with a walkthrough video got up to 75% more showings and inquiries.\n\nIt's back within 24 hours. Would it help to have one for [address] this week?\n\n[If yes] I'll text you an example now. Reply with the listing link and I'll start on it.\n[If they need to ask the seller] Totally understand. It's a nice thing to bring the seller: it shows you're doing something new to market the house. Want me to text you the example to share with them?`},
+    {t:"Voicemail",w:"Under 25 seconds. Text the example right after.",b:`Hi [Agent], this is ${first}, ${phone}. I make walkthrough videos from your listing photos: no shoot, back in 24 hours. I'm sending you a short example by text so you can see it. If you'd like one for [address] or your next listing, just reply to the text. Again, ${first}, ${phone}. Thanks!`},
+    {t:"Text after the call or voicemail",w:"Send within a few minutes of hanging up.",b:`Hi [Agent], ${first} here, as promised. Here's the example: ${demo}\n\nJust reply with the listing link and I'll have your video back within 24 hours.\n${name} · ${phone}`},
+    {t:"Objection: “How much is it?”",w:"Price is quoted by you, not the sales page.",b:`Good question. It depends on the package: a single walkthrough video, or a bigger social package with extra reels and ad copy. Most agents start with one listing to see the results. Let me text you the options and an example, and you can pick what fits. Is this the best number?`},
+    {t:"Objection: “I already have a videographer”",w:"Position it as an add-on, not a replacement.",b:`That's great, and this isn't meant to replace them. This is for the listings where a full shoot doesn't make sense, or when you need something fast. It's made from the photos you already have, so there's nothing to schedule with the seller, and it's back in 24 hours. A lot of agents use it on listings that are sitting, or to relaunch after a price change.`},
+    {t:"Objection: “Can I put it on the MLS?”",w:"Every order includes an unbranded version.",b:`Yes. Every video comes with an unbranded version made for the MLS: no name, no phone number, no logo. Every MLS has its own rules for virtual tours, so check yours, but the unbranded version is built for exactly that. The branded versions are for your social media and website.`},
+    {t:"Objection: “Not right now”",w:"Leave the door open.",b:`No problem at all. Can I text you the example so you have it for your next listing? And if you've got one that's been sitting a while, that's usually where it helps most. Just reply to the text whenever you're ready.`},
+    {t:"Call tips",w:"Read before you dial.",b:`• Call business numbers from the listing or the agent's website. Before calling or texting a cell number you found yourself, check it against the National Do Not Call Registry.\n• If someone asks not to be called again, write it down and don't call again.\n• Best times: mid-morning (9:30–11:30) and late afternoon (3:30–5). Avoid weekend mornings: that's open-house time.\n• Always end with a next step: “I'll text you the example.” Then send it within 5 minutes.\n• Don't promise results. Say “in our own testing” and leave it at that.`}]},
+   {g:"Text messages",items:[
+    {t:"Intro to an agent you know",w:"First touch with someone who knows you.",b:`Hi [Agent], it's ${first}. Quick one: I'm now making listing walkthrough videos straight from your listing photos, no shoot needed. Ceiling fans spin, fireplaces flicker and pools ripple, so it looks filmed. Here's a short example: ${demo}\n\nWant me to make one for your next listing?\n${name} \u00b7 ${phone}`},
+    {t:"New listing congrats",w:"When they post a new listing.",b:`Hi [Agent], congrats on the new listing at [address]! I can turn its photos into a walkthrough video for Reels, YouTube and an unbranded MLS version, usually within 24 hours, starting at ${me.p1}. Example: ${demo}\n\nWant one for this listing?\n${name} \u00b7 ${phone}`},
+    {t:"Follow-up (3\u20135 days later)",w:"If they haven't replied.",b:`Hi [Agent], following up on the listing video. If you send me the listing link, I'll tell you exactly what you'd get and when it would be ready. No shoot, no scheduling.\n${name} \u00b7 ${phone}`}]},
+   {g:"Emails",items:[
+    {t:"Intro email",w:"To agents you know or met.",s:`A walkthrough video for [address]?`,b:`Hi [Agent],\n\nI've started making listing walkthrough videos from existing listing photos, no videographer or second visit needed. The rooms come to life: ceiling fans spin, fireplaces flicker, pools ripple, with smooth camera moves, so it looks like it was filmed.\n\nHere's an example: ${demo}\n\nFor each listing you get:\n\u2022 A vertical reel for Instagram, TikTok and Facebook\n\u2022 A branded widescreen video for YouTube and your website\n\u2022 An unbranded version for the MLS\n\u2022 A ready-to-post caption\n\nPackages start at ${me.p1} and are usually ready within 24 hours. Want me to make one for [address] or your next listing?\n\nBest,\n${sig}`},
+    {t:"Packages email",w:"When they ask about pricing.",s:`Listing video packages`,b:`Hi [Agent],\n\nThanks for asking! Here are the listing video packages:\n\n${pkList}\n\nAll I need is the listing link or the photos. Example video: ${demo}\n\nWhich package fits your next listing?\n\n${sig}`},
+    {t:"Follow-up email",w:"A week after the intro.",s:`Re: A walkthrough video for [address]?`,b:`Hi [Agent],\n\nJust bumping this up. Listings with video tend to get more attention on social, and this takes nothing from you but the listing link.\n\nHappy to answer any questions. Example again: ${demo}\n\n${sig}`}]},
+   {g:"Facebook Messenger & Instagram DMs",items:[
+    {t:"Friendly DM",w:"To agents you're connected with.",b:`Hey [Agent]! Saw your listings and had to reach out. I make walkthrough videos from listing photos (fans spinning, fireplaces on, smooth camera moves) for Reels, YouTube and the MLS. Here's one: ${demo}\n\nWould you want one for your next listing? \u2013 ${first}`},
+    {t:"Reply to a listing post",w:"After commenting on their new listing.",b:`Beautiful listing, [Agent]! This one would look amazing as a walkthrough video. I can make one from these photos, no shoot needed. Example: ${demo}\nWant me to send details? \u2013 ${first}`},
+    {t:"After they reply \u201cyes\u201d",w:"Next step.",b:`Awesome! Just send me the listing link (Zillow, MLS or the photos) and tell me where you'll post it: Reels/TikTok, YouTube, MLS or all three. I'll have it back within 24 hours. Packages start at ${me.p1}.\n\u2013 ${name} \u00b7 ${phone}`}]}];
+}
+/* short-term & vacation rentals: the partner picks a location, the prompt for their AI tool fills itself in */
+const STR_WHO={agents:"real estate agents",reduced:"price-reduced listings",hosts:"hosts and owners",managers:"property management companies",biz:"local business owners",verified:"price-reduced listings, fully verified",dom:"long days-on-market listings, verified",newlist:"new listings from the last 7 days"};
+function strPrompt(v){
+  const loc=(v.loc||"").trim()||"[city, area or county, state]", aud=STR_WHO[v.who]?v.who:"agents", n=[10,25,50].includes(+v.n)?+v.n:25, ag=aud==="agents", bz=aud==="biz", rent=!ag&&!bz,
+    thing=ag?"listing":bz?"business":"property", them=ag?"the agent":bz?"the owner":aud==="managers"?"the manager":"the host",
+    where=ag?"their listings, agent profile or business pages":bz?"their website, Google or Facebook business page or other business pages":"the listing, their host profile or business pages";
+  if(aud==="reduced") return `Find ${n} active residential listings in ${loc} that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut, days on market, listing agent's full name, brokerage, and the agent's public business email or phone if it's listed. Include the link to the listing. Only include listings you can verify; don't guess.`;
+  const ckEmail="• The agent's own published business email, from the listing credits, their brokerage profile or their own site. Never guess an address from a name pattern.";
+  const noEmail=`\n\nIf a listing matches on facts but no agent email can be verified, list it separately as "verified, no email" rather than dropping it. For those, give any published phone number, brokerage profile page or social profile you found for the agent, so I can find the contact another way.`;
+  const table="\n\nGive me the list as a table I can copy into a spreadsheet.";
+  if(aud==="verified") return `Find ${n} active residential listings in ${loc} that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me:\n• Property address\n• Current price and original price\n• Date of the price cut, verified against a dated MLS-fed source (Redfin, Compass, the brokerage's own IDX page or Homes.com; don't rely on Zillow alone), and which source verified it\n• Days on market\n• Whether the listing already has a video or virtual tour (yes or no)\n• Listing agent's full name and brokerage\n${ckEmail}\n• The link to the listing\n\nCross-check the listed-on date on a second source; the date a feed passes a listing on to another site isn't the list date. Only include listings you can verify; don't guess.${noEmail}${table}`;
+  if(aud==="dom") return `Find ${n} active residential listings in ${loc} that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\nPut the ones on the market longest first.\n\nFor each one give me:\n• Property address\n• Current price\n• Days on market and the listed-on date, checked today against a dated MLS-fed source (Redfin, Compass, the brokerage's own IDX page or Homes.com; don't rely on Zillow alone), and which source you used\n• Whether the listing already has a video or virtual tour (yes or no)\n• Listing agent's full name and brokerage\n${ckEmail}\n• The link to the listing\n\nCross-check the listed-on date on a second source; the date a feed passes a listing on to another site isn't the list date. Only include listings you can verify; don't guess.${noEmail}${table}`;
+  if(aud==="newlist") return `Find ${n} residential listings in ${loc} that went on the market in the last 7 days.\n\nFor each one give me:\n• Property address\n• List price\n• The listed-on date, confirmed on two sources (the date a feed passes a listing on to another site isn't the list date)\n• Listing agent's full name and brokerage\n• The agent's own published mobile number, from the listing credits or their own website or profile\n• The link to the listing\n\nSkip brokerage, team and office phone lines: if the only number you can find is one of those, leave the listing out. Only include listings you can verify; don't guess.${table}`;
+  const head=ag?`Find ${n} real estate agents with active listings in ${loc}.\n\nFor each agent give me:\n• Agent name\n• Brokerage\n• One current listing, with its address and link\n• Their public business email, phone or website, if it's listed`
+    :bz?`Find ${n} local businesses in ${loc} that would stand out with short video ads, like restaurants, cafes, salons, contractors, gyms and shops, and the owners behind them.\n\nFor each business give me:\n• Business name\n• Type of business\n• Owner's name, if it's listed\n• Website or main business page\n• Their public business email or phone`
+    :`Find ${n} short-term and vacation rentals in ${loc}, listed on Airbnb, VRBO or similar sites, and the ${STR_WHO[aud]} behind them.\n\nFor each property give me:\n• Property name or listing title\n• Town\n• Link to the listing\n• Nightly rate\n• Bedrooms\n• Host or property manager name\n• Their public business email, phone or website, if it's listed`;
+  return head
+    +`\n• F.O.R.M. notes: what ${them} shares publicly about their Family, Occupation or Recreation`
+    +`\n• What I noticed: finish the sentence "While looking at your ${bz?"business":"listings"}, I noticed..." with one genuine thing from their F.O.R.M. notes`
+    +(rent?"\n\nGroup properties run by the same host or management company together, since one manager can mean many properties.":"")
+    +`\n\nUse F.O.R.M. to find something genuine about each one:\n• F, Family: what they share about family, like a family-run business or a line in their bio\n• O, Occupation: their work, like years in business, a specialty, a past career or a milestone\n• R, Recreation: teams, hobbies, hometown or causes, or something near the ${thing} like a stadium, lake or trail\n• M, Message: I'll add my own message after the opener, so you don't need to write it`
+    +`\n\nWrite What I noticed the way someone would who actually ${bz?"looked at their business":"read the listing"}: plain, specific and brief, with no flattery or sales words. For example: "${ag?"your bio says you've been selling homes here for 20 years and coach youth soccer on the weekends":bz?"your About page says you opened the bakery with your mom in 2009 and still use her cinnamon roll recipe":"your listing says your family has hosted guests at the lake house since the 1980s"}." Use only what ${them} shares on ${where}, never their personal social media, and never make anything up. If it's personal, like adopting a child or charity work, mention it with real respect in a sentence or two and don't connect it to anything I'm offering. Never name their children or say where they live. If nothing genuine stands out, name something specific about the ${thing} instead.`
+    +`\n\nGive me the list as a table I can copy into a spreadsheet. Only use public business contact details, include only what you can verify on a public page, and leave a field blank rather than guess.`;
+}
+function strForm(c){
+  const key="rls-str-"+((ACCT&&ACCT.user&&ACCT.user.email)||""); let v={}; try{ v=JSON.parse(localStorage.getItem(key)||"{}")||{}; }catch(e){}
+  const f=document.createElement("div"); f.className="tools-form str-form";
+  f.innerHTML=`<label>Location<input maxlength="80" placeholder="e.g. Lake Geneva, WI" data-k="loc"></label><label>Who to find<select data-k="who"><option value="agents">Real estate agents</option><option value="reduced">Price-reduced listings ($500K+)</option><option value="hosts">Short-term &amp; vacation rental hosts</option><option value="managers">Property management companies</option><option value="biz">Local business owners</option><optgroup label="William Donahue's verified playbook"><option value="verified">Price-reduced, fully verified</option><option value="dom">Long days on market, verified</option><option value="newlist">New listings, last 7 days</option></optgroup></select></label><label>How many<select data-k="n"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label>`;
+  const pre=c.querySelector("pre"), get=k=>f.querySelector(`[data-k="${k}"]`);
+  get("loc").value=String(v.loc||"").slice(0,80); get("who").value=STR_WHO[v.who]?v.who:v.who==="both"?"hosts":"agents"; get("n").value=[10,25,50].includes(+v.n)?String(+v.n):"25";
+  const sync=()=>{ const now={loc:get("loc").value,who:get("who").value,n:get("n").value}; pre.textContent=strPrompt(now); try{ localStorage.setItem(key,JSON.stringify(now)); }catch(e){} };
+  f.addEventListener("input",sync); f.addEventListener("change",sync);
+  pre.before(f); sync();
+}
+function renderScripts(){
+  const me=toolsMe(), box=$("#toolsScripts"); box.innerHTML="";
+  const tip=document.createElement("p"); tip.className="small"; tip.textContent="Replace [Agent] and [address] before sending. Your name, phone, email and demo link are already filled in (change them under Your details).";
+  box.appendChild(tip);
+  scriptList(me).forEach(gr=>{ const g=document.createElement("div"); g.className="tools-group"; g.textContent=gr.g; box.appendChild(g);
+    gr.items.forEach(it=>{ const c=document.createElement("div"); c.className="script";
+      c.innerHTML=`<div class="h"><div><b></b><div class="when"></div></div><button class="btn sm primary" type="button">Copy</button></div>${it.s?`<p class="subj"><b>Subject:</b> <span></span></p>`:""}<pre></pre>`;
+      c.querySelector("b").textContent=it.t; c.querySelector(".when").textContent=it.w; if(it.s) c.querySelector(".subj span").textContent=it.s; c.querySelector("pre").textContent=it.b;
+      if(it.form==="str") strForm(c);
+      const btn=c.querySelector("button"); btn.onclick=async()=>{ const txt=(it.s?`Subject: ${it.s}\n\n`:"")+(it.form?c.querySelector("pre").textContent:it.b); try{ await navigator.clipboard.writeText(txt); btn.textContent="Copied \u2713"; setTimeout(()=>btn.textContent="Copy",1600); }catch(e){ prompt("Copy this message:",txt); } };
+      box.appendChild(c); }); });
+  const fine=document.createElement("p"); fine.className="fine";
+  fine.textContent="Good practice: text people who know you or asked to hear from you, and stop if someone asks you to. Don't use a brokerage's name or logo without its permission. When you deliver videos, note \u201cmotion virtually enhanced from listing photos.\u201d";
+  box.appendChild(fine);
+}
+
+renderScripts();
+const pb=[...document.querySelectorAll("#toolsScripts .tools-group")].find(g=>g.textContent.startsWith("\u2705"));
+$("#jumpPlaybook").onclick=()=>pb&&pb.scrollIntoView({behavior:"smooth",block:"start"});
+$("#jumpFinder").onclick=()=>{ const f=$("#toolsScripts .str-form"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); };
+})();
+</script>
+</body></html>
