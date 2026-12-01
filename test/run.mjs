@@ -50,6 +50,49 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   const st = pub("start.html"), ix = pub("index.html");
   check("Packages: the client's order page and the Studio both have their package parts", /id="inclList"/.test(st) && /v\.included/.test(st) && /id="pkBox"/.test(ix) && /\/api\/partner\/packages/.test(ix) && /id="ordIncl"/.test(ix));
 }
+// Agency tools: the AI prompts work in any AI tool, and the rentals form builds its prompt for the partner's location
+{
+  const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+  const who = (ix.match(/const STR_WHO=\{[^\n]*\};/) || [""])[0], fn = (ix.match(/function strPrompt\(v\)\{[\s\S]*?\n\}/) || [""])[0];
+  let P = null; try { P = new Function(`${who}\n${fn}\nreturn strPrompt;`)(); } catch (e) {}
+  const a = P ? P({ loc: "Lake Geneva, WI", who: "managers", n: "50" }) : "", b = P ? P({}) : "", c = P ? P({ loc: "  ", who: "bogus", n: "9999" }) : "";
+  check("Agency tools: no prompt says Grok or ChatGPT only; both say Grok, Duet, Muse or your AI tool of choice",
+    !/Grok or ChatGPT/.test(ix) && (ix.match(/Grok, Duet, Muse or your AI tool of choice/g) || []).length === 2);
+  check("Agency tools: the rentals group has its form, its prompt and the message to hosts, before Phone calls",
+    /Short-term & vacation rentals",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
+    && /Step 2: the message to hosts/.test(ix) && ix.indexOf("Short-term & vacation rentals\",items") < ix.indexOf("Phone calls\",items"));
+  check("Agency tools: the rentals prompt fills in the location, who to find and how many",
+    /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
+    && /public business contact details/.test(a) && /leave a field blank rather than guess/.test(a), a.slice(0, 120));
+  check("Agency tools: an empty or odd form still gives a usable prompt with placeholders",
+    /^Find 25 short-term and vacation rentals in \[city, area or county, state\],/.test(b) && /hosts, owners and property management companies behind them/.test(b) && /^Find 25 .* in \[city, area or county, state\]/.test(c), b.slice(0, 120));
+  // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
+  {
+    const form = (ix.match(/function strForm\(c\)\{[\s\S]*?\n\}/) || [""])[0];
+    const store = {}, listeners = [];
+    const el = () => ({ value: "", textContent: "", listeners: {}, addEventListener(t, f) { (this.listeners[t] ||= []).push(f); } });
+    const mkForm = () => { const kids = { loc: el(), who: el(), n: el() };
+      return { kids, innerHTML: "", className: "", addEventListener(t, f) { listeners.push([t, f]); }, querySelector(sel) { return kids[(sel.match(/data-k="(\w+)"/) || [])[1]]; } }; };
+    let made = null;
+    const doc = { createElement: () => (made = mkForm()) };
+    const ls = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+    const run = () => { const pre = { textContent: "", before() {} }; const card = { querySelector: () => pre };
+      listeners.length = 0;
+      new Function("document", "localStorage", "ACCT", `${who}\n${fn}\n${form}\nreturn strForm;`)(doc, ls, { user: { email: "jordan@example.com" } })(card);
+      return pre; };
+    let pre1 = null, pre2 = null, ok = false;
+    try {
+      pre1 = run(); const first = pre1.textContent;
+      made.kids.loc.value = "Gatlinburg, TN"; made.kids.n.value = "10"; made.kids.who.value = "hosts";
+      listeners.filter(([t]) => t === "input").forEach(([, f]) => f());
+      pre2 = run();
+      ok = /in \[city, area or county, state\]/.test(first) && /^Find 10 short-term and vacation rentals in Gatlinburg, TN, .* and the hosts and owners behind them\./.test(pre1.textContent)
+        && made.kids.loc.value === "Gatlinburg, TN" && pre2.textContent === pre1.textContent && /Gatlinburg/.test(store["rls-str-jordan@example.com"] || "");
+    } catch (e) { pre1 = { textContent: e.message }; }
+    check("Agency tools: typing a location fills in the prompt, and the partner's location is remembered next time", ok, (pre1 && pre1.textContent || "").slice(0, 120));
+  }
+  check("Agency tools: the Copy button copies the filled-in prompt, not the empty one", /\(it\.form\?c\.querySelector\("pre"\)\.textContent:it\.b\)/.test(ix));
+}
 // sales-page assistant: knows the key MLS and pricing facts, and never mentions the self-serve tool
 {
   const { FACTS } = await import("../lib/chat.js");
