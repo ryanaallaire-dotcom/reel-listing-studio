@@ -518,8 +518,8 @@ function renderScripts(){
 
 renderScripts();
 const pb=[...document.querySelectorAll("#toolsScripts .tools-group")].find(g=>g.textContent.startsWith("\u2705"));
-$("#jumpPlaybook").onclick=()=>pb&&pb.scrollIntoView({behavior:"smooth",block:"start"});
-$("#jumpFinder").onclick=()=>{ const f=$("#toolsScripts .str-form"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); };
+$("#jumpPlaybook").onclick=()=>pb&&pb.scrollIntoView({block:"start"});
+$("#jumpFinder").onclick=()=>{ const f=$("#toolsScripts .str-form"); if(f) f.scrollIntoView({block:"start"}); };
 })();
 </script>
 </body></html>
