@@ -63,7 +63,7 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
     /Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
     && /Step 2 for real estate agents: your first message/.test(ix) && /Step 2 for rental hosts and property managers: your first message/.test(ix) && /Step 2 for local business owners: your first message/.test(ix)
     && ix.indexOf("Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners\",items") < ix.indexOf("Phone calls\",items")
-    && /<option value="agents">Real estate agents<\/option><option value="reduced">Price-reduced listings \(\$500K\+\)<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option><option value="biz">Local business owners<\/option>/.test(ix)
+    && /<option value="agents">Real estate agents<\/option><option value="reduced">Price-reduced listings \(\$500K\+\)<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option><option value="biz">Local business owners<\/option><optgroup label="William Donahue's verified playbook"><option value="verified">Price-reduced, fully verified<\/option><option value="dom">Long days on market, verified<\/option><option value="newlist">New listings, last 7 days<\/option><\/optgroup><\/select>/.test(ix)
     && !/data-k="(fam|occ|rec|conn)"/.test(ix) && /Step 1: fill in your details, then copy the prompt/.test(ix) && !/fill in the form/.test(ix));
   check("Agency tools: the rentals prompt fills in the location, who to find and how many",
     /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
@@ -113,6 +113,26 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
       && /^Find 10 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut, days on market, listing agent's full name, brokerage, and the agent's public business email or phone if it's listed\. Include the link to the listing\. Only include listings you can verify; don't guess\.$/.test(rd)
       && /\{t:"Step 2 for price-reduced listings: email before the next price cut",w:"The first email\. Pick Price-reduced listings in Step 1 at the top, then fill in the details from your list\."/.test(ix)
       && /and price-reduced listings open with the price change\./.test(ix), rd.slice(0, 120));
+  }
+  {
+    const vf = P ? P({ loc: "Naples, FL", who: "verified", n: "10" }) : "", dm = P ? P({ loc: "Miami, FL", who: "dom", n: "25" }) : "", nl = P ? P({ loc: "Austin, TX", who: "newlist", n: "50" }) : "";
+    const pb = (ix.match(/\{g:"✅ Verified price-cut playbook, from William Donahue \(ProsperousDad Consulting\)",items:\[[\s\S]*?\n   \{g:"/) || [""])[0];
+    const cards = ["Read first: how the verified playbook works", "Day 1: first email", "If the listing already has a video or tour", "Day 3: short check-in", "Day 5 tips", "Day 5 message", "Day 5 text, only if no other channel works", "Day 7: the photo email", "Day 14: last nudge", "Price reply", "Days on market version", "Just Sold", "Texting lane", "Texting rules", "List hygiene", "Second pass"];
+    check("Agency tools: William Donahue's verified playbook is its own choice in Step 1 and its own group, after price-reduced listings and before Phone calls",
+      /^Find 10 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n/.test(vf)
+      && /Date of the price cut, verified against a dated MLS-fed source .*don't rely on Zillow alone/.test(vf) && /Whether the listing already has a video or virtual tour/.test(vf)
+      && /Never guess an address from a name pattern\./.test(vf) && /"verified, no email"/.test(vf) && /Cross-check the listed-on date on a second source/.test(vf)
+      && /^Find 25 active residential listings in Miami, FL/.test(dm) && /Put the ones on the market longest first\./.test(dm) && !/Price reduced/.test(dm) && /"verified, no email"/.test(dm)
+      && /^Find 50 residential listings in Austin, TX that went on the market in the last 7 days\./.test(nl) && /Skip brokerage, team and office phone lines/.test(nl) && /own published mobile number/.test(nl)
+      && ix.indexOf("Price-reduced listings ($500K+, 60+ days on market)\",items") < ix.indexOf("✅ Verified price-cut playbook") && ix.indexOf("✅ Verified price-cut playbook") < ix.indexOf("Phone calls\",items")
+      && cards.every(t => pb.includes(`{t:"${t}`)) && (pb.match(/\{t:"/g) || []).length === cards.length, pb.length);
+    check("Agency tools: the playbook keeps William's copy rules: the exact opt-out line, no video in subjects, STOP on texts and the state texting rule",
+      /const optOut=`\$\{name\}\\n\$\{phone\}\\n\$\{email\}\\n\[your business mailing address\]\\n\\nIf you'd rather not hear from me, reply "no thanks" and I won't email again\.`;/.test(ix)
+      && (pb.match(/\$\{optOut\}`/g) || []).length === 7 && !/\$\{cold\}/.test(pb)
+      && (pb.match(/\\nReply STOP to opt out`/g) || []).length === 2 && (pb.match(/Check your state's rules on texting before you cold-text anyone\./g) || []).length === 2
+      && /s:`\[street address\]: before another price cut`/.test(pb) && /s:`\[street address\]: \[days\] days on market`/.test(pb) && !/s:`[^`]*video/i.test(pb)
+      && /own published/.test(pb) && /never a brokerage, team or office line/.test(pb) && /Never guess an address\./.test(pb)
+      && /\$\{pkList\}/.test(pb) && /Which package fits your next listing\?/.test(ix) && /\$\{me\.p1\}/.test(pb) && !/\$79|\$497|280 |11 so far|Colorado Springs/.test(pb));
   }
   check("Agency tools: no Black Friday or Cyber Monday wording is left anywhere in the Studio", !/black.?friday|cyber.?monday/i.test(ix));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
