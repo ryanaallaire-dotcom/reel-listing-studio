@@ -177,6 +177,11 @@ try {
   t = await tiles();
   check("Queued photos: 3 staged, 2 not", t.filter(x => x.staged).length === 3 && !t[3].staged && !t[4].staged, JSON.stringify(t));
   await ev(`document.querySelector("#pendingNote").scrollIntoView({block:"center"}); return true;`); await sleep(300); await shot("07-queued-staged");
+  const ov = await ev(`const hit=(a,b)=>a&&b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom; const out=[];
+    for(const t of document.querySelectorAll("#pendingThumbs .pt")){ const r=s=>{ const e=t.querySelector(s); return e?e.getBoundingClientRect():null; }, tile=t.getBoundingClientRect(), sb=r(".sb");
+      if(!sb) continue; out.push({inside:sb.left>=tile.left&&sb.right<=tile.right&&sb.top>=tile.top&&sb.bottom<=tile.bottom, stg:hit(sb,r(".stg")), n:hit(sb,r(".n")), x:hit(sb,r(".x"))}); }
+    return out;`);
+  check("Queued photos: the STAGED badge is inside the tile and clear of the number, × and Change button", ov.length === 3 && ov.every(o => o.inside && !o.stg && !o.n && !o.x), JSON.stringify(ov));
 
   step('build the video');
   // build the video (no AI motion, no render: this checks the shots and frames)
