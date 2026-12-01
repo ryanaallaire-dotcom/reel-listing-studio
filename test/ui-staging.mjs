@@ -183,6 +183,62 @@ try {
     return out;`);
   check("Queued photos: the STAGED badge is inside the tile and clear of the number, × and Change button", ov.length === 3 && ov.every(o => o.inside && !o.stg && !o.n && !o.x), JSON.stringify(ov));
 
+  step('photos without a video');
+  const fal0 = falCalls.length;
+  // ===== staged rooms as photos, before any video is made =====
+  // a download catcher: grabs the file a button would save, reads it, and counts the "Virtually Staged" labels drawn for it
+  const grab = (clickJs, ext) => ev(`
+    let cap=null, labels=0; const oc=HTMLAnchorElement.prototype.click, of=CanvasRenderingContext2D.prototype.fillText;
+    HTMLAnchorElement.prototype.click=function(){ if(/\\.${ext}$/.test(this.download)){ cap={href:this.href,name:this.download}; return; } return oc.call(this); };
+    CanvasRenderingContext2D.prototype.fillText=function(t,...a){ if(String(t)==="Virtually Staged") labels++; return of.call(this,t,...a); };
+    ${clickJs}; for(let k=0;k<300&&!cap;k++) await new Promise(r=>setTimeout(r,100));
+    HTMLAnchorElement.prototype.click=oc; CanvasRenderingContext2D.prototype.fillText=of;
+    if(!cap) return null; const blob=await (await fetch(cap.href)).blob();
+    const b64=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+    let names=[], dims=[];
+    if("${ext}"==="zip"){ const z=await JSZip.loadAsync(blob); names=Object.keys(z.files); for(const n of names.filter(n=>n.endsWith(".jpg"))){ const bm=await createImageBitmap(await z.file(n).async("blob")); dims.push([bm.width,bm.height]); } }
+    else { const bm=await createImageBitmap(blob); dims.push([bm.width,bm.height]); }
+    return {name:cap.name, type:blob.type, size:blob.size, names, dims, labels, b64};`);
+  const pend = await ev(`const b=document.querySelector("#pendStage"); return {hidden:b.hidden, text:document.querySelector("#pendStageText").textContent, btn:document.querySelector("#pendStageZip").textContent, hint:[...document.querySelectorAll("#pendingThumbs .pthint")].map(e=>e.textContent).join(" | ")};`);
+  check("Photos: under the queued photos, a Download staged photos button says 3 rooms are staged, no video needed", !pend.hidden && /^3 rooms staged/.test(pend.text) && /no video needed/.test(pend.text) && pend.btn === "Download staged photos", JSON.stringify(pend));
+  check("Photos: the tip under the photos says looks can be used in the video or downloaded as photos", /download them as photos/.test(pend.hint), pend.hint);
+  const qz = await grab(`document.querySelector("#pendStageZip").click()`, "zip");
+  if (qz) fs.writeFileSync(path.join(OUT, "queued-photos.zip"), Buffer.from(qz.b64, "base64"));
+  const qjpg = qz ? qz.names.filter(n => n.endsWith(".jpg")) : [];
+  check("Photos: before any video, the ZIP has 3 rooms, each original right before its labeled staged photo, plus the disclosure", qz && qjpg.length === 6 && qjpg.every((n, i) => i % 2 ? /-2-virtually-staged\.jpg$/.test(n) && n.slice(0, 3) === qjpg[i - 1].slice(0, 3) : /-1-original\.jpg$/.test(n)) && qz.names.includes("MLS-disclosure.txt") && qz.labels === 3, qz && JSON.stringify({names: qz.names, labels: qz.labels}));
+  check("Photos: the staged photos are full size (at least 1000 px wide) and match their originals", qz && qz.dims.length === 6 && qz.dims.every(d => d[0] >= 1000) && [0, 2, 4].every(i => qz.dims[i][0] === qz.dims[i + 1][0] && qz.dims[i][1] === qz.dims[i + 1][1]), qz && JSON.stringify(qz.dims));
+  check("Photos: files are named by room (bedroom, living room, dining room)", qz && /bedroom/.test(qjpg.join()) && /living-room/.test(qjpg.join()) && /dining/.test(qjpg.join()), qjpg.join(","));
+  const qst = await ev(`return document.querySelector("#pendStageZipStatus").textContent;`);
+  check("Photos: the Studio says it downloaded 3 rooms and spent nothing", /Downloaded 3 staged rooms/.test(qst) && await credits() === 2 && falCalls.length === fal0, qst + " credits=" + await credits() + " fal=" + falCalls.length);
+  await ev(`document.querySelector("#pendStage").scrollIntoView({block:"center"}); return true;`); await sleep(300); await shot("07b-queued-download");
+
+  // one photo straight from the staging window
+  await ev(`document.querySelectorAll("#pendingThumbs .pt")[2].querySelector(".stg").click(); return true;`); await waitFor(`document.querySelector("#stageDlg").open`, "the living room window again"); await sleep(300);
+  let dl = await ev(`const b=document.querySelector("#vsDl"); return {hidden:b.hidden, text:b.textContent};`);
+  check("Window: a staged look offers Download photo", !dl.hidden && dl.text === "Download photo", JSON.stringify(dl));
+  const one = await grab(`document.querySelector("#vsDl").click()`, "jpg");
+  if (one) fs.writeFileSync(path.join(OUT, "15-download-photo.jpg"), Buffer.from(one.b64, "base64"));
+  const dlAfter = await ev(`return {status:document.querySelector("#vsStatus").textContent, btn:document.querySelector("#vsDl").textContent, busy:document.querySelector("#vsDl").getAttribute("aria-busy"), open:document.querySelector("#stageDlg").open};`);
+  check("Window: Download photo saves one labeled JPEG named for the room, at full size", one && /living-room-virtually-staged\.jpg$/.test(one.name) && one.type === "image/jpeg" && one.labels === 1 && one.dims[0][0] >= 1000, one && JSON.stringify({name: one.name, type: one.type, labels: one.labels, dims: one.dims}));
+  check("Window: it says the photo downloaded, stays open and the button is ready again", /Photo downloaded/.test(dlAfter.status) && dlAfter.btn === "Download photo" && dlAfter.busy === "false" && dlAfter.open, JSON.stringify(dlAfter));
+  await shot("14-window-download");
+  await ev(`document.querySelectorAll("#vsLooks button")[0].click(); return true;`); await sleep(200);
+  dl = await ev(`const b=document.querySelector("#vsDl"); return {hidden:b.hidden, text:b.textContent};`);
+  check("Window: a flagged look says Download it anyway", !dl.hidden && dl.text === "Download it anyway", JSON.stringify(dl));
+  await ev(`document.querySelectorAll("#vsLooks button")[2].click(); document.querySelector("#stageDlg").close(); return true;`); await sleep(200);
+  check("Window: downloading changed nothing in the queue, the credits or the AI calls", (await tiles()).filter(x => x.staged).length === 3 && await credits() === 2 && falCalls.length === fal0);
+
+  // on a phone
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await sleep(400);
+  await ev(`document.documentElement.style.scrollBehavior="auto"; document.querySelector("#pendStage").scrollIntoView({block:"center",behavior:"instant"}); return true;`); await sleep(400);
+  const pw = await ev(`const b=document.querySelector("#pendStageZip").getBoundingClientRect(); return {over:document.documentElement.scrollWidth>innerWidth+1, w:Math.round(b.width), right:Math.round(b.right)};`);
+  check("Phone: the Download staged photos row fits the screen", !pw.over && pw.right <= 390, JSON.stringify(pw));
+  await shot("07c-phone-queued-download");
+  await ev(`document.querySelectorAll("#pendingThumbs .pt")[0].querySelector(".stg").click(); return true;`); await waitFor(`document.querySelector("#stageDlg").open`, "the bedroom window on a phone"); await sleep(400);
+  await ev(`document.querySelector("#vsDl").scrollIntoView({block:"center",behavior:"instant"}); return true;`); await sleep(300); await shot("14b-phone-window-download");
+  await ev(`document.querySelector("#stageDlg").close(); return true;`);
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(300);
+
   step('build the video');
   // build the video (no AI motion, no render: this checks the shots and frames)
   await ev(`const S=window.__LR.S; S.o.clips=0; S.o.autoRender=false; document.querySelector("#go").click(); return true;`);
@@ -322,8 +378,8 @@ try {
     await waitFor(`document.readyState==="complete"&&document.querySelector("#pricing .plans")`, "the offer page to load", 30000); await sleep(1200);
     await ev(`document.querySelectorAll(".reveal,[data-reveal]").forEach(e=>e.classList.add("in","on","shown")); return true;`);
     const o = await ev(`const t=s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\\s+/g," ").trim());
-      return { gets:t(".gets li"), social:t('[data-pkg="social"] li'), launch:t('[data-pkg="launch"] li'), reel:t('[data-pkg="reel"] li'), addons:t(".addons")[0], faq:t(".faq summary"), fake:t(".faq details")[0], rows:t(".tbl tbody th"),
-        overflowX: document.documentElement.scrollWidth > innerWidth + 1, footer:t("footer p")[1], hero:t(".hero .lede")[0]||"" };`);
+      return { gets:t("ul.spec li"), social:t('[data-pkg="social"] li'), launch:t('[data-pkg="launch"] li'), reel:t('[data-pkg="reel"] li'), addons:t(".addons")[0], faq:t(".faq summary"), fake:t(".faq details")[0], rows:t(".tbl tbody th"),
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1, footer:t("footer p").find(x=>/Motion is created/.test(x))||"", hero:t(".hero .lede")[0]||"" };`);
     if (tag === "desk") {
       check("Offer: What you get lists virtual staging and the staged MLS photos (10 items, even grid)", o.gets.length === 10 && o.gets.some(x => /^Virtual staging/.test(x)) && o.gets.some(x => /^Staged photos for the MLS/.test(x)), JSON.stringify(o.gets.slice(-3)));
       check("Offer: Social Pack has 3 staged rooms, Full Launch 5, Listing Reel none", o.social.includes("Up to 3 empty rooms virtually staged") && o.launch.includes("Up to 5 empty rooms virtually staged") && !o.reel.some(x => /stag/i.test(x)), JSON.stringify([o.social, o.launch]));
@@ -331,7 +387,7 @@ try {
       check("Offer: the old 'no virtual furniture' and 'Nothing added' claims are gone and the footer says staging is labeled", !/Nothing added/.test(o.hero) && /never changes/.test(o.hero) && !/no virtual furniture/i.test(o.fake) && /Virtually staged/.test(o.fake) && /always labeled/.test(o.footer), o.fake.slice(0, 200));
     }
     check(`Offer (${tag}): nothing runs off the side of the page`, !o.overflowX);
-    await offerShot(`20-offer-${tag}-gets`, ".gets", mob ? "start" : "center");
+    await offerShot(`20-offer-${tag}-gets`, "ul.spec", mob ? "start" : "center");
     if (mob) { await ev(`window.scrollBy(0, 560); return true;`); await sleep(500); await shot(`20-offer-${tag}-gets-2`); }
     await offerShot(`21-offer-${tag}-social`, '[data-pkg="social"]', mob ? "start" : "start");
     if (!mob) { await ev(`window.scrollBy(0, 300); return true;`); await sleep(500); await shot(`21-offer-${tag}-plans-low`); }
