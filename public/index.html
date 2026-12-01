@@ -1530,6 +1530,9 @@ function vsLabeled(c){
   g.fillStyle="#fff"; g.textBaseline="middle"; g.fillText(txt,x+padX,y+bh/2+fs*.04);
   return o;
 }
+// the AI returns its own size for the room's shape, a few pixels off the original: fill the original's exact size (no stretching)
+function vsMatch(c,w,h){ if(c.width===w&&c.height===h) return c; const o=mk(w,h), g=o.getContext("2d"), k=Math.max(w/c.width,h/c.height), sw=w/k, sh=h/k;
+  g.imageSmoothingQuality="high"; g.drawImage(c,(c.width-sw)/2,(c.height-sh)/2,sw,sh,0,0,w,h); return o; }
 function vsSave(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3); }
 // staged rooms to download: shots already in the video, or queued photos before any video is made
 function vsShotItems(){ return vsList().map(p=>({name:p.caption||"", style:p.vs.style, room:p.vs.room, before:p.vs.before, enh:!!p.vs.enh, staged:async()=>p.staged})); }
@@ -1544,7 +1547,7 @@ async function vsZip(L,btn,st,idle){
     for(const p of L){ n++; const pre=String(n).padStart(2,"0"), nm=vsSlug(p.name||(p.room!=="auto"&&rooms[p.room])||"room");
       let before=bmpToCanvas(await decodeBitmap(p.before),MAXSIDE); if(p.enh&&S.o.enh&&S.o.enh!=="off"){ await yieldUI(); before=enhanceCanvas(before,S.o.enh); }
       const a=`${pre}-${nm}-1-original.jpg`, b=`${pre}-${nm}-2-virtually-staged.jpg`;
-      z.file(a,await jpg(before)); z.file(b,await jpg(vsLabeled(await p.staged())));
+      z.file(a,await jpg(before)); z.file(b,await jpg(vsLabeled(vsMatch(await p.staged(),before.width,before.height))));
       lines.push(`${pre}  ${p.name||(p.room!=="auto"&&rooms[p.room])||"Room"} (${styles[p.style]||"staged"} style)\n    Original: ${a}\n    Staged:   ${b}`); await yieldUI(); }
     z.file("MLS-disclosure.txt",`Virtually staged photos\n\nThese photos were virtually staged with AI. Furniture and decor were added digitally and are not included with the property. Walls, floors, windows and fixtures are shown as they are.\n\nEach staged photo is labeled "Virtually Staged" and comes right after the original, unstaged photo of the same room. Upload them to the MLS in that order.\n\nSuggested line for your listing remarks:\nSome photos have been virtually staged. Furniture and decor are not included.\n\nRooms:\n${lines.join("\n")}\n\nCheck your MLS's own rules before you upload. Some also ask for "Virtually Staged" in each photo's caption.\n`);
     vsSave(await z.generateAsync({type:"blob"}),`${vsSlug(S.d.address||"listing")}-virtually-staged-MLS.zip`);
