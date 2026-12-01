@@ -719,7 +719,7 @@ const Sp = 18932; const ss = await startServer(Sp, { FAL_KEY: "fal-test", FAL_QU
   await waitFal();
   const c = falCalls[0] || {};
   check("Staging: sends the photo to the image editor with our wording, the style, the room and the photo's shape", c.auth === "Key fal-test" && /nano-banana-2\.1\/edit$/.test(c.path) && c.body.image_urls?.[0]?.startsWith("data:image/jpeg") && c.body.num_images === 2 && c.body.resolution === "2K" && c.body.aspect_ratio === "3:2" && c.body.output_format === "jpeg"
-    && /modern farmhouse style/.test(c.body.prompt) && /queen bed/.test(c.body.prompt) && /Do not add windows, doors or walls/.test(c.body.prompt) && /Keep the camera position/.test(c.body.prompt) && !/pool/.test(c.body.prompt), c.path + " " + c.body?.aspect_ratio);
+    && /modern farmhouse style/.test(c.body.prompt) && /queen bed/.test(c.body.prompt) && /Do not add windows, doors or walls/.test(c.body.prompt) && /Keep the camera position/.test(c.body.prompt) && /never words or signs/.test(c.body.prompt) && /never mounted on the wall/.test(c.body.prompt) && !/pool/.test(c.body.prompt), c.path + " " + c.body?.aspect_ratio);
   let st; for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 60)); st = await (await api(Sp, `/api/stage/${rj.id}`, undefined, { as: "u" })).json(); if (st.status === "done" || st.status === "failed") break; }
   check("Staging: returns 2 looks (never more than asked for)", st.status === "done" && st.looks === 2, JSON.stringify(st));
   const img = await api(Sp, `/api/stage/${rj.id}/1.jpg`, undefined, { as: "u" }), ib = Buffer.from(await img.arrayBuffer());
