@@ -1,0 +1,25 @@
+name: ui-agency
+on:
+  push:
+    branches: [agency-top-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: google-chrome --version
+      - run: node test/ui-agency.mjs
+        timeout-minutes: 5
+        env: { UI_OUT: ui-out }
+      - if: always()
+        name: Save the screenshots to a throwaway branch
+        run: |
+          mkdir /tmp/o && cp -r ui-out/. /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "UI test output [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/agency-top-uitest-out
