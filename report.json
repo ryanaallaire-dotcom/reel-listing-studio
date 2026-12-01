@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "name": "signed in as the owner",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "computer: the Studio page itself, before Agency tools opens (width report)",
+      "ok": true,
+      "detail": "{\"iw\":1280,\"cw\":1265,\"sw\":1265,\"out\":[]}"
+    },
+    {
+      "name": "computer: the lead finder is the first group at the top of the scripts",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | 📞 Phone calls"
+    },
+    {
+      "name": "computer: its Step 1 card comes first, and it is the only Step 1 on the page",
+      "ok": true,
+      "detail": "Step 1: fill in your details, then copy the prompt into Grok, Duet, Muse or your AI tool of choice"
+    },
+    {
+      "name": "computer: Who to find offers price-reduced listings",
+      "ok": true,
+      "detail": "agents=Real estate agents|reduced=Price-reduced listings ($500K+)|hosts=Short-term & vacation rental hosts|managers=Property management companies|biz=Local business owners"
+    },
+    {
+      "name": "computer: the price-reduced messages follow, starting with Step 2",
+      "ok": true,
+      "detail": "⭐ Price-reduced listings ($500K+, 60+ days on market)"
+    },
+    {
+      "name": "computer: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":1043,\"cw\":1043,\"iw\":1280}"
+    },
+    {
+      "name": "computer: picking Price-reduced listings and a city fills in the price-reduced prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at le"
+    },
+    {
+      "name": "phone: the Studio page itself, before Agency tools opens (width report)",
+      "ok": true,
+      "detail": "{\"iw\":415,\"cw\":390,\"sw\":415,\"out\":[\"#acct right=415\",\"#signBtn right=415\"]}"
+    },
+    {
+      "name": "phone: the lead finder is the first group at the top of the scripts",
+      "ok": true,
+      "detail": "🔎 Find leads by location: agents, price-reduced listings, rental hosts, property managers and business owners | ⭐ Price-reduced listings ($500K+, 60+ days on market) | 📞 Phone calls"
+    },
+    {
+      "name": "phone: its Step 1 card comes first, and it is the only Step 1 on the page",
+      "ok": true,
+      "detail": "Step 1: fill in your details, then copy the prompt into Grok, Duet, Muse or your AI tool of choice"
+    },
+    {
+      "name": "phone: Who to find offers price-reduced listings",
+      "ok": true,
+      "detail": "agents=Real estate agents|reduced=Price-reduced listings ($500K+)|hosts=Short-term & vacation rental hosts|managers=Property management companies|biz=Local business owners"
+    },
+    {
+      "name": "phone: the price-reduced messages follow, starting with Step 2",
+      "ok": true,
+      "detail": "⭐ Price-reduced listings ($500K+, 60+ days on market)"
+    },
+    {
+      "name": "phone: nothing runs off the side of the screen",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":356,\"cw\":356,\"iw\":415}"
+    },
+    {
+      "name": "phone: picking Price-reduced listings and a city fills in the price-reduced prompt",
+      "ok": true,
+      "detail": "Find 25 active residential listings in Naples, FL that match ALL of these:\n• List price $500,000 or more\n• On the market 60 days or longer\n• Price reduced at le"
+    },
+    {
+      "name": "no page errors on either screen",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
