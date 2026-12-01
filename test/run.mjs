@@ -58,9 +58,12 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   const a = P ? P({ loc: "Lake Geneva, WI", who: "managers", n: "50" }) : "", b = P ? P({}) : "", c = P ? P({ loc: "  ", who: "bogus", n: "9999" }) : "";
   check("Agency tools: no prompt says Grok or ChatGPT only; both say Grok, Duet, Muse or your AI tool of choice",
     !/Grok or ChatGPT/.test(ix) && (ix.match(/Grok, Duet, Muse or your AI tool of choice/g) || []).length === 2);
-  check("Agency tools: the rentals group has its form, its prompt and the message to hosts, before Phone calls",
-    /Short-term & vacation rentals",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
-    && /Step 2: the message to hosts/.test(ix) && ix.indexOf("Short-term & vacation rentals\",items") < ix.indexOf("Phone calls\",items"));
+  check("Agency tools: the leads group has its form, its prompt and a first message for agents and for rental hosts and managers, before Phone calls",
+    /Find leads by location: agents, rental hosts and property managers",items:\[/.test(ix) && /form:"str"/.test(ix) && /function strForm\(c\)/.test(ix) && /if\(it\.form==="str"\) strForm\(c\)/.test(ix)
+    && /Step 2 for real estate agents: your first message/.test(ix) && /Step 2 for rental hosts and property managers: your first message/.test(ix)
+    && ix.indexOf("Find leads by location: agents, rental hosts and property managers\",items") < ix.indexOf("Phone calls\",items")
+    && /<option value="agents">Real estate agents<\/option><option value="hosts">Short-term &amp; vacation rental hosts<\/option><option value="managers">Property management companies<\/option>/.test(ix)
+    && /data-k="conn"/.test(ix));
   check("Agency tools: the rentals prompt fills in the location, who to find and how many",
     /^Find 50 short-term and vacation rentals in Lake Geneva, WI, listed on Airbnb, VRBO or similar sites, and the property management companies behind them\./.test(a)
     && /public business contact details/.test(a) && /leave a field blank rather than guess/.test(a), a.slice(0, 120));
@@ -68,18 +71,31 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
     /• What I noticed: finish the sentence "While looking at your listings, I noticed\.\.\." with one genuine thing from the listing or host profile/.test(a)
     && /no flattery or sales words/.test(a) && /never their personal social media/.test(a)
     && /If it's personal, like adopting a child or charity work, mention it with real respect in a sentence or two and don't connect it to anything I'm offering\./.test(a)
-    && /If nothing genuine stands out, name something specific about the property instead\./.test(b));
+    && /If nothing genuine stands out, name something specific about the property instead\./.test(a) && !/About me|Dawgs/.test(a));
   check("Agency tools: the message to hosts opens with what you noticed, then says plainly why you're writing",
     /Hi \[Host first name\],\\n\\nWhile looking at your listings, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make walkthrough videos/.test(ix)
-    && !/I came across \[property name\]/.test(ix) && !/you're into/i.test(ix) && /The opener comes from the What I noticed column/.test(ix));
+    && /Hi \[Agent first name\],\\n\\nWhile looking at your listings, I noticed \[what you noticed, from your list\]\.\\n\\nI'm reaching out because I make walkthrough videos/.test(ix)
+    && !/I came across \[property name\]/.test(ix) && !/you're into/i.test(ix) && (ix.match(/The opener comes from the What I noticed column/g) || []).length === 2);
   check("Agency tools: an empty or odd form still gives a usable prompt with placeholders",
-    /^Find 25 short-term and vacation rentals in \[city, area or county, state\],/.test(b) && /hosts, owners and property management companies behind them/.test(b) && /^Find 25 .* in \[city, area or county, state\]/.test(c), b.slice(0, 120));
+    /^Find 25 real estate agents with active listings in \[city, area or county, state\]\./.test(b) && /^Find 25 real estate agents with active listings in \[city, area or county, state\]\./.test(c), b.slice(0, 120));
+  {
+    const ga = P ? P({ loc: "Athens, GA", who: "agents", conn: "  Georgia Bulldogs fan,\n love fishing.  " }) : "", gh = P ? P({ loc: "Athens, GA", who: "hosts", conn: "Georgia Bulldogs fan" }) : "";
+    check("Agency tools: your connections go into the prompt, and the opener ties a listing to one of them",
+      /^Find 25 real estate agents with active listings in Athens, GA\./.test(ga) && /• Agent name\n• Brokerage\n• One current listing, with its address and link/.test(ga) && !/Group properties/.test(ga)
+      && /with something about the listing that ties to one of my connections below, or else one genuine thing from their listings or agent profile/.test(ga)
+      && /About me, so you can find a genuine connection: Georgia Bulldogs fan, love fishing\.\n/.test(ga)
+      && /I'm a big Dawgs fan, so that caught my eye\. Go Dawgs!" Only use connections I listed, and never make one up\./.test(ga)
+      && /If no connection genuinely fits, name something specific about the listing instead\./.test(ga) && /If it's personal, like adopting a child or charity work/.test(ga)
+      && /and the hosts and owners behind them\./.test(gh) && /something about the property that ties to one of my connections below/.test(gh) && /"your place is a few minutes from Sanford Stadium/.test(gh)
+      && /If no connection genuinely fits, name something specific about the property instead\./.test(gh), ga.slice(0, 160));
+  }
+  check("Agency tools: no Black Friday or Cyber Monday wording is left anywhere in the Studio", !/black.?friday|cyber.?monday/i.test(ix));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
   {
     const form = (ix.match(/function strForm\(c\)\{[\s\S]*?\n\}/) || [""])[0];
     const store = {}, listeners = [];
     const el = () => ({ value: "", textContent: "", listeners: {}, addEventListener(t, f) { (this.listeners[t] ||= []).push(f); } });
-    const mkForm = () => { const kids = { loc: el(), who: el(), n: el() };
+    const mkForm = () => { const kids = { loc: el(), who: el(), n: el(), conn: el() };
       return { kids, innerHTML: "", className: "", addEventListener(t, f) { listeners.push([t, f]); }, querySelector(sel) { return kids[(sel.match(/data-k="(\w+)"/) || [])[1]]; } }; };
     let made = null;
     const doc = { createElement: () => (made = mkForm()) };
@@ -91,11 +107,12 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
     let pre1 = null, pre2 = null, ok = false;
     try {
       pre1 = run(); const first = pre1.textContent;
-      made.kids.loc.value = "Gatlinburg, TN"; made.kids.n.value = "10"; made.kids.who.value = "hosts";
+      made.kids.loc.value = "Gatlinburg, TN"; made.kids.n.value = "10"; made.kids.who.value = "hosts"; made.kids.conn.value = "Vols fan";
       listeners.filter(([t]) => t === "input").forEach(([, f]) => f());
       pre2 = run();
       ok = /in \[city, area or county, state\]/.test(first) && /^Find 10 short-term and vacation rentals in Gatlinburg, TN, .* and the hosts and owners behind them\./.test(pre1.textContent)
-        && made.kids.loc.value === "Gatlinburg, TN" && pre2.textContent === pre1.textContent && /Gatlinburg/.test(store["rls-str-jordan@example.com"] || "");
+        && /About me, so you can find a genuine connection: Vols fan\./.test(pre1.textContent) && /^Find 25 real estate agents/.test(first)
+        && made.kids.loc.value === "Gatlinburg, TN" && made.kids.conn.value === "Vols fan" && made.kids.who.value === "hosts" && pre2.textContent === pre1.textContent && /Gatlinburg/.test(store["rls-str-jordan@example.com"] || "");
     } catch (e) { pre1 = { textContent: e.message }; }
     check("Agency tools: typing a location fills in the prompt, and the partner's location is remembered next time", ok, (pre1 && pre1.textContent || "").slice(0, 120));
   }
