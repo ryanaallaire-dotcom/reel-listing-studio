@@ -312,6 +312,39 @@ try {
   const ui = await ev(`const i=[...document.querySelectorAll("#photos .ph")].findIndex(e=>e.querySelector(".ph-stage")&&!e.querySelector(".ph-badge.st")); document.querySelectorAll("#photos .ph")[i].querySelector(".ph-stage").click(); await new Promise(r=>setTimeout(r,600)); document.querySelector("#vsGo").click(); await new Promise(r=>setTimeout(r,800)); return {plans:document.querySelector("#plansDlg").open, n:${falCalls.length}};`);
   check("No credits: pressing Stage opens the buy-more window and sends nothing", ui.plans && falCalls.length === ui.n && await credits() === 0, JSON.stringify(ui));
   await shot("13-no-credits");
+
+  // ===== the offer page: staging is in the packages, the FAQ and the chat, and nothing breaks =====
+  step("offer page");
+  const offerShot = async (name, sel, block = "start") => { await ev(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:${JSON.stringify(block)}}); return true;`); await sleep(600); await shot(name); };
+  for (const [w, h, mob, tag] of [[1280, 900, false, "desk"], [390, 844, true, "phone"]]) {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mob ? 2 : 1, mobile: mob });
+    await cdp("Page.navigate", { url: BASE + "/agents" }); await sleep(500);
+    await waitFor(`document.readyState==="complete"&&document.querySelector("#pricing .plans")`, "the offer page to load", 30000); await sleep(1200);
+    await ev(`document.querySelectorAll(".reveal,[data-reveal]").forEach(e=>e.classList.add("in","on","shown")); return true;`);
+    const o = await ev(`const t=s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\\s+/g," ").trim());
+      return { gets:t(".gets li"), social:t('[data-pkg="social"] li'), launch:t('[data-pkg="launch"] li'), reel:t('[data-pkg="reel"] li'), addons:t(".addons")[0], faq:t(".faq summary"), fake:t(".faq details")[0], rows:t(".tbl tbody th"),
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1, footer:t("footer p")[1] };`);
+    if (tag === "desk") {
+      check("Offer: What you get lists virtual staging and the staged MLS photos (10 items, even grid)", o.gets.length === 10 && o.gets.some(x => /^Virtual staging/.test(x)) && o.gets.some(x => /^Staged photos for the MLS/.test(x)), JSON.stringify(o.gets.slice(-3)));
+      check("Offer: Social Pack has 3 staged rooms, Full Launch 5, Listing Reel none", o.social.includes("Up to 3 empty rooms virtually staged") && o.launch.includes("Up to 5 empty rooms virtually staged") && !o.reel.some(x => /stag/i.test(x)), JSON.stringify([o.social, o.launch]));
+      check("Offer: staging is an add-on, has its own FAQ and a comparison row", /virtual staging for empty rooms/.test(o.addons) && o.faq.includes("Can you stage empty rooms?") && o.rows.includes("Empty rooms"), o.addons);
+      check("Offer: the old 'no virtual furniture' claim is gone and the footer says staging is labeled", !/no virtual furniture/i.test(o.fake) && /Virtually staged/.test(o.fake) && /always labeled/.test(o.footer), o.fake.slice(0, 200));
+    }
+    check(`Offer (${tag}): nothing runs off the side of the page`, !o.overflowX);
+    await offerShot(`20-offer-${tag}-gets`, ".gets", mob ? "start" : "center");
+    if (mob) { await ev(`window.scrollBy(0, 560); return true;`); await sleep(500); await shot(`20-offer-${tag}-gets-2`); }
+    await offerShot(`21-offer-${tag}-social`, '[data-pkg="social"]', mob ? "start" : "start");
+    if (!mob) { await ev(`window.scrollBy(0, 300); return true;`); await sleep(500); await shot(`21-offer-${tag}-plans-low`); }
+    if (mob) await offerShot(`22-offer-${tag}-launch`, '[data-pkg="launch"]', "start");
+    await offerShot(`23-offer-${tag}-table`, ".tbl", "start");
+    await ev(`const d=[...document.querySelectorAll(".faq details")]; d[0].open=true; d.find(x=>/stage empty/.test(x.textContent)).open=true; return true;`);
+    await offerShot(`24-offer-${tag}-faq`, ".faq", "start");
+  }
+  // the chat's offline answers (used when the assistant is busy)
+  const chat = await ev(`const s=[...document.scripts].map(x=>x.textContent).find(x=>/var FAQ=\\[/.test(x)); const m=s.match(/var FAQ=\\[([\\s\\S]*?)\\n  \\];/); const FAQ=eval("["+m[1]+"]");
+    const local=q=>{ for(const f of FAQ){ if(f[0].test(q)&&(!f[1]||f[1].test(q))) return f[2]; } return ""; };
+    return { stage: local("Can you stage empty rooms?"), insta: local("Can I post it on Instagram?"), fake: local("Is it misleading to buyers?"), chip: [...document.querySelectorAll("#qaChips button")].map(b=>b.textContent) };`);
+  check("Offer chat: staging questions get the staging answer, Instagram doesn't, and 'misleading' mentions the label", /^We furnish empty rooms/.test(chat.stage) && /post anywhere/.test(chat.insta) && /Virtually staged/.test(chat.fake), JSON.stringify(chat).slice(0, 300));
 } catch (e) {
   check("the walk-through finished", false, e.stack || e.message);
   try { await shot("99-where-it-stopped"); } catch {}
