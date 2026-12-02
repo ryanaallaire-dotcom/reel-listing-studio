@@ -1,0 +1,380 @@
+{
+ "results": [
+  {
+   "name": "New page desktop: no sideways scroll",
+   "ok": true,
+   "detail": "{\"over\":0,\"wide\":[]}"
+  },
+  {
+   "name": "New page desktop: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page desktop: the three fonts loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page desktop: each film strip starts at its first clip, nothing cut off on the left",
+   "ok": true,
+   "detail": "[46,46]"
+  },
+  {
+   "name": "New page desktop: the viewfinder labels stay on one line each",
+   "ok": true,
+   "detail": "[12,12,12,12,12]"
+  },
+  {
+   "name": "New page desktop: every clip title sits on a solid band covering the bottom 12% or more of the clip",
+   "ok": true,
+   "detail": "[{\"name\":\"Single-family\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"City high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Mountain cabin\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Modern high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Luxury · Dallas\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true}]"
+  },
+  {
+   "name": "New page desktop: the sentences under the clips are 15px, near-white, with the lead words in light purple",
+   "ok": true,
+   "detail": "[{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"}]"
+  },
+  {
+   "name": "New page desktop: no text below the contrast minimum, none under 12px",
+   "ok": false,
+   "detail": "17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 9.73:1 11px Top referral partner | 9.73:1 11px Top referral partner | 9.73:1 11px Campaigns with | 9.73:1 11px Campaigns with | 9.73:1 11px Music"
+  },
+  {
+   "name": "/agents desktop: same page, no text below the contrast minimum",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page desktop: Photo/Filmed flip works and keeps the REC dot",
+   "ok": true,
+   "detail": "{\"still\":true,\"rec\":\"STILL\",\"cls\":true,\"dot\":true,\"back\":true,\"playing\":true}"
+  },
+  {
+   "name": "New page desktop: hero walkthrough plays",
+   "ok": true,
+   "detail": "{\"still\":true,\"rec\":\"STILL\",\"cls\":true,\"dot\":true,\"back\":true,\"playing\":true}"
+  },
+  {
+   "name": "New page desktop: the three hero numbers sit on one line",
+   "ok": true,
+   "detail": "{\"tops\":[695,695,695],\"toggleBottom\":789,\"vh\":900,\"overlapsQuestions\":false,\"realMouse\":false}"
+  },
+  {
+   "name": "New page desktop: the Photo/Filmed switch shows on the first screen, clear of the question button",
+   "ok": true,
+   "detail": "{\"tops\":[695,695,695],\"toggleBottom\":789,\"vh\":900,\"overlapsQuestions\":false,\"realMouse\":false}"
+  },
+  {
+   "name": "New page desktop: before/after clips loop as previews on screen",
+   "ok": true,
+   "detail": "5 live, 5 previews"
+  },
+  {
+   "name": "New page desktop: tapping a clip opens the player and plays it",
+   "ok": true,
+   "detail": "{\"open\":true,\"src\":\"/media/ad-before-after.mp4\",\"t\":2.39869,\"paused\":false,\"title\":\"Single-family\",\"previewsPaused\":true}"
+  },
+  {
+   "name": "New page desktop: previews pause while the player is open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page desktop: closing the player stops the clip",
+   "ok": true,
+   "detail": "{\"open\":false,\"src\":null}"
+  },
+  {
+   "name": "New page desktop: the Full Launch commercial plays in the player",
+   "ok": true,
+   "detail": "{\"open\":true,\"src\":\"/media/ad-commercial.mp4?v=5\"}"
+  },
+  {
+   "name": "New page desktop: Choose Social Pack picks it on the form",
+   "ok": true,
+   "detail": "Social Pack"
+  },
+  {
+   "name": "New page desktop: the question box opens with its chips",
+   "ok": true,
+   "detail": "{\"open\":true,\"chips\":9,\"hi\":1}"
+  },
+  {
+   "name": "New page desktop: an empty form says what's missing",
+   "ok": true,
+   "detail": "{\"err\":true,\"inv\":4}"
+  },
+  {
+   "name": "New page desktop: a filled form sends and shows the thank-you",
+   "ok": true,
+   "detail": "{\"done\":true,\"text\":\"We’ll review your photos and send your quote within one business day. Need it faster? Text (715) 222-6776.\"}"
+  },
+  {
+   "name": "New page desktop: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page desktop: nothing failed to load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view desktop: ribbon, offer, code, their package lines and their name on pricing",
+   "ok": true,
+   "detail": "{\"ribbon\":\"Referred by Gary Smith.\",\"offer\":\"20% off your listing video\",\"code\":\"GARY20\",\"reel\":[\"Next-day delivery\",\"Up to 12 photos brought to life\",\"All 3 versions\"],\"ask\":\"Contact Gary for pricing\",\"pcard\":true}"
+  },
+  {
+   "name": "Partner view desktop: no sideways scroll",
+   "ok": true,
+   "detail": "{\"over\":0,\"wide\":[]}"
+  },
+  {
+   "name": "Partner view desktop: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view desktop: the three fonts loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view desktop: each film strip starts at its first clip, nothing cut off on the left",
+   "ok": true,
+   "detail": "[46,46]"
+  },
+  {
+   "name": "Partner view desktop: the viewfinder labels stay on one line each",
+   "ok": true,
+   "detail": "[12,12,12,12,12]"
+  },
+  {
+   "name": "Partner view desktop: no text below the contrast minimum",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view desktop: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "RBS desktop: no text below the contrast minimum, none under 12px",
+   "ok": false,
+   "detail": "5:1 11.5px REAL CLIENT | 19.32:1 11px 01 | 19.32:1 11px 02 | 19.32:1 11px 03 | 19.32:1 11px 04"
+  },
+  {
+   "name": "New page phone: no sideways scroll",
+   "ok": true,
+   "detail": "{\"over\":0,\"wide\":[]}"
+  },
+  {
+   "name": "New page phone: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: the three fonts loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: each film strip starts at its first clip, nothing cut off on the left",
+   "ok": true,
+   "detail": "[20,20]"
+  },
+  {
+   "name": "New page phone: the viewfinder labels stay on one line each",
+   "ok": true,
+   "detail": "[11,11,11,11,11]"
+  },
+  {
+   "name": "New page phone: every clip title sits on a solid band covering the bottom 12% or more of the clip",
+   "ok": true,
+   "detail": "[{\"name\":\"Single-family\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"City high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Mountain cabin\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Modern high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Luxury · Dallas\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true}]"
+  },
+  {
+   "name": "New page phone: the sentences under the clips are 15px, near-white, with the lead words in light purple",
+   "ok": true,
+   "detail": "[{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"}]"
+  },
+  {
+   "name": "New page phone: no text below the contrast minimum, none under 12px",
+   "ok": false,
+   "detail": "17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 9.73:1 11px Top referral partner | 9.73:1 11px Top referral partner | 9.73:1 11px Campaigns with | 9.73:1 11px Campaigns with"
+  },
+  {
+   "name": "/agents phone: same page, no text below the contrast minimum",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: Photo/Filmed flip works and keeps the REC dot",
+   "ok": true,
+   "detail": "{\"still\":true,\"rec\":\"STILL\",\"cls\":true,\"dot\":true,\"back\":true,\"playing\":true}"
+  },
+  {
+   "name": "New page phone: hero walkthrough plays",
+   "ok": true,
+   "detail": "{\"still\":true,\"rec\":\"STILL\",\"cls\":true,\"dot\":true,\"back\":true,\"playing\":true}"
+  },
+  {
+   "name": "New page phone: no preview loops load on a phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: tapping a clip opens the player and plays it",
+   "ok": true,
+   "detail": "{\"open\":true,\"src\":\"/media/ad-before-after.mp4\",\"t\":2.392136,\"paused\":false,\"title\":\"Single-family\",\"previewsPaused\":true}"
+  },
+  {
+   "name": "New page phone: closing the player stops the clip",
+   "ok": true,
+   "detail": "{\"open\":false,\"src\":null}"
+  },
+  {
+   "name": "New page phone: the Full Launch commercial plays in the player",
+   "ok": true,
+   "detail": "{\"open\":true,\"src\":\"/media/ad-commercial.mp4?v=5\"}"
+  },
+  {
+   "name": "New page phone: Choose Social Pack picks it on the form",
+   "ok": true,
+   "detail": "Social Pack"
+  },
+  {
+   "name": "New page phone: the sticky button shows after the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: the question box opens with its chips",
+   "ok": true,
+   "detail": "{\"open\":true,\"chips\":9,\"hi\":1}"
+  },
+  {
+   "name": "New page phone: an empty form says what's missing",
+   "ok": true,
+   "detail": "{\"err\":true,\"inv\":4}"
+  },
+  {
+   "name": "New page phone: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page phone: nothing failed to load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view phone: ribbon, offer, code, their package lines and their name on pricing",
+   "ok": true,
+   "detail": "{\"ribbon\":\"Referred by Gary Smith.\",\"offer\":\"20% off your listing video\",\"code\":\"GARY20\",\"reel\":[\"Next-day delivery\",\"Up to 12 photos brought to life\",\"All 3 versions\"],\"ask\":\"Contact Gary for pricing\",\"pcard\":true}"
+  },
+  {
+   "name": "Partner view phone: no sideways scroll",
+   "ok": true,
+   "detail": "{\"over\":0,\"wide\":[]}"
+  },
+  {
+   "name": "Partner view phone: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view phone: the three fonts loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view phone: each film strip starts at its first clip, nothing cut off on the left",
+   "ok": true,
+   "detail": "[20,20]"
+  },
+  {
+   "name": "Partner view phone: the viewfinder labels stay on one line each",
+   "ok": true,
+   "detail": "[11,11,11,11,11]"
+  },
+  {
+   "name": "Partner view phone: no text below the contrast minimum",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Partner view phone: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "RBS phone: no text below the contrast minimum, none under 12px",
+   "ok": false,
+   "detail": "5:1 11.5px REAL CLIENT | 19.32:1 10px 01 | 19.32:1 10px 02 | 19.32:1 10px 03 | 19.32:1 10px 04"
+  },
+  {
+   "name": "New page laptop 1024: no sideways scroll",
+   "ok": true,
+   "detail": "{\"over\":0,\"wide\":[]}"
+  },
+  {
+   "name": "New page laptop 1024: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page laptop 1024: the three fonts loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page laptop 1024: each film strip starts at its first clip, nothing cut off on the left",
+   "ok": true,
+   "detail": "[0,0]"
+  },
+  {
+   "name": "New page laptop 1024: the viewfinder labels stay on one line each",
+   "ok": true,
+   "detail": "[12,12,12,12,12]"
+  },
+  {
+   "name": "New page laptop 1024: every clip title sits on a solid band covering the bottom 12% or more of the clip",
+   "ok": true,
+   "detail": "[{\"name\":\"Single-family\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"City high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Mountain cabin\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Modern high-rise\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true},{\"name\":\"Luxury · Dallas\",\"share\":0.13,\"gap\":0,\"bg\":\"rgb(12, 10, 16)\",\"oneLine\":true}]"
+  },
+  {
+   "name": "New page laptop 1024: the sentences under the clips are 15px, near-white, with the lead words in light purple",
+   "ok": true,
+   "detail": "[{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"},{\"fs\":15,\"color\":\"rgb(244, 240, 249)\",\"hi\":\"rgb(199, 168, 255)\"}]"
+  },
+  {
+   "name": "New page laptop 1024: no text below the contrast minimum",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page laptop 1024: the three hero numbers sit on one line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "New page laptop 1024: no script errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "log": [
+  {
+   "kind": "desktop",
+   "height": 14817
+  },
+  {
+   "kind": "phone",
+   "height": 21725
+  }
+ ],
+ "failed": 4
+}

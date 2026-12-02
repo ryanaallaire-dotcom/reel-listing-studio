@@ -1,0 +1,611 @@
+PASS  New page desktop: no sideways scroll  ({"over":0,"wide":[]})
+PASS  New page desktop: no broken pictures
+PASS  New page desktop: the three fonts loaded
+PASS  New page desktop: each film strip starts at its first clip, nothing cut off on the left  ([46,46])
+PASS  New page desktop: the viewfinder labels stay on one line each  ([12,12,12,12,12])
+PASS  New page desktop: every clip title sits on a solid band covering the bottom 12% or more of the clip  ([{"name":"Single-family","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"City high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Mountain cabin","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Modern high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Luxury · Dallas","share":0.13,"gap":0,"bg":"rgb(1)
+PASS  New page desktop: the sentences under the clips are 15px, near-white, with the lead words in light purple  ([{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"}])
+
+--- readability new desktop: 352 lines of text; 0 below the contrast minimum, 20 soft (4.5-7), 8 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/600 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary.btn-sm in /top  "Get my listing video"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Music"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+FAIL  New page desktop: no text below the contrast minimum, none under 12px  (17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 9.73:1 11px Top referral partner | 9.73:1 11px Top referral partner | 9.73:1 11px Campaigns with | 9.73:1 11px Campaigns with | 9.73:1 11px Music)
+
+--- readability agents desktop: 352 lines of text; 0 below the contrast minimum, 20 soft (4.5-7), 8 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/600 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary.btn-sm in /top  "Get my listing video"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Music"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+PASS  /agents desktop: same page, no text below the contrast minimum
+PASS  New page desktop: Photo/Filmed flip works and keeps the REC dot  ({"still":true,"rec":"STILL","cls":true,"dot":true,"back":true,"playing":true})
+PASS  New page desktop: hero walkthrough plays  ({"still":true,"rec":"STILL","cls":true,"dot":true,"back":true,"playing":true})
+PASS  New page desktop: the three hero numbers sit on one line  ({"tops":[695,695,695],"toggleBottom":789,"vh":900,"overlapsQuestions":false,"realMouse":false})
+PASS  New page desktop: the Photo/Filmed switch shows on the first screen, clear of the question button  ({"tops":[695,695,695],"toggleBottom":789,"vh":900,"overlapsQuestions":false,"realMouse":false})
+PASS  New page desktop: before/after clips loop as previews on screen  (5 live, 5 previews)
+PASS  New page desktop: tapping a clip opens the player and plays it  ({"open":true,"src":"/media/ad-before-after.mp4","t":2.39869,"paused":false,"title":"Single-family","previewsPaused":true})
+PASS  New page desktop: previews pause while the player is open
+PASS  New page desktop: closing the player stops the clip  ({"open":false,"src":null})
+PASS  New page desktop: the Full Launch commercial plays in the player  ({"open":true,"src":"/media/ad-commercial.mp4?v=5"})
+PASS  New page desktop: Choose Social Pack picks it on the form  (Social Pack)
+PASS  New page desktop: the question box opens with its chips  ({"open":true,"chips":9,"hi":1})
+PASS  New page desktop: an empty form says what's missing  ({"err":true,"inv":4})
+PASS  New page desktop: a filled form sends and shows the thank-you  ({"done":true,"text":"We’ll review your photos and send your quote within one business day. Need it faster? Text (715) 222-6776."})
+PASS  New page desktop: no script errors
+PASS  New page desktop: nothing failed to load
+PASS  Partner view desktop: ribbon, offer, code, their package lines and their name on pricing  ({"ribbon":"Referred by Gary Smith.","offer":"20% off your listing video","code":"GARY20","reel":["Next-day delivery","Up to 12 photos brought to life","All 3 versions"],"ask":"Contact Gary for pricing","pcard":true})
+PASS  Partner view desktop: no sideways scroll  ({"over":0,"wide":[]})
+PASS  Partner view desktop: no broken pictures
+PASS  Partner view desktop: the three fonts loaded
+PASS  Partner view desktop: each film strip starts at its first clip, nothing cut off on the left  ([46,46])
+PASS  Partner view desktop: the viewfinder labels stay on one line each  ([12,12,12,12,12])
+
+--- readability partner desktop: 362 lines of text; 0 below the contrast minimum, 20 soft (4.5-7), 8 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/600 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary.btn-sm in /top  "Get my listing video"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Gary Smith quotes every listing personally. Send the form or call or t"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary#offerGo in pricing/sig  "Claim it"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Music"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+PASS  Partner view desktop: no text below the contrast minimum
+PASS  Partner view desktop: no script errors
+
+--- readability rbs desktop: 235 lines of text; 0 below the contrast minimum, 19 soft (4.5-7), 5 under 12px, 14 over a picture or video, 0 unreadable colors
+  SOFT:
+   5:1 15px/600 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary.btn-sm in /top  "Get my video ad"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary in /hero  "Get my video ad"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52) [decorative]  span in /hero  "→"
+   5:1 11.5px/700 rgb(255, 255, 255) on rgb(217,31,52)  span.tag.real in /hero  "REAL CLIENT"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary in client/client  "Get my video ad"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52) [decorative]  span in client/client  "→"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Camera"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Story"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Captions"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "End card"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Formats"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Music"
+   5:1 12px/700 rgb(255, 255, 255) on rgb(217,31,52)  p.kicker in pricing/sig  "Pricing"
+   5:1 19px/400 rgb(255, 255, 255) on rgb(217,31,52)  p.lede#priceNote in pricing/sig  "Every business is different, so your rep quotes you personally: a sing"
+   5:1 13px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary.btn-sm in pricing/sig  "Choose Social Pack"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  button.btn.btn-primary in request/request light  "Send my request"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  input#fPhone in request/request light  "placeholder: For a quick text when it's ready"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  input#fWeb in request/request light  "placeholder: yourbusiness.com or @handle"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  textarea#fNotes in request/request light  "placeholder: More bookings on weekdays, catering orders, new members, a g"
+  UNDER 12PX:
+   5:1 11.5px/700 rgb(255, 255, 255) on rgb(217,31,52)  span.tag.real in /hero  "REAL CLIENT"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "01"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "02"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "03"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "04"
+  OVER MEDIA:
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "01"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "02"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "03"
+   19.32:1 11px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "04"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Restaurant"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Bakery & Cafe"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Barbershop"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Hair Salon"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Nail Studio"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Roofing & Home Services"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Auto Detailing"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Landscaping & Lawn"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Gym & Fitness"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Med Spa & Wellness"
+FAIL  RBS desktop: no text below the contrast minimum, none under 12px  (5:1 11.5px REAL CLIENT | 19.32:1 11px 01 | 19.32:1 11px 02 | 19.32:1 11px 03 | 19.32:1 11px 04)
+
+--- readability live now desktop: 347 lines of text; 4 below the contrast minimum, 87 soft (4.5-7), 28 under 12px, 8 over a picture or video, 0 unreadable colors
+  BELOW MINIMUM:
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  SOFT:
+   5.56:1 15px/600 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary.btn-sm in /top  "Get my listing video"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   4.8:1 12px/500 rgb(130, 122, 142) on rgb(12,10,16) (gradient/image bg)  p.under-phone in /hero  "Same listing. Same photos. Tap to flip."
+   6.27:1 15px/500 rgb(97, 88, 110) on rgb(249,246,253)  span in /proof  "and far less per listing"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in agents/light  "Real agents · Real messages"
+   5.61:1 19px/400 rgb(97, 88, 110) on rgb(239,232,247)  p.lede.mt in agents/light  "We sent each agent a video made from their own listing photos. Here’s "
+   6.71:1 16px/400 rgb(97, 88, 110) on rgb(255,255,255)  p in agents/light  "Saw his walkthrough video and replied in one message: “Let’s do it!!! "
+   6.71:1 16px/400 rgb(97, 88, 110) on rgb(255,255,255)  p in agents/light  "Her own covered-porch listing, turned into a walkthrough. She ❤️’d it,"
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Best listing video she’s had. Now refers her agency."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Ordered in under 9 minutes."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Ordered on first look. Also a Reel Listing Studio partner."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Watched his rental come alive. Prepaid three Full Launch packages."
+   5.61:1 13px/400 rgb(97, 88, 110) on rgb(239,232,247)  p.src in agents/light  "Shared with permission. Names shortened to initials; last names and co"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 01"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 01A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Before/after · single-family listing · same photo, new camera move"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 02"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 02A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Photo vs. video · city high-rise · watch the window light and depth"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 03"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 03A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Before/after · mountain cabin · even dim interiors hold up"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  p.src in /pt0  "Rates from"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  a in /pt0  "national cost guides"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  a in /pt0  "published rate card"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in how/light  "How it works"
+   5.61:1 12px/500 rgb(97, 88, 110) on rgb(239,232,247)  figcaption in how/light  "22-second explainer · upload, pick effects, done · your only step is t"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in /light pt0  "What you get"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for Instagram, Facebook, TikTok and YouTube Shorts"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for YouTube, your website and seller presentations"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "no names, logos or contact info"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "written with Fair Housing in mind"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "name, logo, brokerage, contact info"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "cleared for social"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "Social Pack and Full Launch"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for boosting the listing, Social Pack and Full Launch"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "empty rooms furnished in the style you pick, Social Pack and Full Laun"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "labeled “Virtually staged”, each right after its original empty photo"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 04"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ 04A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in examples/  "Modern high-rise · dining, living, lounge · smooth glides room to room"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 05"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ 05A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in examples/  "Luxury listing · Dallas, TX · vertical cut ready for Reels"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 06"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ Next"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  p in examples/  "Mid-priced homes and rentals welcome."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.08:1 19px/400 rgba(255, 255, 255, 0.94) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   4.77:1 16px/400 rgba(255, 255, 255, 0.9) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   6.27:1 15px/400 rgb(97, 88, 110) on rgb(249,246,253)  p.for in pricing/sig  "For a quick, clean listing video."
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   6.27:1 15px/400 rgb(97, 88, 110) on rgb(249,246,253)  p.for in pricing/sig  "For your top listings, and the seller you’re trying to win."
+   5.61:1 12px/500 rgb(97, 88, 110) on rgb(239,232,247)  figcaption in pricing/sig  "8-second listing commercial · the ad format we launch for you"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.08:1 16px/400 rgba(255, 255, 255, 0.94) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+  UNDER 12PX:
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "standard turnaround"
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "vertical, widescreen, MLS"
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "per listing, no subscription"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.chip in agents/light  "Ordered in under 9 minutes"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.chip in agents/light  "Bringing in her whole agency"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   7.19:1 11.5px/700 rgb(164, 157, 176) on rgb(19,16,26)  th in /pt0  "Hiring a videographer"
+   9.3:1 11.5px/700 rgb(201, 166, 255) on rgb(19,16,26)  th in /pt0  "Reel Listing Studio"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Music"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  cite in /founder pt0  "Ryan Allaire, founder, Advance Marketing Group"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  span in /founder pt0  "·"
+   17.51:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  a in /founder pt0  "(715) 222-6776"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  span in /founder pt0  "·"
+   17.51:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  a in /founder pt0  "support@advancemarketinggroup.net"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.badge in pricing/sig  "Recommended for most listings"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Your name"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Mobile number"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Email"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Listing link or address"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Package"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Coupon code"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Anything we should know?"
+  OVER MEDIA:
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "Single-family"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "City high-rise"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "Mountain cabin"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in examples/  "Modern high-rise"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in examples/  "Luxury · Dallas"
+PASS  New page phone: no sideways scroll  ({"over":0,"wide":[]})
+PASS  New page phone: no broken pictures
+PASS  New page phone: the three fonts loaded
+PASS  New page phone: each film strip starts at its first clip, nothing cut off on the left  ([20,20])
+PASS  New page phone: the viewfinder labels stay on one line each  ([11,11,11,11,11])
+PASS  New page phone: every clip title sits on a solid band covering the bottom 12% or more of the clip  ([{"name":"Single-family","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"City high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Mountain cabin","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Modern high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Luxury · Dallas","share":0.13,"gap":0,"bg":"rgb(1)
+PASS  New page phone: the sentences under the clips are 15px, near-white, with the lead words in light purple  ([{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"}])
+
+--- readability new phone: 345 lines of text; 0 below the contrast minimum, 19 soft (4.5-7), 7 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+FAIL  New page phone: no text below the contrast minimum, none under 12px  (17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 17.55:1 11.5px Photo → Walkthrough | 9.73:1 11px Top referral partner | 9.73:1 11px Top referral partner | 9.73:1 11px Campaigns with | 9.73:1 11px Campaigns with)
+
+--- readability agents phone: 345 lines of text; 0 below the contrast minimum, 19 soft (4.5-7), 7 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+PASS  /agents phone: same page, no text below the contrast minimum
+PASS  New page phone: Photo/Filmed flip works and keeps the REC dot  ({"still":true,"rec":"STILL","cls":true,"dot":true,"back":true,"playing":true})
+PASS  New page phone: hero walkthrough plays  ({"still":true,"rec":"STILL","cls":true,"dot":true,"back":true,"playing":true})
+PASS  New page phone: no preview loops load on a phone
+PASS  New page phone: tapping a clip opens the player and plays it  ({"open":true,"src":"/media/ad-before-after.mp4","t":2.392136,"paused":false,"title":"Single-family","previewsPaused":true})
+PASS  New page phone: closing the player stops the clip  ({"open":false,"src":null})
+PASS  New page phone: the Full Launch commercial plays in the player  ({"open":true,"src":"/media/ad-commercial.mp4?v=5"})
+PASS  New page phone: Choose Social Pack picks it on the form  (Social Pack)
+PASS  New page phone: the sticky button shows after the hero
+PASS  New page phone: the question box opens with its chips  ({"open":true,"chips":9,"hi":1})
+PASS  New page phone: an empty form says what's missing  ({"err":true,"inv":4})
+PASS  New page phone: no script errors
+PASS  New page phone: nothing failed to load
+PASS  Partner view phone: ribbon, offer, code, their package lines and their name on pricing  ({"ribbon":"Referred by Gary Smith.","offer":"20% off your listing video","code":"GARY20","reel":["Next-day delivery","Up to 12 photos brought to life","All 3 versions"],"ask":"Contact Gary for pricing","pcard":true})
+PASS  Partner view phone: no sideways scroll  ({"over":0,"wide":[]})
+PASS  Partner view phone: no broken pictures
+PASS  Partner view phone: the three fonts loaded
+PASS  Partner view phone: each film strip starts at its first clip, nothing cut off on the left  ([20,20])
+PASS  Partner view phone: the viewfinder labels stay on one line each  ([11,11,11,11,11])
+
+--- readability partner phone: 355 lines of text; 0 below the contrast minimum, 19 soft (4.5-7), 7 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Gary Smith quotes every listing personally. Send the form or call or t"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary#offerGo in pricing/sig  "Claim it"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+PASS  Partner view phone: no text below the contrast minimum
+PASS  Partner view phone: no script errors
+
+--- readability rbs phone: 205 lines of text; 0 below the contrast minimum, 19 soft (4.5-7), 5 under 12px, 8 over a picture or video, 0 unreadable colors
+  SOFT:
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary in /hero  "Get my video ad"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52) [decorative]  span in /hero  "→"
+   5:1 11.5px/700 rgb(255, 255, 255) on rgb(217,31,52)  span.tag.real in /hero  "REAL CLIENT"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary in client/client  "Get my video ad"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52) [decorative]  span in client/client  "→"
+   4.76:1 23px/400 rgb(232, 57, 76) on rgb(13,12,12)  span.it in /why  "instead."
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Camera"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Story"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Captions"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "End card"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Formats"
+   5.75:1 12.5px/700 rgb(179, 21, 42) on rgb(246,232,227)  dt in /light  "Music"
+   5:1 12px/700 rgb(255, 255, 255) on rgb(217,31,52)  p.kicker in pricing/sig  "Pricing"
+   5:1 19px/400 rgb(255, 255, 255) on rgb(217,31,52)  p.lede#priceNote in pricing/sig  "Every business is different, so your rep quotes you personally: a sing"
+   5:1 13px/800 rgb(255, 255, 255) on rgb(217,31,52)  a.btn.btn-primary.btn-sm in pricing/sig  "Choose Social Pack"
+   5:1 15px/800 rgb(255, 255, 255) on rgb(217,31,52)  button.btn.btn-primary in request/request light  "Send my request"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  input#fPhone in request/request light  "placeholder: For a quick text when it's ready"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  input#fWeb in request/request light  "placeholder: yourbusiness.com or @handle"
+   5.96:1 16px/400 rgb(106, 93, 88) on rgb(253,247,244)  textarea#fNotes in request/request light  "placeholder: More bookings on weekdays, catering orders, new members, a g"
+  UNDER 12PX:
+   5:1 11.5px/700 rgb(255, 255, 255) on rgb(217,31,52)  span.tag.real in /hero  "REAL CLIENT"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "01"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "02"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "03"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "04"
+  OVER MEDIA:
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "01"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "02"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "03"
+   19.32:1 10px/700 rgb(255, 255, 255) on rgb(15,14,14)  span in client/client  "04"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Restaurant"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Bakery & Cafe"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Barbershop"
+   19.9:1 15px/900 rgb(255, 255, 255) on rgb(10,9,8)  span.lbl in examples/  "Hair Salon"
+FAIL  RBS phone: no text below the contrast minimum, none under 12px  (5:1 11.5px REAL CLIENT | 19.32:1 10px 01 | 19.32:1 10px 02 | 19.32:1 10px 03 | 19.32:1 10px 04)
+
+--- readability live now phone: 340 lines of text; 4 below the contrast minimum, 86 soft (4.5-7), 27 under 12px, 8 over a picture or video, 0 unreadable colors
+  BELOW MINIMUM:
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   4.31:1 16px/400 rgb(117, 117, 117) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  SOFT:
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   4.8:1 12px/500 rgb(130, 122, 142) on rgb(12,10,16) (gradient/image bg)  p.under-phone in /hero  "Same listing. Same photos. Tap to flip."
+   6.27:1 15px/500 rgb(97, 88, 110) on rgb(249,246,253)  span in /proof  "and far less per listing"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in agents/light  "Real agents · Real messages"
+   5.61:1 19px/400 rgb(97, 88, 110) on rgb(239,232,247)  p.lede.mt in agents/light  "We sent each agent a video made from their own listing photos. Here’s "
+   6.71:1 16px/400 rgb(97, 88, 110) on rgb(255,255,255)  p in agents/light  "Saw his walkthrough video and replied in one message: “Let’s do it!!! "
+   6.71:1 16px/400 rgb(97, 88, 110) on rgb(255,255,255)  p in agents/light  "Her own covered-porch listing, turned into a walkthrough. She ❤️’d it,"
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Best listing video she’s had. Now refers her agency."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Ordered in under 9 minutes."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Ordered on first look. Also a Reel Listing Studio partner."
+   5.61:1 14px/400 rgb(97, 88, 110) on rgb(239,232,247)  span in agents/light  "Watched his rental come alive. Prepaid three Full Launch packages."
+   5.61:1 13px/400 rgb(97, 88, 110) on rgb(239,232,247)  p.src in agents/light  "Shared with permission. Names shortened to initials; last names and co"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 01"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 01A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Before/after · single-family listing · same photo, new camera move"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 02"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 02A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Photo vs. video · city high-rise · watch the window light and depth"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in before-after/  "RLS 03"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in before-after/  "▸ 03A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in before-after/  "Before/after · mountain cabin · even dim interiors hold up"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  p.src in /pt0  "Rates from"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  a in /pt0  "national cost guides"
+   4.8:1 13px/400 rgb(130, 122, 142) on rgb(12,10,16)  a in /pt0  "published rate card"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in how/light  "How it works"
+   5.61:1 12px/500 rgb(97, 88, 110) on rgb(239,232,247)  figcaption in how/light  "22-second explainer · upload, pick effects, done · your only step is t"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in /light pt0  "What you get"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for Instagram, Facebook, TikTok and YouTube Shorts"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for YouTube, your website and seller presentations"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "no names, logos or contact info"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "written with Fair Housing in mind"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "name, logo, brokerage, contact info"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "cleared for social"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "Social Pack and Full Launch"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "for boosting the listing, Social Pack and Full Launch"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "empty rooms furnished in the style you pick, Social Pack and Full Laun"
+   5.61:1 16px/400 rgb(97, 88, 110) on rgb(239,232,247)  em in /light pt0  "labeled “Virtually staged”, each right after its original empty photo"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 04"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ 04A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in examples/  "Modern high-rise · dining, living, lounge · smooth glides room to room"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 05"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ 05A"
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  figcaption in examples/  "Luxury listing · Dallas, TX · vertical cut ready for Reels"
+   6.88:1 10px/900 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  b in examples/  "RLS 06"
+   6.88:1 10px/700 rgb(199, 168, 255) on rgb(23,19,31) [decorative]  i in examples/  "▸ Next"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   6.98:1 13px/400 rgb(164, 157, 176) on rgb(23,19,31)  p in examples/  "Mid-priced homes and rentals welcome."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.08:1 19px/400 rgba(255, 255, 255, 0.94) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   4.77:1 16px/400 rgba(255, 255, 255, 0.9) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   6.27:1 15px/400 rgb(97, 88, 110) on rgb(249,246,253)  p.for in pricing/sig  "For a quick, clean listing video."
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   6.27:1 15px/400 rgb(97, 88, 110) on rgb(249,246,253)  p.for in pricing/sig  "For your top listings, and the seller you’re trying to win."
+   5.61:1 12px/500 rgb(97, 88, 110) on rgb(239,232,247)  figcaption in pricing/sig  "8-second listing commercial · the ad format we launch for you"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.08:1 16px/400 rgba(255, 255, 255, 0.94) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   5.61:1 12px/700 rgb(97, 88, 110) on rgb(239,232,247)  p.kicker in /light  "FAQ"
+  UNDER 12PX:
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "standard turnaround"
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "vertical, widescreen, MLS"
+   7.53:1 11px/700 rgb(164, 157, 176) on rgb(12,10,16) (gradient/image bg)  span in /hero  "per listing, no subscription"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.chip in agents/light  "Ordered in under 9 minutes"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.chip in agents/light  "Bringing in her whole agency"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   7.19:1 11.5px/700 rgb(164, 157, 176) on rgb(19,16,26)  th in /pt0  "Hiring a videographer"
+   9.3:1 11.5px/700 rgb(201, 166, 255) on rgb(19,16,26)  th in /pt0  "Reel Listing Studio"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 10px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  cite in /founder pt0  "Ryan Allaire, founder, Advance Marketing Group"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  span in /founder pt0  "·"
+   17.51:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  a in /founder pt0  "(715) 222-6776"
+   7.53:1 11.5px/700 rgb(164, 157, 176) on rgb(12,10,16)  span in /founder pt0  "·"
+   17.51:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  a in /founder pt0  "support@advancemarketinggroup.net"
+   12.48:1 11px/700 rgb(12, 10, 16) on rgb(255,197,61)  span.badge in pricing/sig  "Recommended for most listings"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Your name"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Mobile number"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Email"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Listing link or address"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Package"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Coupon code"
+   19.69:1 11.5px/700 rgb(12, 10, 16) on rgb(255,255,255)  label in request/request light  "Anything we should know?"
+  OVER MEDIA:
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "Single-family"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "City high-rise"
+   17.58:1 10.5px/700 rgb(244, 240, 249) on rgb(11,9,15)  span.tag in before-after/  "Photo → Walkthrough"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in before-after/  "Mountain cabin"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in examples/  "Modern high-rise"
+   20.05:1 16px/900 rgb(255, 255, 255) on rgb(9,7,12)  span.lbl in examples/  "Luxury · Dallas"
+PASS  New page laptop 1024: no sideways scroll  ({"over":0,"wide":[]})
+PASS  New page laptop 1024: no broken pictures
+PASS  New page laptop 1024: the three fonts loaded
+PASS  New page laptop 1024: each film strip starts at its first clip, nothing cut off on the left  ([0,0])
+PASS  New page laptop 1024: the viewfinder labels stay on one line each  ([12,12,12,12,12])
+PASS  New page laptop 1024: every clip title sits on a solid band covering the bottom 12% or more of the clip  ([{"name":"Single-family","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"City high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Mountain cabin","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Modern high-rise","share":0.13,"gap":0,"bg":"rgb(12, 10, 16)","oneLine":true},{"name":"Luxury · Dallas","share":0.13,"gap":0,"bg":"rgb(1)
+PASS  New page laptop 1024: the sentences under the clips are 15px, near-white, with the lead words in light purple  ([{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"},{"fs":15,"color":"rgb(244, 240, 249)","hi":"rgb(199, 168, 255)"}])
+
+--- readability new laptop: 347 lines of text; 0 below the contrast minimum, 20 soft (4.5-7), 7 under 12px, 3 over a picture or video, 0 unreadable colors
+  SOFT:
+   5.56:1 15px/600 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary.btn-sm in /top  "Get my listing video"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /hero  "Get my listing video"
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  button#tFilm in /hero  "Filmed"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in /pt0  "Get my listing video"
+   5.56:1 15px/400 rgb(255, 255, 255) on rgb(139,44,245)  p in examples/  "Send the link today. Have it back within 24 hours."
+   5.56:1 12px/700 rgb(255, 255, 255) on rgb(139,44,245)  p.kicker in pricing/sig  "Pricing"
+   5.56:1 19px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.lede in pricing/sig  "No subscription. No contract. You get an invoice to approve before any"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.risk#priceNote in pricing/sig  "Every listing gets a personal quote from your RLS agent. Send the form"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in pricing/sig  "Choose Social Pack"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  b in pricing/sig  "Bonus:"
+   5.56:1 16px/400 rgb(255, 255, 255) on rgb(139,44,245)  p.addons in pricing/sig  "on your first listing we also build and launch a live ad with your vid"
+   5.56:1 16px/700 rgb(255, 255, 255) on rgb(139,44,245)  a in pricing/sig  "See how"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   6.54:1 17px/400 rgb(106, 20, 214) on rgb(239,232,247)  a in /light  "before and after clips"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  a.btn.btn-primary in bonus/bonus  "Claim my listing bonus"
+   5.56:1 15px/800 rgb(255, 255, 255) on rgb(139,44,245)  button.btn.btn-primary in request/request light  "Send my listing"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fPhone in request/request light  "placeholder: For a quick text when it’s ready"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fListing in request/request light  "placeholder: Zillow, MLS or your website link, or the address"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  input#fCode in request/request light  "placeholder: e.g. KEN20"
+   5.85:1 16px/400 rgb(101, 93, 112) on rgb(249,246,253)  textarea#fNotes in request/request light  "placeholder: Go-live date, must-show rooms, empty rooms to stage, brandin"
+  UNDER 12PX:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Top referral partner"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+   9.73:1 11px/700 rgb(201, 166, 255) on rgb(12,10,16)  small in /founder pt0  "Campaigns with"
+  OVER MEDIA:
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+   17.55:1 11.5px/700 rgb(244, 240, 249) on rgb(12,10,16)  span.tag in before-after/  "Photo → Walkthrough"
+PASS  New page laptop 1024: no text below the contrast minimum
+PASS  New page laptop 1024: the three hero numbers sit on one line
+PASS  New page laptop 1024: no script errors
+
+69/73 passed
