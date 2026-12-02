@@ -18,8 +18,8 @@
 :root{
   --ink:#0C0A10; --ink2:#13101A; --ink3:#1C1726; --cream:#EFE8F7; --paper:#F9F6FD; --white:#FFFFFF;
   --sig:#8B2CF5; --sig-hi:#9D4BFF; --sig-lit:#A65FFF; --sig-ink:#6A14D6; --rose:#C9A6FF; --petal:#E2D2FB; --sun:#FFC53D; --edge:#C7A8FF;
-  --on-dark:#F4F0F9; --dim:#A49DB0; --dim2:#827A8E; --rule-d:rgba(244,240,249,.14);
-  --on-light:#0C0A10; --mute:#61586E; --rule-l:#DDD2EC;
+  --on-dark:#F4F0F9; --dim:#D3CDDD; --dim2:#B0A8BD; --rule-d:rgba(244,240,249,.14);
+  --on-light:#0C0A10; --mute:#4A4257; --rule-l:#DDD2EC;
   --wide:'Archivo','Arial Black',Arial,sans-serif; --body:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
   --serif:'Instrument Serif',Georgia,'Times New Roman',serif; --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -112,7 +112,7 @@ figure{margin:0}
 .toggle{display:inline-flex;border:2px solid var(--rule-d);border-radius:999px;padding:4px;margin-top:20px;background:var(--ink2)}
 .toggle button{border:0;background:transparent;color:var(--dim);font:700 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:11px 20px;border-radius:999px;cursor:pointer;transition:background-color .2s ease,color .2s ease}
 .toggle button[aria-pressed="true"]{background:var(--sig);color:#FFFFFF}
-.under-phone{text-align:center;font:500 12px/1.5 var(--mono);letter-spacing:.04em;color:var(--dim2);margin-top:14px}
+.under-phone{text-align:center;font:500 13px/1.5 var(--mono);letter-spacing:.04em;color:var(--dim2);margin-top:14px}
 
 /* the phone frame */
 .phone{position:relative;aspect-ratio:9/16;width:100%;max-width:340px;margin-inline:auto;border-radius:30px;overflow:hidden;background:#050407;border:7px solid #050407;box-shadow:0 0 0 1px rgba(244,240,249,.14),0 50px 90px -30px rgba(0,0,0,.8),0 30px 120px -40px rgba(139,44,245,.6)}
@@ -155,7 +155,7 @@ figure{margin:0}
 .faces img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;border:3px solid var(--sig)}
 .faces b{display:block;font:800 15px/1.3 var(--body)}
 .faces span{font-size:14px;color:var(--mute)}
-.src{font-size:13px;color:var(--dim2);margin-top:18px}
+.src{font-size:14.5px;color:var(--dim);margin-top:18px}
 .light .src{color:var(--mute)}
 .src a{color:inherit}
 
@@ -165,20 +165,22 @@ figure{margin:0}
 .strip::before{top:14px}.strip::after{bottom:14px}
 .reel{display:grid;grid-template-columns:repeat(3,minmax(0,320px));justify-content:center;gap:18px 36px}
 .card{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0}
-.fr{display:flex;justify-content:space-between;font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--edge);opacity:.85}
+.fr{display:flex;justify-content:space-between;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--edge)}
 .fr i{font-style:normal}
 .thumb{position:relative;display:block;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#09070C;border:0;padding:0;cursor:pointer;width:100%;color:inherit;font:inherit}
 .thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease,opacity .45s ease}
 .thumb video{opacity:0}
 .thumb.live video{opacity:1}
 .thumb:hover img,.thumb:hover video{transform:scale(1.05)}
-.thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,transparent,rgba(12,10,16,.88));pointer-events:none}
-.thumb .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(12,10,16,.78);color:var(--on-dark);font:700 10.5px var(--mono);letter-spacing:.08em;padding:5px 9px;border-radius:4px;text-transform:uppercase}
+.thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,rgba(12,10,16,0),rgba(12,10,16,.6) 60%,rgba(12,10,16,.95));pointer-events:none}
+.thumb .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(12,10,16,.9);color:var(--on-dark);font:700 10.5px var(--mono);letter-spacing:.08em;padding:5px 9px;border-radius:4px;text-transform:uppercase}
 .thumb .play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--sig);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);z-index:2;transition:transform .2s ease}
 .thumb:hover .play{transform:translate(-50%,-50%) scale(1.1)}
 .thumb .play::after{content:"";border-left:15px solid #FFFFFF;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
-.thumb .lbl{position:absolute;left:12px;right:12px;bottom:13px;z-index:2;color:#fff;font:900 16px/1.05 var(--wide);font-stretch:112%;text-transform:uppercase;letter-spacing:-.01em;text-align:left}
-.card figcaption,.card>p{font-size:13px;line-height:1.45;color:var(--dim)}
+/* the title sits on its own solid band, so the logo baked into each clip's last frames never shows through it */
+.thumb .lbl{position:absolute;left:0;right:0;bottom:0;z-index:2;min-height:13%;display:flex;align-items:center;padding:12px 14px;background:var(--ink);border-top:2px solid var(--sig);color:#fff;font:900 16px/1.1 var(--wide);font-stretch:112%;text-transform:uppercase;letter-spacing:-.01em;text-align:left}
+.card figcaption,.card>p{font-size:15px;line-height:1.5;color:var(--on-dark)}
+.card figcaption b{color:var(--edge);font-weight:700}
 .next-c{aspect-ratio:9/16;border-radius:8px;background:var(--sig);color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:26px 22px}
 .next-c h3{font:900 clamp(30px,3vw,40px)/.95 var(--wide);font-stretch:112%;text-transform:uppercase;letter-spacing:-.03em}
 .next-c p{font-size:15px;line-height:1.45}
@@ -189,7 +191,7 @@ figure{margin:0}
 table{width:100%;border-collapse:collapse;min-width:620px;font-size:16px}
 th,td{text-align:left;padding:18px 20px;border-bottom:1px solid var(--rule-d);vertical-align:top}
 tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
-thead th{font:700 11.5px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+thead th{font:700 12.5px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 thead th:last-child{color:var(--rose)}
 tbody th{font:800 15px/1.35 var(--body);width:20%;color:var(--on-dark)}
 tbody td{color:var(--dim)}
@@ -207,14 +209,14 @@ td.us{background:rgba(139,44,245,.16);color:var(--on-dark);font-weight:700;box-s
 .slates li:hover .clap{transform:rotate(0)}
 .slate{background:var(--ink);color:var(--on-dark);border:2px solid var(--ink);border-radius:0 0 16px 16px;overflow:hidden;height:calc(100% - 24px)}
 .slate::before{content:"";display:block;height:22px;background:repeating-linear-gradient(-45deg,var(--paper) 0 14px,var(--ink) 14px 28px);border-bottom:2px solid var(--ink)}
-.sc{display:flex;border-bottom:1px solid var(--rule-d);font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.sc{display:flex;border-bottom:1px solid var(--rule-d);font:700 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .sc span{flex:1;padding:12px 16px}
 .sc span+span{border-left:1px solid var(--rule-d)}
-.sc b{color:var(--rose);font-size:12px;margin-left:6px}
+.sc b{color:var(--rose);font-size:13px;margin-left:6px}
 .slate h3{padding:22px 18px 10px;font-size:clamp(21px,2vw,26px);font-weight:900;font-stretch:112%;text-transform:uppercase;letter-spacing:-.02em}
-.slate p{padding:0 18px 24px;color:var(--dim);font-size:15.5px}
+.slate p{padding:0 18px 24px;color:var(--on-dark);font-size:16px}
 .explainer .phone{max-width:300px;box-shadow:0 0 0 1px rgba(12,10,16,.2),14px 14px 0 var(--sig)}
-.explainer figcaption{font:500 12px/1.5 var(--mono);color:var(--mute);margin-top:22px;text-align:center}
+.explainer figcaption{font:500 14px/1.5 var(--mono);color:var(--mute);margin-top:22px;text-align:center}
 
 /* what you get: a call sheet */
 .spec-wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
@@ -241,7 +243,7 @@ td.us{background:rgba(139,44,245,.16);color:var(--on-dark);font-weight:700;box-s
 .nr-track{display:flex;gap:44px;width:max-content;animation:nr 56s linear infinite}
 .namereel:hover .nr-track{animation-play-state:paused}
 .nr{display:flex;flex-direction:column;gap:4px;white-space:nowrap;font:900 22px/1 var(--wide);font-stretch:118%;text-transform:uppercase;letter-spacing:-.01em;color:var(--on-dark)}
-.nr small{font:700 10px/1 var(--mono);letter-spacing:.16em;color:var(--rose)}
+.nr small{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--rose)}
 @keyframes nr{to{transform:translateX(-50%)}}
 .ig{margin-top:22px}.ig a{color:var(--rose);font-weight:800;text-decoration:none;font-size:17px}.ig a:hover{text-decoration:underline}
 .founder blockquote{margin:30px 0 0;padding-left:22px;border-left:3px solid var(--sig);font:italic 400 clamp(24px,2.6vw,34px)/1.22 var(--serif);letter-spacing:-.01em;max-width:34ch}
@@ -284,7 +286,7 @@ td.us{background:rgba(139,44,245,.16);color:var(--on-dark);font-weight:700;box-s
 .mini .phone{display:block;padding:0;cursor:pointer;font:inherit}
 .mini .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--sig);display:flex;align-items:center;justify-content:center;z-index:2}
 .mini .play::after{content:"";border-left:8px solid #FFFFFF;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
-.mini figcaption{font:500 12px/1.45 var(--mono);color:var(--mute)}
+.mini figcaption{font:500 13px/1.45 var(--mono);color:var(--mute)}
 .addons{margin-top:36px;font-size:16px;line-height:1.6;color:rgba(255,255,255,.94);max-width:80ch}
 .addons b{color:#FFFFFF}
 .addons a{color:#FFFFFF;font-weight:700}
@@ -316,7 +318,7 @@ details a{color:var(--sig-ink)}
 /* bonus */
 .bonus-in{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:64px;align-items:center}
 .bclip video{display:block;width:100%;height:auto;max-height:78vh;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:#000;box-shadow:0 0 0 1px var(--rule-d),12px 12px 0 var(--sig)}
-.bclip figcaption{font:500 12px/1.5 var(--mono);color:var(--dim2);margin-top:22px}
+.bclip figcaption{font:500 13.5px/1.5 var(--mono);color:var(--dim2);margin-top:22px}
 .bonus-copy{min-width:0}
 .bonus-copy .lede{margin-top:18px}
 .checks{margin:26px 0 0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--rule-d)}
@@ -325,7 +327,7 @@ details a{color:var(--sig-ink)}
 .checks li::before{content:"";position:absolute;left:4px;top:18px;width:14px;height:8px;border-left:3px solid var(--sig-lit);border-bottom:3px solid var(--sig-lit);transform:rotate(-45deg)}
 .bonus-steps{margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:b}
 .bonus-steps li{list-style:none;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border-radius:12px;background:var(--ink2);border:1px solid var(--rule-d);border-top:3px solid var(--sig);min-width:0}
-.bonus-steps li::before{counter-increment:b;content:"Step 0" counter(b);font:700 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rose)}
+.bonus-steps li::before{counter-increment:b;content:"Step 0" counter(b);font:700 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rose)}
 .bonus-steps b{font:900 16px/1.15 var(--wide);font-stretch:112%;text-transform:uppercase;letter-spacing:-.01em}
 .bonus-steps span{font-size:14px;color:var(--dim)}
 .bonus-copy .risk{margin-top:18px}
@@ -404,7 +406,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .qa-form input{flex:1;min-width:0;border-radius:999px;padding:11px 15px;background:var(--ink);color:var(--on-dark);border:1px solid var(--rule-d)}
 .qa-form input:focus{border-color:var(--sig-lit)}
 .qa-form button{background:var(--sig);color:#FFFFFF;border:0;border-radius:999px;padding:0 16px;font:700 15px var(--body);cursor:pointer}
-.qa-note{font-size:11px;color:var(--dim2);padding:0 16px 8px;text-align:center}
+.qa-note{font-size:12px;color:var(--dim2);padding:0 16px 8px;text-align:center}
 
 @media (max-width:1080px){ .hnav a:not(.btn):not(.signin){display:none} }
 @media (max-width:960px){
@@ -554,13 +556,13 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   <div class="strip"><div class="reel">
     <figure class="card"><span class="fr" aria-hidden="true"><b>RLS 01</b><i>▸ 01A</i></span>
       <button type="button" class="thumb" data-play="/media/ad-before-after.mp4" data-poster="/media/ad-before-after.jpg" data-title="Single-family" aria-label="Play: Before and after: a single-family listing"><img src="/media/ad-before-after.jpg" alt="" loading="lazy"><span class="tag">Photo → Walkthrough</span><span class="play"></span><span class="lbl">Single-family</span></button>
-      <figcaption>Before/after · single-family listing · same photo, new camera move</figcaption></figure>
+      <figcaption><b>Before/after</b> · single-family listing · same photo, new camera move</figcaption></figure>
     <figure class="card"><span class="fr" aria-hidden="true"><b>RLS 02</b><i>▸ 02A</i></span>
       <button type="button" class="thumb" data-play="/media/ad-photo-vs-video.mp4" data-poster="/media/ad-photo-vs-video.jpg" data-title="City high-rise" aria-label="Play: Photo versus video: a city high-rise"><img src="/media/ad-photo-vs-video.jpg" alt="" loading="lazy"><span class="tag">Photo → Walkthrough</span><span class="play"></span><span class="lbl">City high-rise</span></button>
-      <figcaption>Photo vs. video · city high-rise · watch the window light and depth</figcaption></figure>
+      <figcaption><b>Photo vs. video</b> · city high-rise · watch the window light and depth</figcaption></figure>
     <figure class="card"><span class="fr" aria-hidden="true"><b>RLS 03</b><i>▸ 03A</i></span>
       <button type="button" class="thumb" data-play="/media/ad-cabin-before-after.mp4" data-poster="/media/ad-cabin-before-after.jpg" data-title="Mountain cabin" aria-label="Play: Before and after: a mountain cabin"><img src="/media/ad-cabin-before-after.jpg" alt="" loading="lazy"><span class="tag">Photo → Walkthrough</span><span class="play"></span><span class="lbl">Mountain cabin</span></button>
-      <figcaption>Before/after · mountain cabin · even dim interiors hold up</figcaption></figure>
+      <figcaption><b>Before/after</b> · mountain cabin · even dim interiors hold up</figcaption></figure>
   </div></div>
 </div></section>
 
@@ -624,10 +626,10 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   <div class="strip"><div class="reel">
     <figure class="card"><span class="fr" aria-hidden="true"><b>RLS 04</b><i>▸ 04A</i></span>
       <button type="button" class="thumb" data-play="/media/example-3d-interior.mp4" data-poster="/media/example-3d-interior.jpg" data-title="Modern high-rise" aria-label="Play: Modern high-rise interior walkthrough"><img src="/media/example-3d-interior.jpg" alt="" loading="lazy"><span class="play"></span><span class="lbl">Modern high-rise</span></button>
-      <figcaption>Modern high-rise · dining, living, lounge · smooth glides room to room</figcaption></figure>
+      <figcaption><b>Modern high-rise</b> · dining, living, lounge · smooth glides room to room</figcaption></figure>
     <figure class="card"><span class="fr" aria-hidden="true"><b>RLS 05</b><i>▸ 05A</i></span>
       <button type="button" class="thumb" data-play="/media/example-luxury-dallas.mp4" data-poster="/media/example-luxury-dallas.jpg" data-title="Luxury · Dallas" aria-label="Play: Luxury listing reel, Dallas"><img src="/media/example-luxury-dallas.jpg" alt="" loading="lazy"><span class="play"></span><span class="lbl">Luxury · Dallas</span></button>
-      <figcaption>Luxury listing · Dallas, TX · vertical cut ready for Reels</figcaption></figure>
+      <figcaption><b>Luxury listing</b> · Dallas, TX · vertical cut ready for Reels</figcaption></figure>
     <div class="card"><span class="fr" aria-hidden="true"><b>RLS 06</b><i>▸ Next</i></span>
       <div class="next-c"><h3>Your listing, next.</h3><p>Send the link today. Have it back within 24 hours.</p><a class="btn btn-ink btn-sm" href="#request">I want one for my listing</a></div>
       <p>Mid-priced homes and rentals welcome.</p></div>
