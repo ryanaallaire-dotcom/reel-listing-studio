@@ -97,7 +97,7 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
     const bz = P ? P({ loc: "Hudson, WI", who: "biz", n: "10" }) : "";
     check("Agency tools: business owners get their own F.O.R.M. prompt and first message, opening with what you noticed about their business",
       /^Find 10 local businesses in Hudson, WI that would stand out with short video ads, like restaurants, cafes, salons, contractors, gyms and shops, and the owners behind them\./.test(bz)
-      && /• Business name\n• Type of business\n• Owner's name, if it's listed\n• Website or main business page\n• Their public business email or phone\n• F\.O\.R\.M\. notes: what the owner shares publicly/.test(bz)
+      && /• Business name\n• Type of business\n• Owner's name, if it's listed\n• Website or main business page\n• Business email\n• Business phone\n• F\.O\.R\.M\. notes: what the owner shares publicly/.test(bz)
       && /finish the sentence "While looking at your business, I noticed\.\.\."/.test(bz) && !/Group properties|listings, I noticed/.test(bz)
       && /Use only what the owner shares on their website, Google or Facebook business page or other business pages, never their personal social media, and never make anything up\./.test(bz)
       && /If nothing genuine stands out, name something specific about the business instead\./.test(bz) && /Never name their children or say where they live\./.test(bz)
@@ -110,9 +110,22 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
     check("Agency tools: the lead finder sits at the top of the scripts, and its form now finds price-reduced listings in place of a second Step 1",
       /return \[\n   \{g:"\u{1F50E} Find leads by location: agents, price-reduced listings/u.test(ix)
       && ix.indexOf("Find leads by location: agents, price-reduced") < ix.indexOf("...offerGroup,") && ix.indexOf("...offerGroup,") < ix.indexOf("Price-reduced listings ($500K+, 60+ days on market)\",items")
-      && /^Find 10 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut, days on market, listing agent's full name, brokerage, and the agent's public business email or phone if it's listed\. Include the link to the listing\. Only include listings you can verify; don't guess\.$/.test(rd)
+      && /^Find 10 active residential listings in Naples, FL that match ALL of these:\n• List price \$500,000 or more\n• On the market 60 days or longer\n• Price reduced at least once in the last 60 days\n\nFor each one give me: property address, current price, original price, date of the price cut, days on market, listing agent's full name, brokerage, the agent's public business email, the agent's public business phone, and the link to the listing\.\n\nListing sites usually hide the agent's email, so don't stop at the listing\. Go back to the agent's own website and their profile page on the brokerage's site, and check the contact and about pages for a business email\. Leave the email blank only after you've checked those pages, and never build one from a pattern like firstname@brokerage\.com\.\n\nGive me the list as a table I can copy into a spreadsheet, with email and phone in their own columns\. Only include listings you can verify; don't guess\.$/.test(rd)
       && /\{t:"Step 2 for price-reduced listings: email before the next price cut",w:"The first email\. Pick Price-reduced listings in Step 1 at the top, then fill in the details from your list\."/.test(ix)
       && /and price-reduced listings open with the price change\./.test(ix), rd.slice(0, 120));
+  }
+  {
+    const pr = w => P ? P({ loc: "Hudson, WI", who: w, n: "25" }) : "";
+    const ag = pr("agents"), ho = pr("hosts"), mg = pr("managers"), bz = pr("biz"), all = [ag, ho, mg, bz];
+    check("Agency tools: every lead finder prompt asks for the email in its own field and sends the AI back to the lead's own site for it",
+      all.every(t => /\n• Business email\n• Business phone\n/.test(t) && !/email, phone or website, if it's listed|email or phone\n/.test(t)
+        && /Leave Business email blank only after you've checked those pages, and never build one from a pattern like /.test(t)
+        && /with email, phone and website in their own columns\. Only use public business contact details, include only what you can verify on a public page, and leave a field blank rather than guess\.$/.test(t))
+      && /• Business phone\n• Website or agent profile page\n/.test(ag) && /• Business phone\n• Website, if they have one\n/.test(ho)
+      && /Listing sites usually hide the agent's email, so don't stop at the listing\. Go back to the agent's own website and their profile page on the brokerage's site, and check the contact and about pages for a business email\./.test(ag)
+      && /Look for the host's own website or direct booking site and check its contact and about pages/.test(ho) && /Go to the management company's own website and check its contact and about pages/.test(mg)
+      && /check the contact and about pages on the business's own website, then its Google and Facebook business pages\./.test(bz)
+      && /It goes back to each lead's own website for their business email\./.test(ix), ag.slice(0, 200));
   }
   check("Agency tools: no Black Friday or Cyber Monday wording is left anywhere in the Studio", !/black.?friday|cyber.?monday/i.test(ix));
   // run the real form code against a tiny stand-in page: typing a city updates the prompt, and it comes back next time
