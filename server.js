@@ -14,7 +14,7 @@ import { importListing } from "./lib/import.js";
 import { providerInfo } from "./lib/providers.js";
 import { assertPublicUrl, plainFetch, fetchToFile } from "./lib/safe-fetch.js";
 import os from "node:os";
-import { INDUSTRIES } from "./lib/biz.js";
+import { INDUSTRIES, HIGH_TICKET } from "./lib/biz.js";
 import { bizExampleUrl, bizExamplesPublic } from "./lib/biz-examples.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
@@ -65,7 +65,7 @@ const agentsPage = partner => withPixel(fs.readFileSync(AGENTS, "utf8").replace(
 // Reel Business Studio: its own sales page, and the same studio in business mode (window.RBS switches it)
 const BUSINESS = path.join(DIR, "public", "business.html");
 const BIZ_LOCK = path.join(DIR, "public", "business-lock.html");
-const bizPublic = () => ({ industries: Object.fromEntries(Object.entries(INDUSTRIES).map(([k, v]) => [k, v.name])), examples: bizExamplesPublic() });
+const bizPublic = () => ({ industries: Object.fromEntries(Object.entries(INDUSTRIES).map(([k, v]) => [k, v.name])), examples: bizExamplesPublic(), high: HIGH_TICKET });
 const safeJson = v => JSON.stringify(v).replace(/</g, "\\u003c");
 const businessPage = partner => withPixel(fs.readFileSync(BUSINESS, "utf8")
   .replace("/*__REF__*/null", safeJson(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, offer: partner.offer, packages: (partner.packages && partner.packages.rbs) || null } : null))

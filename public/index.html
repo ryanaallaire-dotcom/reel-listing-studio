@@ -4320,7 +4320,10 @@ function rbsInit(){
   hide($("#sampleChip")); hide($("#aiLabel")); hide($("#aiFill")&&$("#aiFill").closest(".row"));
   // the same detail can be typed in two places: keep both boxes showing it
   $$("[data-k]").forEach(el=>el.addEventListener("input",()=>$$(`[data-k="${el.dataset.k}"]`).forEach(o=>{ if(o!==el) o.value=el.value; })));
-  const is=$("#rbsInd"); Object.entries(RBS.industries).forEach(([k,n])=>{ const o=document.createElement("option"); o.value=k; o.textContent=n; is.appendChild(o); });
+  const is=$("#rbsInd"), hi=Array.isArray(RBS.high)?RBS.high:[], addInd=(to,k)=>{ const o=document.createElement("option"); o.value=k; o.textContent=RBS.industries[k]; to.appendChild(o); };
+  const ks=Object.keys(RBS.industries), loc=ks.filter(k=>!hi.includes(k)), top=ks.filter(k=>hi.includes(k));   // high-ticket sales get their own group
+  if(top.length){ [["Local business",loc],["High-ticket sales",top]].forEach(([l,list])=>{ const g=document.createElement("optgroup"); g.label=l; list.forEach(k=>addInd(g,k)); is.appendChild(g); }); }
+  else ks.forEach(k=>addInd(is,k));
   is.value=S.o.ind; is.onchange=()=>{ S.o.ind=is.value; persist(); };
   $("#rbsExample").onclick=()=>rbsExample(is.value);
 }

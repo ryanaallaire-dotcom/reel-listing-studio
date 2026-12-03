@@ -430,7 +430,10 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   // Reel Business Studio: its own sales page with the same partner credit
   const bl = await fetch(`http://127.0.0.1:${Gp}/business/r/${gid}`); const blh = await bl.text();
   check("Business: /business/r/<code> shows the business page with the partner and the 90-day cookie", bl.status === 200 && /Reel Business Studio/.test(blh) && /"name":"Gary Test"/.test(blh) && (bl.headers.get("set-cookie") || "").startsWith(`rls_ref=${gid}`), bl.headers.get("set-cookie"));
-  check("Business: the page lists all 10 industries with captions and never the storage addresses", /const BIZ=\{"industries":\{"restaurant"/.test(blh) && (blh.match(/"captions":/g) || []).length === 10 && !/fal\.media/.test(blh));
+  { const { BIZ_EXAMPLES } = await import("../lib/biz-examples.js"); const { INDUSTRIES, HIGH_TICKET } = await import("../lib/biz.js");
+    check("Business: the page lists every industry's example with captions and never the storage addresses", /const BIZ=\{"industries":\{"restaurant"/.test(blh) && (blh.match(/"captions":/g) || []).length === Object.keys(BIZ_EXAMPLES).length && Object.keys(BIZ_EXAMPLES).every(k => Object.hasOwn(INDUSTRIES, k)) && !/fal\.media/.test(blh));
+    check("Business: the high-ticket row lists its 10 categories, each with 4 example shots and a walk-through line", HIGH_TICKET.join() === "exotic,rv,yacht,toys,moto,aircraft,charter,jewelry,builder,luxstay" && blh.includes('"high":["exotic","rv","yacht"') && /id="high-ticket"/.test(blh)
+      && HIGH_TICKET.every(k => BIZ_EXAMPLES[k]?.shots.length === 4 && BIZ_EXAMPLES[k].tour && BIZ_EXAMPLES[k].shots.every(s => s.caption && /^https:\/\/[a-z0-9]+\.fal\.media\//.test(s.image) && /^https:\/\/[a-z0-9]+\.fal\.media\//.test(s.clip))), HIGH_TICKET.filter(k => !BIZ_EXAMPLES[k]).join(" ")); }
   const bst = await (await api(Gp, "/business/studio")).text(), rst = await (await fetch(`http://127.0.0.1:${Gp}/studio`)).text();
   check("Business: /business/studio opens the studio in business mode; the listing studio is unchanged", /<script>window\.RBS=\{"industries"/.test(bst) && /<title>Reel Business Studio<\/title>/.test(bst) && !/window\.RBS=/.test(rst) && /<title>Reel Listing Studio<\/title>/.test(rst));
   // the business studio is locked: only accounts with access (and the owner) get in; everyone else gets the sign-in screen
@@ -607,6 +610,10 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const bz = falCalls[0]?.body || {}, bz2 = falCalls[1]?.body || {};
   check("Business: a business shot leads with what moves, uses its own camera move and keeps text and logos still", (bz.prompt || "").startsWith("Steam rises from the pizza.") && /slides slowly sideways past the food/.test(bz.prompt) && /premium food commercial/.test(bz.prompt) && /logos stay perfectly still/.test(bz.prompt) && /garbled text/.test(bz.negative_prompt || "") && !/bedroom|listing|ceiling fan/i.test(bz.prompt), (bz.prompt || "").slice(0, 160));
   check("Business: an unknown industry falls back to the listing wording", !!bz2.prompt && !/commercial/.test(bz2.prompt), (bz2.prompt || "").slice(0, 80));
+  falCalls.length = 0; await api(Gp, "/api/clips", { image: jpg, kind: "biz:exotic", move: "pull" }, { headers: {} });
+  await new Promise(r => setTimeout(r, 250));
+  const bx = falCalls[0]?.body || {};
+  check("Business: a high-ticket shot is filmed like its own commercial and keeps the unit's exact shape", /pulls back slowly and smoothly to reveal the car/.test(bx.prompt || "") && /premium automotive commercial/.test(bx.prompt || "") && /keeps its exact shape/.test(bx.prompt || "") && !/bedroom|listing|ceiling fan/i.test(bx.prompt || ""), (bx.prompt || "").slice(0, 120));
   falCalls.length = 0; await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan" }, { headers: { "x-forwarded-proto": "https", "x-forwarded-host": "reel.example.com" } });
   await new Promise(r => setTimeout(r, 200));
   const iu = falCalls[0]?.body.image_url || ""; const srcPath = iu.replace("https://reel.example.com", "");
