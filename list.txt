@@ -1,7 +1,3 @@
-laptop-edit.png https://v3b.fal.media/files/b/0ab51ffa/qhjRtVikvkNofvA5FyOu8_ANL4M4a9.png
-sign-start-edit.png https://v3b.fal.media/files/b/0ab51ffa/clEKqLhg1ob0WsKM74j7Z_01Lallve.png
-sign-end-edit.png https://v3b.fal.media/files/b/0ab51ffa/yOGW-kTSovZ_SsQEO6ZnT_cbuklhvg.png
-gym-lift-edit.jpg https://v3b.fal.media/files/b/0ab51ffa/HD5rIxBmFA2-2ZP8BZNaS_5exTFQ8p.jpg
-pizza.jpg https://v3b.fal.media/files/b/0ab51fe3/FXIc6Gplv0lisuhETH8oD_964f54ad830f45aa91d8453f6d9c5a75.jpg
-spin.jpg https://v3b.fal.media/files/b/0ab51fe3/ddFtws7JJIGwgW8yI1jXy_bd8be29756ac48e6975da7113356300a.jpg
-room.jpg https://v3b.fal.media/files/b/0ab51fe3/wENtXKSDY_ZlUYs2POD3i_857bbf6188e140d4b5ab4116d11af8f1.jpg
+pizza.mp4 https://v3b.fal.media/files/b/0ab5200b/2aCZil-TkzDjqXybIkOFs_b4ZkQm1S.mp4
+spin.mp4 https://v3b.fal.media/files/b/0ab5200d/cC-IgYJWQ3GcLutOd8rS7_jA7qtMGr.mp4
+room.mp4 https://v3b.fal.media/files/b/0ab52008/v-PZTY3KwLjWeu5ZWrRn2_O107Ch6S.mp4
