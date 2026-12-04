@@ -1,0 +1,30 @@
+name: ui-agents
+on:
+  push:
+    branches: [rls-agents-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Browser check of the agents page (desktop, phone, partner page)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          UI_OUT: ${{ runner.temp }}/ui-out
+        run: node test/ui-agents.mjs
+      - name: Save the screenshots to a throwaway branch
+        continue-on-error: true
+        run: |
+          OUT="${{ runner.temp }}/ui-out"; mkdir -p "$OUT"; cd "$OUT"
+          git init -q; git checkout -q -b rls-agents-uitest-out
+          git -c user.name=ci -c user.email=ci@example.invalid add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "agents page check output" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rls-agents-uitest-out
