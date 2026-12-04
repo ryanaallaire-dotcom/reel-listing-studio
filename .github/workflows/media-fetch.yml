@@ -10,20 +10,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Download the business example clips and make frame sheets
+      - name: Download the listed files
         continue-on-error: true
         run: |
-          mkdir -p out/full out/sheets
-          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1 || true
-          while read n clip img; do
-            curl -fsSL --retry 3 -o "/tmp/$n.mp4" "$clip" || { echo "could not download $n"; continue; }
-            curl -fsSL --retry 3 -o "out/sheets/$n-photo.jpg" "$img" || true
-            d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "/tmp/$n.mp4")
-            echo "$n $(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames -of csv=p=0 /tmp/$n.mp4) dur=$d audio=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 /tmp/$n.mp4) size=$(stat -c%s /tmp/$n.mp4)" >> out/info.txt
-            ffmpeg -v error -y -i "/tmp/$n.mp4" -vf "fps=12/$d,scale=320:-2,tile=6x2" -frames:v 1 -q:v 4 "out/sheets/$n.jpg" || echo "no sheet $n"
-            case "$n" in restaurant-*|gym-*) cp "/tmp/$n.mp4" out/full/ ;; esac
+          mkdir -p out/files
+          while read n url; do
+            [ -z "$n" ] && continue
+            curl -fsSL --retry 3 -o "out/files/$n" "$url" || echo "could not download $n"
           done < list.txt
-          sed -i 's/^\(.*\)$/\1/' out/info.txt; cat out/info.txt; du -sh out/*
+          ls -la out/files
       - if: always()
         name: Save to a throwaway branch
         run: |
