@@ -77,7 +77,8 @@ const BIZ_EX_DIR = path.join(process.env.CLIP_DIR || path.join(os.tmpdir(), "rls
 const bizInflight = new Map();
 function bizExampleFile(industry, n, ext) {
   const url = bizExampleUrl(industry, n, ext); if (!url) return null;
-  const file = path.join(BIZ_EX_DIR, `${industry}-${n}.${ext}`);
+  // the file name carries a hash of the source address, so a replaced example is fetched fresh instead of served from the old copy
+  const file = path.join(BIZ_EX_DIR, `${industry}-${n}-${crypto.createHash("sha1").update(url).digest("hex").slice(0, 10)}.${ext}`);
   if (fs.existsSync(file)) return Promise.resolve(file);
   if (!bizInflight.has(file)) bizInflight.set(file, (async () => {
     fs.mkdirSync(BIZ_EX_DIR, { recursive: true });

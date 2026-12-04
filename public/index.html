@@ -3042,7 +3042,7 @@ const DEMO_VIDEOS=[
   {id:"demo-lakefront-walkthrough",t:"Finished walkthrough (lakefront rental)",d:"A real Reel Listing Studio video made from listing photos: fan spinning, water moving, branded titles. Best example to send first."},
   {id:"ad-commercial",t:"Ad: Reel Listing Studio commercial",d:"8-second vertical commercial: a presenter shows the Studio on a laptop. Great first video to send an agent or post on Reels and Stories."},
   {id:"ad-before-after",t:"Ad: listing photos vs. AI walkthrough",d:"44-second split-screen ad: the listing photos on top, the finished walkthrough below. Shows the difference at a glance. Great for Reels, Stories and Facebook."},
-  {id:"ad-photo-vs-video",t:"Ad: photo vs. video (city high-rise)",d:"16-second split-screen: each listing photo on top, the walkthrough clip below, ending on the Reel Listing Studio logo. Quick, punchy proof for Reels and Stories."},
+  {id:"ad-photo-vs-video",t:"Ad: photo vs. video (city high-rise)",d:"13-second split-screen: each listing photo on top, the walkthrough clip below, ending on the Reel Listing Studio logo. Quick, punchy proof for Reels and Stories."},
   {id:"ad-cabin-before-after",t:"Ad: mountain cabin, photos vs. walkthrough",d:"10-second split-screen: the cabin's listing photos on top, the walkthrough below. Short enough for Stories and quick DMs."},
   {id:"ad-launch-bonus",t:"Ad: we launch the ad for your listing",d:"30-second story: an agent hands off her listing, the ad goes live, the home sells. Pairs with the first-listing ad bonus."},
   {id:"ad-3-steps-presenter",t:"Ad: presenter explains the 3 steps",d:"22-second vertical ad: a presenter walks through upload, pick a style, generate, with captions. Good for cold audiences on Reels, TikTok and Facebook."},
@@ -4323,7 +4323,7 @@ async function rbsExample(ind,auto){
   const ex=RBS.examples&&RBS.examples[ind]; if(!ex||building||busy) return;
   const st=$("#goStatus"), btn=$("#rbsExample"); btn.disabled=true; lock(true); st.className="status"; st.textContent=`Loading the ${RBS.industries[ind]||""} example…`;
   try{
-    const getClip=async i=>{ for(let t=0;t<2;t++){ try{ const r=await fetch(`/api/biz/example/${ind}/${i}.mp4`); if(r.ok) return await r.blob(); }catch(e){ console.warn(e); } if(!t) await new Promise(ok=>setTimeout(ok,1500)); } throw new Error("The example clips couldn't load. Check your connection and press Load the example again."); };
+    const getClip=async i=>{ for(let t=0;t<2;t++){ try{ const r=await fetch(`/api/biz/example/${ind}/${i}.mp4?v=2`); if(r.ok) return await r.blob(); }catch(e){ console.warn(e); } if(!t) await new Promise(ok=>setTimeout(ok,1500)); } throw new Error("The example clips couldn't load. Check your connection and press Load the example again."); };
     const blobs=[]; for(let i=0;i<ex.captions.length;i++){ st.textContent=`Downloading the example: ${i+1} of ${ex.captions.length}…`; blobs.push(await getClip(i)); }
     const out=[]; for(let i=0;i<blobs.length;i++){ st.textContent=`Loading the example: ${i+1} of ${blobs.length}…`;
       out.push(await makeVideoPhoto(new File([blobs[i]],`${ind}-${i+1}.mp4`,{type:"video/mp4"}),{caption:ex.captions[i]||"",kind:"int",aiClip:true,camLocked:false,name:`${ind}-${i+1}`})); }
