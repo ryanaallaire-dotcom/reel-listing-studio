@@ -2717,6 +2717,7 @@ async function detectImport(){
   if(IMPORT.accounts) await loadMe();
   if(IMPORT.depth){ const li=$('#pipe li[data-s="depth"]'); if(li) li.hidden=false; queueDepth(); }
   if(IMPORT.clips){ $$(".clips-only").forEach(e=>e.hidden=false); const li=$('#pipe li[data-s="clips"]'); if(li) li.hidden=false; syncClipNote(); }
+  syncCountNote();
   if(IMPORT.keyRequired){ $("#keyRow").hidden=false; const k=$("#accessKey"); try{ k.value=localStorage.getItem("lr-access")||""; }catch(e){}
     k.addEventListener("input",()=>{ const v=k.value.trim(); if(/^(https?:\/\/|www\.)/i.test(v)||/^[\w-]+(\.[\w-]+)+(:\d+)?\/\S/.test(v)){ $("#url").value=v; S.d.url=v; k.value=""; urlChanged(); persist(); const n=$("#urlNote"); n.className="status warn"; n.textContent="That looked like a listing link, so it moved to the Listing link box. The access key is the private key you were given."; } }); }
   const g=document.querySelector(".grab b"); if(g) g.textContent="Paste a listing link and press Import, or use the Chrome Grabber for any site";
@@ -2742,7 +2743,7 @@ function renderAcct(){
   $("#plansBtn").textContent=u&&u.partner&&!u.admin?"VIP Reload":u&&u.admin?"Plans":"Done for you";
   if(IMPORT&&IMPORT.ai&&!window.claude){ if(u){ SAMPLE=serverAI(); document.body.classList.remove("ai-off"); } }
   const mr=$("#modelRow"); if(mr){ mr.hidden=!(u&&u.admin&&IMPORT&&IMPORT.clips); const ho=$("#aiModel option[value=hf3]"); if(ho) ho.hidden=!(IMPORT&&IMPORT.premium); if(S.o.aiModel==="hf3"&&!(IMPORT&&IMPORT.premium)) S.o.aiModel=""; $("#aiModel").value=S.o.aiModel||""; }
-  syncClipNote(); if(typeof refresh==="function"&&SEGS.length) refresh();
+  syncClipNote(); syncCountNote(); if(typeof refresh==="function"&&SEGS.length) refresh();
 }
 function dlgOpen(d){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
 $$("dialog.dlg [data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
