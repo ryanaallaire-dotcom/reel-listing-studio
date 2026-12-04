@@ -1,3 +1,2 @@
-pizza.mp4 https://v3b.fal.media/files/b/0ab5200b/2aCZil-TkzDjqXybIkOFs_b4ZkQm1S.mp4
-spin.mp4 https://v3b.fal.media/files/b/0ab5200d/cC-IgYJWQ3GcLutOd8rS7_jA7qtMGr.mp4
-room.mp4 https://v3b.fal.media/files/b/0ab52008/v-PZTY3KwLjWeu5ZWrRn2_O107Ch6S.mp4
+lift.mp4 https://v3b.fal.media/files/b/0ab5201c/24sC5wrR_DIqLX9QMFBZN_zzCPXCNS.mp4
+laptop.mp4 https://v3b.fal.media/files/b/0ab5201c/eaJQ-J2wGavHm1gx3Xgw6_AzCzvIsx.mp4
