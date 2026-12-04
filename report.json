@@ -1,0 +1,207 @@
+{
+  "passed": 38,
+  "total": 38,
+  "results": [
+    {
+      "name": "Setup: an agent account with 60 AI credits",
+      "ok": true,
+      "detail": "200 200"
+    },
+    {
+      "name": "Setup: AI motion and AI labels are on for this server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Step 2: 'Photos in your video' offers 8 to 40 photos, 12 is the standard and selected",
+      "ok": true,
+      "detail": "8=Up to 8 photos, 10=Up to 10 photos, 12=Up to 12 photos (standard), 15=Up to 15 photos, 20=Up to 20 photos, 24=Up to 24 photos, 30=Up to 30 photos, 36=Up to 36 photos, 40=Up to 40 photos"
+    },
+    {
+      "name": "Step 2: the 12-photo note says 1 credit per photo",
+      "ok": true,
+      "detail": "AI motion uses 1 credit per photo, so up to 12 credits. About 0:58 long."
+    },
+    {
+      "name": "Step 1: an 'Edit room labels' button shows next to the queued photos",
+      "ok": true,
+      "detail": "{\"btn\":true,\"btnText\":\"Edit room labels\",\"warn\":\"1×Stage2×Stage3×Stage4×Stage5×Stage6×Stage7×Stage8×Stage9×Stage10×Stage11×Stage12×Stage13×Stage14×Stage15×Stage16×Stage17×Stage18×Stage19×Stage20×Stage21×Stage22×Stage23×Stage24×Stage25×Stage26×Stage27×Stage28×Stage29×Stage30×Stage31×Stage32×Stage33×Stage34×Stage35×Stage36×Stage37×Stage38×Stage39×Stage40×StageThe video uses up to 12 photos. You have 40: remove the ones you don't want with ×, or we'll pick the best 12. To use more, pick a bigger size under “Photos in your video” in step 2.Empty rooms? Tap Stage on a photo to furnish it with AI: 1"
+    },
+    {
+      "name": "Step 1: over-the-limit warning points to the bigger sizes",
+      "ok": true,
+      "detail": "1×Stage2×Stage3×Stage4×Stage5×Stage6×Stage7×Stage8×Stage9×Stage10×Stage11×Stage12×Stage13×Stage14×Stage15×Stage16×Stage17×Stage18×Stage19×Stage20×Stage21×Stage22×Stage23×Stage24×Stage25×Stage26×Stage27×Stage28×Stage29×Stage30×Stage31×Stage32×Stage33×Stage34×Stage35×Stage36×Stage37×Stage38×Stage39×St"
+    },
+    {
+      "name": "Fine-tune Shots: shows the 40 queued photos (not the sample house), each with a room label box",
+      "ok": true,
+      "detail": "{\"note\":\"These are the 40 photos you added above. Type a room label to use your own words, or leave it blank and the AI labels it when you press Make my video. The video uses up to 12 photos, and the ones you label are always included.\",\"hint\":false,\"samples\":0,\"left\":false} 40"
+    },
+    {
+      "name": "Fine-tune Shots: explains the photos are waiting and that labels are optional",
+      "ok": true,
+      "detail": "These are the 40 photos you added above. Type a room label to use your own words, or leave it blank and the AI labels it when you press Make my video. The video uses up to 12 photos, and the ones you label are always included."
+    },
+    {
+      "name": "'Edit room labels' opens Fine-tune at the Shots and puts the cursor in the first label",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true,\"top\":296}"
+    },
+    {
+      "name": "Labels: the step-1 button counts typed labels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Labels: the step-1 photo shows its label on hover",
+      "ok": true,
+      "detail": "Wine Cellar · drag to change the order"
+    },
+    {
+      "name": "Reorder: → moves a photo later, in step 1 and in Fine-tune",
+      "ok": true,
+      "detail": "room02.jpg,room01.jpg,room03.jpg,room04.jpg"
+    },
+    {
+      "name": "Remove: ✕ removes the photo from step 1 and Fine-tune",
+      "ok": true,
+      "detail": "39"
+    },
+    {
+      "name": "Reorder: dragging a card in Fine-tune moves it",
+      "ok": true,
+      "detail": "room05.jpg,room02.jpg,room01.jpg,room03.jpg"
+    },
+    {
+      "name": "Desktop: no sideways scrolling with 39 queued photos",
+      "ok": true,
+      "detail": "{\"sw\":1265,\"iw\":1280}"
+    },
+    {
+      "name": "Fine-tune 'Add photos': adds to the waiting photos, not to the sample video",
+      "ok": true,
+      "detail": "40"
+    },
+    {
+      "name": "Build 12: uses 12 of the 39 photos and leaves the rest out",
+      "ok": true,
+      "detail": "12 27"
+    },
+    {
+      "name": "Build 12: both typed labels are in the video and the AI didn't replace them",
+      "ok": true,
+      "detail": "AI Label 101 | Wine Cellar | AI Label 103 | AI Label 104 | AI Label 105 | AI Label 106 | AI Label 107 | AI Label 108 | AI Label 201 | AI Label 202 | Rooftop Deck | AI Label 204 || typed: Wine Cellar, Rooftop Deck"
+    },
+    {
+      "name": "Build 12: the other shots got AI labels",
+      "ok": true,
+      "detail": "AI Label 101 | Wine Cellar | AI Label 103 | AI Label 104 | AI Label 105 | AI Label 106 | AI Label 107 | AI Label 108 | AI Label 201 | AI Label 202 | Rooftop Deck | AI Label 204"
+    },
+    {
+      "name": "Build 12: 12 AI motion clips, 12 credits",
+      "ok": true,
+      "detail": "clips 12 credits 60->48"
+    },
+    {
+      "name": "Build 12: finished without a warning, shots ready to render",
+      "ok": true,
+      "detail": "Shots are ready. Press play to preview, then Render video. || read:done:39 photos ; pick:done:12 of 39 ; fix:done:natural ; depth:done:12 shots ; ai:ai-only done:shot list ; clips:done:12 clips ; render:skip:"
+    },
+    {
+      "name": "Build 12: Fine-tune is back to the normal shot list, labels editable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Redo AI labels: keeps every label the agent typed",
+      "ok": true,
+      "detail": "Front Porch | Wine Cellar | AI Label 303 | AI Label 304 | AI Label 305 | AI Label 306 | AI Label 307 | AI Label 308 | AI Label 201 | AI Label 202 | Rooftop Deck | AI Label 204"
+    },
+    {
+      "name": "Count 40: the note shows the credits and the length",
+      "ok": true,
+      "detail": "AI motion uses 1 credit per photo, so up to 40 credits (about 3.3 standard videos' worth). About 2:54 long."
+    },
+    {
+      "name": "Count 40: AI motion note says all 40 shots, 40 credits and the longer wait",
+      "ok": true,
+      "detail": "AI motion turns all 40 shots into real moving footage. Uses 40 of your 48 AI credits and takes 8–15 minutes."
+    },
+    {
+      "name": "Count 40: no over-the-limit warning, and old labels don't carry over to new photos",
+      "ok": true,
+      "detail": "{\"count\":\"AI motion uses 1 credit per photo, so up to 40 credits (about 3.3 standard videos' worth). About 2:54 long.\",\"clip\":\"AI motion turns all 40 shots into real moving footage. Uses 40 of your 48 AI credits and takes 8–15 minutes.\",\"warn\":\"1×Stage2×Stage3×Stage4×Stage5×Stage6×Stage7×Stage8×Stag"
+    },
+    {
+      "name": "Build 40: all 40 photos in the video",
+      "ok": true,
+      "detail": "40 0"
+    },
+    {
+      "name": "Build 40: 40 AI motion clips, 40 credits (1 per photo), none over the hourly limit",
+      "ok": true,
+      "detail": "clips 40 credits 48->8 fal 52"
+    },
+    {
+      "name": "Build 40: the vertical video fits the 3-minute Reels/Shorts limit",
+      "ok": true,
+      "detail": "175.7s "
+    },
+    {
+      "name": "Build 40: finished without a warning, shots ready to render",
+      "ok": true,
+      "detail": "Shots are ready. Press play to preview, then Render video. || read:done:40 photos ; pick:done:40 of 40 ; fix:done:natural ; depth:done:40 shots ; ai:ai-only done:shot list ; clips:done:40 clips ; render:skip:"
+    },
+    {
+      "name": "Build 40: the long-video bitrate keeps the file about 150 MB",
+      "ok": true,
+      "detail": "{\"ok\":true,\"mbps\":6.8} 175.7s"
+    },
+    {
+      "name": "Length: the 40-shot walkthrough at its natural pace is already under 3:00",
+      "ok": true,
+      "detail": "175.7"
+    },
+    {
+      "name": "Length: a relaxed-pace 40-shot Reel steps to a quicker pace to stay under 3:00, and says so",
+      "ok": true,
+      "detail": "{\"total\":175.8333333333333,\"note\":\"Reels and Shorts take up to 3 minutes, so this 40-shot video uses the standard pace to fit (2:56).\"}"
+    },
+    {
+      "name": "Length: the 16:9 version keeps the relaxed pace (no limit there)",
+      "ok": true,
+      "detail": "{\"total\":241.6666666666668,\"note\":\"\"}"
+    },
+    {
+      "name": "Phone: no sideways scrolling with queued photos",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390}"
+    },
+    {
+      "name": "Phone: Fine-tune shows the 15 queued photos with a usable label box",
+      "ok": true,
+      "detail": "{\"n\":15,\"w\":131,\"inputW\":113,\"inputH\":37,\"focus\":true,\"active\":\"INPUT#.\",\"open\":true} (page was busy first: busy)"
+    },
+    {
+      "name": "Phone: still no sideways scrolling in Fine-tune",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timings": {
+    "build-12": 90,
+    "build-40": 255,
+    "len40": 175.7,
+    "enc40": {
+      "ok": true,
+      "mbps": 6.8
+    }
+  },
+  "falClips": 52,
+  "aiCalls": 8
+}
