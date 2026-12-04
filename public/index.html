@@ -2468,7 +2468,7 @@ function renderPhotos(){
       <div class="ph-body"><input type="text" id="cap-${p.id}" maxlength="40" placeholder="Room label" aria-label="Label for shot ${i+1}">
       <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed&&!stg?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
     el.querySelector("img").src=p.thumb; el.querySelector(".shot").textContent=shotOf(p); el.querySelector(".shot").hidden=!shotOf(p);
-    const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; p.userCap=!!inp.value.trim(); refresh(); saveSession(); };
+    const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; p.userCap=!!inp.value.trim(); if(p.srcPhoto){ p.srcPhoto.caption=p.caption; p.srcPhoto.userCap=p.userCap; } refresh(); saveSession(); };   // the still photo under an AI clip keeps the same label
     // what really moves in this room: the client corrects the AI here (the label above is shown on the video)
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
     if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
@@ -3996,7 +3996,7 @@ async function clipOne(p,onState,retry,modelOverride){
   }
   const v=await fetch(`/api/clips/${j.id}/video`,{headers}); if(!v.ok) throw new Error("Couldn't download the AI clip.");
   const blob=await v.blob();
-  const vp=await makeVideoPhoto(new File([blob],"ai-clip.mp4",{type:"video/mp4"}),{caption:p.caption,kind:p.kind,live:p.live,movers:p.movers,aiClip:true,srcPhoto:p,camLocked:RBS?false:lockFor(p),mustMove:hasMovers(p)});
+  const vp=await makeVideoPhoto(new File([blob],"ai-clip.mp4",{type:"video/mp4"}),{caption:p.caption,userCap:!!p.userCap,kind:p.kind,live:p.live,movers:p.movers,aiClip:true,srcPhoto:p,camLocked:RBS?false:lockFor(p),mustMove:hasMovers(p)});
   if(await clipIsBlack(vp)){
     try{ vp.video.removeAttribute("src"); vp.video.load(); }catch(e){}
     if(usedModel) return clipOne(p,onState,retry,"");     // that model's clips don't draw here: use the standard model for this shot
