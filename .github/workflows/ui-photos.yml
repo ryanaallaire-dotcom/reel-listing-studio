@@ -1,0 +1,27 @@
+name: ui-photos
+on:
+  push:
+    branches: [rls-photos-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: google-chrome --version
+      - name: Browser test (12- and 40-photo videos, desktop and phone)
+        run: node test/ui-photos.mjs
+        timeout-minutes: 45
+        continue-on-error: true
+        env: { UI_OUT: ui-out }
+      - if: always()
+        name: Save the screenshots to a throwaway branch
+        run: |
+          mkdir -p ui-out /tmp/o && cp -r ui-out/. /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "UI test output [skip ci]" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/rls-photos-uitest-out
