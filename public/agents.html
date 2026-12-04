@@ -410,6 +410,34 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .qa-form button{background:var(--sig);color:#FFFFFF;border:0;border-radius:999px;padding:0 16px;font:700 15px var(--body);cursor:pointer}
 .qa-note{font-size:12px;color:var(--dim2);padding:0 16px 8px;text-align:center}
 
+/* virtual staging + motion */
+.stage-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:48px;align-items:start;margin-top:44px}
+.stage-imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stage-imgs div{position:relative;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper)}
+.stage-imgs img{display:block;width:100%;height:auto}
+.stage-tag{position:absolute;left:10px;top:10px;background:var(--ink);color:#FFFFFF;font:700 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 9px;border-radius:4px}
+.stage-tag.on{background:var(--sig)}
+.stage-pair figcaption{font-size:14.5px;color:var(--mute);margin-top:12px}
+.stage-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage-copy h3{font-size:22px;margin-top:6px}
+.stage-copy p{color:var(--mute);font-size:16.5px}
+.styles{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.styles li{list-style:none;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font:700 13px/1.2 var(--body);background:var(--white)}
+.moves{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.moves li{list-style:none;position:relative;padding-left:18px;font-size:16px}
+.moves li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--sig)}
+/* piece-by-piece pricing */
+.pieces{margin-top:56px}
+.pieces h3{font-size:clamp(22px,2.4vw,30px)}
+.pieces-sub{color:var(--dim);margin-top:8px}
+.tbl-fit{margin-top:24px}
+.tbl-fit table{min-width:0}
+.tbl-fit tbody th{width:44%}
+.tbl-fit tr.sum th,.tbl-fit tr.sum td{border-top:2px solid var(--rule-d);color:var(--on-dark);font-weight:800}
+.tbl-fit.own .us,.tbl-fit.own .us-h{display:none}
+.pieces-own{color:var(--dim);margin-top:14px}
+@media (max-width:960px){ .stage-grid{grid-template-columns:minmax(0,1fr);gap:32px} }
+@media (max-width:560px){ .stage-imgs,.moves{grid-template-columns:minmax(0,1fr)} .tbl-fit th,.tbl-fit td{padding:14px 12px;font-size:14.5px} .tbl-fit thead th{font-size:11px;letter-spacing:.1em} }
 @media (max-width:1080px){ .hnav a:not(.btn):not(.signin){display:none} }
 @media (max-width:960px){
   section{padding-block:72px}
@@ -568,6 +596,37 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   </div></div>
 </div></section>
 
+<section class="light" id="staging"><div class="wrap">
+  <p class="kicker">Virtual staging + motion</p>
+  <h2 class="mt">Empty rooms, furnished. <span class="it">The fireplace flickers.</span></h2>
+  <p class="lede mt">Empty rooms come back furnished in the style you pick, and the details buyers notice start to move.</p>
+  <div class="stage-grid">
+    <figure class="stage-pair">
+      <div class="stage-imgs">
+        <div><img src="/media/staging-empty.jpg" alt="An empty living room with a stone fireplace and wood floors" loading="lazy" width="1000" height="671"><span class="stage-tag">Empty</span></div>
+        <div><img src="/media/staging-staged.jpg" alt="The same living room virtually staged with a sofa, chairs, rug and lamps" loading="lazy" width="1000" height="671"><span class="stage-tag on">Virtually staged</span></div>
+      </div>
+      <figcaption>Example room, not a client listing. Same walls, floor, windows and fireplace; only furniture and decor are added.</figcaption>
+    </figure>
+    <div class="stage-copy">
+      <h3>Virtual staging</h3>
+      <p id="stageIncl">Up to 3 rooms in the Social Pack and up to 5 in the Full Launch, and you can add staging to any package.</p>
+      <ul class="styles" aria-label="Staging styles"><li>Modern</li><li>Transitional</li><li>Farmhouse</li><li>Scandinavian</li><li>Coastal</li><li>Mid-century</li><li>Luxury</li></ul>
+      <p>Staged rooms are labeled “Virtually staged” in the video, and you get the staged photos for the MLS, each right after its original empty photo.</p>
+      <h3>Motion that sells the room</h3>
+      <ul class="moves">
+        <li><b>Ceiling fans</b> spin</li>
+        <li><b>Fireplaces</b> flicker</li>
+        <li><b>Pools, lakes and ocean views</b> shimmer</li>
+        <li><b>Hot tubs</b> bubble</li>
+        <li><b>Curtains</b> sway</li>
+        <li><b>Trees and clouds</b> outside drift</li>
+      </ul>
+      <p>Included in every package. Only what’s already in your photo moves, and every clip is checked before you see it.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="pt0"><div class="wrap">
   <p class="kicker">The comparison</p>
   <h2 class="mt">A videographer is great. <span class="it">Until you need one this week.</span></h2>
@@ -583,6 +642,23 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
     </tbody>
   </table></div>
   <p class="src">Rates from <a href="https://fash.com/costs/real-estate-videography-pricing">national cost guides</a> and a <a href="https://spacecrafting.com/real-estate-vertical-video">published rate card</a>. Your market may vary.</p>
+  <div class="pieces">
+    <h3>The Social Pack, priced piece by piece</h3>
+    <p class="pieces-sub">What agents typically pay for each part on its own.</p>
+    <div class="tbl tbl-fit"><table id="piecesTbl">
+      <thead><tr><th scope="col">Bought separately</th><th scope="col">Typical price</th><th scope="col" class="us-h">Social Pack</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Widescreen walkthrough video</th><td>$250–$600</td><td class="us">Included</td></tr>
+        <tr><th scope="row">Vertical reel for Instagram, TikTok and Shorts</th><td>$350</td><td class="us">Included</td></tr>
+        <tr><th scope="row">2 extra reels</th><td>$700</td><td class="us">Included</td></tr>
+        <tr><th scope="row">3 empty rooms virtually staged</th><td>$90</td><td class="us">Included</td></tr>
+        <tr><th scope="row">Changes after delivery</th><td>$70–$180 an hour of editing</td><td class="us">Unlimited revisions</td></tr>
+        <tr class="sum"><th scope="row">Total</th><td>$1,390–$1,740, plus editing time</td><td class="us"><span data-quote>One price, quoted by your RLS agent</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pieces-own" id="piecesOwn" hidden>Compare those prices with what’s in the Social Pack card under Pricing below.</p>
+    <p class="src">Walkthrough and editing rates from <a href="https://fash.com/costs/real-estate-videography-pricing">FASH’s national cost guide</a>; reels at <a href="https://spacecrafting.com/real-estate-vertical-video">Spacecrafting’s $350</a> for a 30-second vertical video; staging at <a href="https://www.boxbrownie.com/virtual-staging">BoxBrownie’s $30</a> a photo. Prices as published in December 2026. Your market may vary.</p>
+  </div>
   <div class="why-box">
     <p><b>A listing gets the most attention in its first days on market.</b> A video that shows up on day 10 misses them. Send it today and it goes live with the listing.</p>
     <a class="btn btn-primary" href="#request">Get my listing video</a>
@@ -614,7 +690,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
     <li data-n="04"><span><b>Ready-to-post caption</b> <em>written with Fair Housing in mind</em></span></li>
     <li data-n="05"><span><b>Your branding</b> <em>name, logo, brokerage, contact info</em></span></li>
     <li data-n="06"><span><b>Licensed music</b> <em>cleared for social</em></span></li>
-    <li data-n="07"><span><b>Just Listed, Open House and Just Sold cuts</b> <em>Social Pack and Full Launch</em></span></li>
+    <li data-n="07"><span><b>Just Listed, Open House and Just Sold cuts</b> <em>Just Listed and Open House with the Social Pack, all three with the Full Launch</em></span></li>
     <li data-n="08"><span><b>Ad copy</b> <em>for boosting the listing, Social Pack and Full Launch</em></span></li>
     <li data-n="09"><span><b>Virtual staging</b> <em>empty rooms furnished in the style you pick, Social Pack and Full Launch</em></span></li>
     <li data-n="10"><span><b>Staged photos for the MLS</b> <em>labeled “Virtually staged”, each right after its original empty photo</em></span></li>
@@ -675,21 +751,21 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
     <div class="plan" data-pkg="reel">
       <div><h3>Listing Reel</h3><p class="for">For a quick, clean listing video.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
-      <ul><li>Up to 10 photos brought to life</li><li>All 3 versions: vertical, widescreen, MLS</li><li>Ready-to-post caption</li><li>24-hour delivery</li></ul>
+      <ul><li>Up to 10 photos brought to life</li><li>All 3 versions: vertical, widescreen, MLS</li><li>Ready-to-post caption</li><li>Unlimited revisions (satisfaction guaranteed)</li><li>24-hour delivery</li></ul>
       <a class="btn btn-ink" href="#request" data-pick="Listing Reel">Choose Listing Reel</a>
     </div>
     <div class="plan rec" data-pkg="social">
       <span class="badge">Recommended for most listings</span>
       <div><h3>Social Pack</h3><p class="for">Everything to market the listing on social, start to finish.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
-      <ul><li>Up to 20 photos brought to life</li><li>All 3 versions</li><li>Up to 3 empty rooms virtually staged</li><li>2 extra reels</li><li>Just Listed and Open House cuts</li><li>3 ad copy variations</li><li>1 revision</li><li>24-hour delivery</li></ul>
+      <ul><li>Up to 20 photos brought to life</li><li>All 3 versions</li><li>Up to 3 empty rooms virtually staged</li><li>2 extra reels (for social media promotions)</li><li>Just Listed and Open House add-on</li><li>3 ad copy variations (for social media ads)</li><li>Unlimited revisions (satisfaction guaranteed)</li><li>24-hour delivery</li></ul>
       <a class="btn btn-primary" href="#request" data-pick="Social Pack">Choose Social Pack</a>
     </div>
     <div class="plan" data-pkg="launch">
       <div><h3>Full Launch</h3><p class="for">For your top listings, and the seller you’re trying to win.</p></div>
       <p class="price ask"><a class="ask-link" href="#request" data-ask>Contact your RLS agent for pricing</a></p>
-      <ul><li>Everything in the Social Pack</li><li><b>Ads built and launched for you</b> with our AI ad engine (ad spend separate)</li><li>Up to 5 empty rooms virtually staged</li><li>5 extra reels</li><li>Just Sold cut</li><li>5 ad copy variations</li><li>2 revisions</li><li><b>Top of the queue</b></li></ul>
-      <figure class="mini"><button type="button" class="phone" data-play="/media/ad-commercial.mp4?v=5" data-poster="/media/ad-commercial.jpg" data-title="Listing commercial" aria-label="Play: 8-second listing commercial"><img src="/media/ad-commercial.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>8-second listing commercial · the ad format we launch for you</figcaption></figure>
+      <ul><li>Everything in the Social Pack</li><li>Up to 40 photos brought to life</li><li><b>Ads built and launched for you</b> with our AI ad engine (ad spend separate)</li><li>Up to 5 empty rooms virtually staged</li><li>5 extra reels (for social media promotions)</li><li>Just Sold cut + Just Listed and Open House add-on</li><li>5 ad copy variations (for social media ads)</li><li>Unlimited revisions (satisfaction guaranteed)</li><li><b>Top of the queue</b></li></ul>
+      <figure class="mini"><button type="button" class="phone" data-play="/media/ad-commercial.mp4?v=5" data-poster="/media/ad-commercial.jpg" data-title="Get more leads using Reel Listing Studio" aria-label="Play: Get more leads using Reel Listing Studio"><img src="/media/ad-commercial.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>Get more leads using Reel Listing Studio</figcaption></figure>
       <a class="btn btn-ink" href="#request" data-pick="Full Launch">Choose Full Launch</a>
     </div>
   </div>
@@ -723,7 +799,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <details><summary>What if my photos aren’t great?</summary><p>We look before you pay. If your photos won’t make a great video, we tell you up front and you owe nothing. Most professional listing photos work well.</p></details>
       <details><summary>How fast is it, really?</summary><p>24 hours for every package, and the Full Launch goes to the top of the queue. Need it sooner? Ask about 12-hour rush.</p></details>
       <details><summary>What do I actually have to do?</summary><p>Send the listing link or a photo folder. That’s it. No scheduling, no seller coordination, no second cleanup.</p></details>
-      <details><summary>What if I want changes?</summary><p id="faqChanges">The Social Pack includes 1 revision and the Full Launch includes 2. On the Listing Reel, we fix anything that’s our mistake, like a frozen shot or a wrong detail, at no charge.</p></details>
+      <details><summary>What if I want changes?</summary><p id="faqChanges">Every package includes unlimited revisions. Tell us what to change and we keep at it until you’re happy with it.</p></details>
       <details><summary>Who owns the video? Can I run ads with it?</summary><p>You can post it anywhere, boost it, run it as an ad and show it in listing presentations. The Social Pack and Full Launch include ad copy, and with the Full Launch we build and launch the ads for you.</p></details>
       <details><summary>How does it compare to hiring a videographer?</summary><p>A videographer bills for the drive, the shoot day and each extra cut. We work from the photos you already paid for, so there’s nothing to book and the home isn’t staged twice, and every package includes the vertical, widescreen and MLS versions plus a caption. Agents who pay $1,200 to $2,400 for a full listing video package get more for less, in 24 hours instead of weeks.</p></details>
       <details><summary>Is it worth it on a mid-priced listing, or a rental?</summary><p>Yes. It makes a mid-priced listing look like a luxury one, it gives you fresh content for every platform, and it’s a strong piece for your next listing presentation. Rentals can add a dedicated Airbnb or VRBO version.</p></details>
@@ -847,6 +923,8 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
     lines.slice(0, 12).forEach(function(t){ var li = document.createElement("li"); li.textContent = String(t); ul.appendChild(li); });
   });
   if(ownAny) $("faqChanges").textContent = "Each package above lists what’s included, revisions too. On every package, we fix anything that’s our mistake, like a frozen shot or a wrong detail, at no charge.";
+  if(ownAny) $("stageIncl").textContent = "The Pricing section below shows which packages include it, and you can add staging to any package.";
+  if(own && Array.isArray(own.social) && own.social.length){ $("piecesTbl").parentNode.classList.add("own"); $("piecesOwn").hidden = false; }
   window.__OWN_PKGS = ownAny;
   // the partner's offer: a coupon code or a free first listing video
   var offer = ref && ref.offer, ofirst = first || "Your partner";
@@ -879,6 +957,7 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
   var who = first ? first : "your RLS agent";
   document.querySelectorAll("[data-ask]").forEach(function(a){ a.textContent = "Contact " + who + " for pricing";
     if(ref && ref.phone){ var d=String(ref.phone).replace(/\D/g,""); if(d.length>=10){ a.href="sms:+1"+d.slice(-10); a.title="Call or text " + fmtPhone(ref.phone); } } });
+  document.querySelectorAll("[data-quote]").forEach(function(q){ q.textContent = "One price, quoted by " + who; });
   if(name) $("priceNote").textContent = name + " quotes every listing personally. Send the form or call or text, and you’ll have your quote within one business day.";
   $("rcptSave") && 0;
   if(ref){
@@ -985,13 +1064,13 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
     [/\bstag|empty|vacant|furnish|furniture/i, null, "We furnish empty rooms with AI in the style you pick. The Social Pack includes up to 3 rooms and the Full Launch up to 5, and you can add staging to any package. Only furniture and decor are added; walls, floors, windows and fixtures stay as they are. Staged rooms are labeled \u201cVirtually staged\u201d in the video, and you get the staged photos for the MLS, each right after its original empty photo. MLS rules vary, so check yours."],
     [/mls|multiple listing|virtual tour/i, /block|reject|allow|rule|ban|branding|brand/i, "Every package includes an unbranded MLS version with no name, logo, phone or brokerage, which is what most MLSs require for video and virtual-tour fields. You (or your admin) add it to your MLS's video or virtual tour field like any listing video; many MLSs take a YouTube or Vimeo link. Rules vary by market, so check your MLS's media rules."],
     [/mls|multiple listing|virtual tour/i, null, "Yes. Every package includes an unbranded, MLS-ready version with no names, logos or contact info. You add it to your MLS's video or virtual tour field like any listing video. MLS rules vary, so check yours."],
-    [/price|cost|how much|\$|package|expensive|cheap/i, null, "Pricing is quoted per listing by your RLS agent. Choose from the Listing Reel (up to 10 photos), Social Pack (up to 20 photos, extra reels, Just Listed and Open House cuts, up to 3 rooms virtually staged) or Full Launch (adds ads built and launched for you). Send the form for your quote within one business day; nothing is charged until you approve it."],
+    [/price|cost|how much|\$|package|expensive|cheap/i, null, "Pricing is quoted per listing by your RLS agent. Choose from the Listing Reel (up to 10 photos), Social Pack (up to 20 photos, extra reels, up to 3 rooms virtually staged) or Full Launch (up to 40 photos, adds ads built and launched for you). Every package includes unlimited revisions. Send the form for your quote within one business day; nothing is charged until you approve it."],
     [/fast|long|turnaround|when|rush|24/i, null, "24 hours for every package, and Full Launch goes to the top of the queue. Need it sooner? Ask your RLS agent about 12-hour rush."],
     [/fake|mislead|real|honest|ai|disclos|ethic|fair housing/i, null, "Every frame comes from your actual listing photos; we add motion like a fan turning or a fire flickering, plus camera movement, and the property itself never changes. The one thing we add is virtual staging when you ask for it, furniture in an empty room, always labeled \u201cVirtually staged\u201d. You can add “Motion enhanced from listing photos” to the caption, and we'll include it if you ask."],
     [/photo|picture|image|quality|phone|drone/i, /copyright|own|license|permission|photographer/i, "Listing photos are usually licensed to you for marketing the listing, and a marketing video for that same listing is normally within that use. If you're unsure, check your photographer's license. We only use the photos to make your video."],
     [/photo|picture|image|quality|phone|drone|how many/i, null, "Professional listing photos work best: bright, sharp and horizontal, ideally 10 to 25. Drone and twilight shots look great. We review your photos before you pay and tell you up front if they won't make a great video."],
     [/ad|boost|facebook|instagram|own|use|post/i, null, "It's yours to post anywhere, boost, run as an ad and use in listing presentations. On your first listing we'll also build and launch a live Meta ad with your video, free setup; you approve it first and choose the budget, paid straight to Meta."],
-    [/change|revis|edit|fix|redo/i, null, "The Social Pack includes 1 revision and the Full Launch 2. On the Listing Reel we fix anything that's our mistake, like a frozen shot or a wrong detail, at no charge."],
+    [/change|revis|edit|fix|redo/i, null, "Every package includes unlimited revisions. Tell us what to change and we keep at it until you're happy with it."],
     [/airbnb|vrbo|rental|short.?term/i, null, "Yes, it works great for short-term rentals. You can add a dedicated Airbnb or VRBO version."],
     [/videographer|compare|vs/i, null, "A videographer bills for the drive, the shoot day and each extra cut, and booking can take weeks. We work from the photos you already have, deliver in 24 hours, and include vertical, widescreen and MLS versions plus a caption."]
   ];
