@@ -1,0 +1,41 @@
+name: media-fetch
+on:
+  push:
+    branches: [rls-media-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the staging example photos and make web sizes
+        continue-on-error: true
+        run: |
+          mkdir -p out && cd out
+          B=https://v3b.fal.media/files/b
+          while read n u; do curl -fsSL --retry 3 -o "full-$n.jpg" "$B/$u" || echo "could not download $n"; done <<'LIST'
+          living-empty 0ab4b584/1F0y3mMY7MI-9bmPnT3CW_QJc63rz6.jpg
+          living-transitional 0ab4b59f/BPC3qIEbU-TsP-0lk3sVT_UdFFTP2S.jpg
+          living-v3-1 0ab4b6e5/TeP-QAGQjlTUJOYZ9bUpY_RaoEDM4M.jpg
+          bedroom-empty 0ab4b584/bZqkr10NHARZmMsJtMT_c_hgowULlG.jpg
+          bedroom-v3-1 0ab4b6e5/rTvyx9Z0XUxwtGkwZRBnY_Ga4X75dB.jpg
+          dining-empty 0ab4b584/uPW6aLb--5FDfq96DLyGA_STeZWkYc.jpg
+          dining-modern-1 0ab4b612/N7EKPKCzivf97KTT1nHHO_7ZP3uAo9.jpg
+          LIST
+          python3 -m pip install -q pillow || true
+          python3 - <<'PY'
+          import glob
+          from PIL import Image
+          for f in glob.glob("full-*.jpg"):
+              im=Image.open(f).convert("RGB"); w=1200; h=round(im.height*w/im.width)
+              im.resize((w,h),Image.LANCZOS).save(f.replace("full-","web-"),quality=80,optimize=True,progressive=True)
+              print(f, im.size)
+          PY
+          rm -f full-*.jpg; ls -la
+      - if: always()
+        name: Save to a throwaway branch
+        run: |
+          mkdir -p out && cd out && git init -q && git add -A
+          git -c user.name=media -c user.email=media@users.noreply.github.com commit -qm "media [skip ci]" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/rls-media-fetch-out
