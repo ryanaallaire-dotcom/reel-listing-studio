@@ -171,6 +171,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .tpl-t b{display:block;font-weight:700;font-size:15px}
 .tpl-t small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:2px}
 .opt-row{display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:18px;align-items:flex-end}
+.count-row{align-items:center;gap:8px 20px}
+.count-row #countNote{margin:0;flex:1 1 260px;max-width:52ch}
+.ph.queued .ph-img{cursor:grab}
+.ph .ph-badge.q{left:auto;right:6px;background:rgba(10,8,14,.72)}
+.ph-img .vid{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--muted,#bbb);background:rgba(255,255,255,.04)}
+.queued-mode #leftWrap,.queued-mode .shots-redo{display:none!important}
+#lenNote.warn{color:var(--warn)}
 .toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14.5px}
 .toggle input{width:18px;height:18px;accent-color:var(--brand)}
 input[type=range]{accent-color:var(--brand);width:170px}
@@ -627,7 +634,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <input type="file" id="autoDir" webkitdirectory multiple hidden>
           </div>
         </div>
-        <div class="pending" id="pendingNote" hidden><div class="status ok" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0"><span id="pendingText"></span><button class="btn sm" id="pendingClear" type="button">Clear</button></div><div class="pthumbs" id="pendingThumbs"></div></div>
+        <div class="pending" id="pendingNote" hidden><div class="status ok" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0"><span id="pendingText"></span><span class="row" style="gap:8px"><button class="btn sm" id="pendingLabels" type="button">Edit room labels</button><button class="btn sm" id="pendingClear" type="button">Clear</button></span></div><div class="pthumbs" id="pendingThumbs"></div></div>
         <details class="mini lockable"><summary>Zillow, Airbnb or VRBO link won't import? Use the free Chrome Grabber</summary>
         <div class="grab">
           <div class="grab-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11l9-5.5z"/></svg></div>
@@ -662,6 +669,10 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <div class="seg" role="group" aria-label="AI motion clips" id="clipSeg"><button data-v="0">Off</button><button data-v="99">Every shot (recommended)</button><button data-v="6">Top 6 only</button></div>
           </div>
         </div>
+        <div class="opt-row lockable count-row" id="countRow">
+          <label class="f"><span>Photos in your video</span><select id="count"><option value="8">Up to 8 photos</option><option value="10">Up to 10 photos</option><option value="12">Up to 12 photos (standard)</option><option value="15">Up to 15 photos</option><option value="20">Up to 20 photos</option><option value="24">Up to 24 photos</option><option value="30">Up to 30 photos</option><option value="36">Up to 36 photos</option><option value="40">Up to 40 photos</option></select></label>
+          <p class="small" id="countNote"></p>
+        </div>
         <div class="brand-mini lockable" id="brandMini">
           <label class="f"><span>Your name (shown on the video)</span><input type="text" data-k="agent" maxlength="60" placeholder="Agent or host name"></label>
           <label class="f"><span>Phone</span><input type="tel" data-k="phone" maxlength="30" placeholder="(555) 555-0123"></label>
@@ -678,9 +689,8 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <div class="link-row"><input type="text" data-k="web" id="webQuick" maxlength="80" placeholder="e.g. tinyurl.com/alan-cabin"><button class="btn" type="button" id="shortBtn">Make a short link</button></div></label>
           <p class="small" id="shortStatus" style="margin:4px 0 0">Viewers can't click a video, so a short link is easy to read and type. We make it from your listing link above.</p>
         </div>
-        <details class="mini lockable" style="margin-top:12px"><summary>More options: number of shots, photo touch-up</summary>
+        <details class="mini lockable" style="margin-top:12px"><summary>More options: photo touch-up</summary>
           <div class="opt-row" style="margin-top:0">
-          <label class="f"><span>Shots in video</span><select id="count"><option value="8">Up to 8</option><option value="10">Up to 10</option><option value="12">Up to 12</option><option value="15">Up to 15</option><option value="20">Up to 20</option></select></label>
           <div class="f"><span>Touch-up</span>
             <div class="seg" role="group" aria-label="Photo touch-up" id="enhSeg"><button data-v="off">Off</button><button data-v="natural">Natural</button><button data-v="punchy">Punchy</button></div>
           </div>
@@ -717,10 +727,11 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
     </section>
 
     <details class="fine-tune" id="fineTune">
-    <summary>Fine-tune <small>optional: reorder shots, edit details, branding, style &amp; music</small></summary>
+    <summary>Fine-tune <small>optional: reorder shots, room labels, edit details, branding, style &amp; music</small></summary>
     <section class="step lockable" aria-labelledby="h-photos">
       <div class="step-h"><span class="num">SHOTS</span><h2 id="h-photos">Shots</h2></div>
-      <p class="hint">The shots in your video, in order. The first is the opening hero shot. Drag to reorder, rename labels, and tap ◐ to compare the touch-up with the original. Sample photos disappear once you add your own.</p>
+      <p class="hint" id="shotsHint">The shots in your video, in order. The first is the opening hero shot. Drag to reorder, rename labels, and tap ◐ to compare the touch-up with the original. Sample photos disappear once you add your own.</p>
+      <p class="status ok" id="queuedNote" hidden></p>
       <div class="drop" id="drop">
         <p><strong>Add more photos or clips</strong> to the end of the video. JPG, PNG, WebP, MP4, MOV, WebM, a folder or a ZIP.</p>
         <div class="row">
@@ -730,7 +741,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       </div>
       <div class="photos" id="photos"></div>
       <details class="left-wrap" id="leftWrap" hidden><summary id="leftSum">Left out</summary><div class="left" id="left"></div></details>
-      <div class="row ai-only" style="margin-top:14px">
+      <div class="row ai-only shots-redo" style="margin-top:14px">
         <button class="btn ai" id="aiLabel">Redo AI labels &amp; order</button>
         <button class="btn ai clips-only" id="aiMotionBtn" hidden>Add AI motion again</button>
         <span class="status" id="aiLabelStatus"></span>
@@ -864,6 +875,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <label class="toggle" id="brandEveryRow" style="margin-top:8px"><input type="checkbox" id="brandEvery"> Logo and contact on every shot</label>
       <p class="small" id="brandHint"></p>
       <button class="btn" id="renderSet" style="margin-top:8px" title="Branded 9:16 for social, branded 16:9 for YouTube, unbranded 16:9 for the MLS">Render full set (social + YouTube + MLS)</button>
+      <p class="small" id="lenNote" hidden></p>
       <div class="bar" id="bar" hidden><i id="barFill"></i></div>
       <p class="status" id="expStatus" aria-live="polite">Renders frame by frame on your graphics card into a high-bitrate MP4.</p>
       <div class="renders" id="renders"><div class="renders-empty"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="4"/><path d="M14 12.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg><span>Your finished videos will show up here, ready to save and post.</span></div></div>
@@ -959,6 +971,8 @@ const isPhone=isTouch && Math.min(screen.width,screen.height)<820;
 const MAXSIDE=isPhone?1920:3000;           // per-photo working size: keeps phones under their canvas-memory limit
 const PREVIEW_SCALE=isPhone?.5:1;          // phones preview at half resolution; exports are always full resolution
 const MAX_PHOTOS=300, MAX_ZIP=2.5e9;
+// how many photos a video can use: 12 is the standard size; AI motion costs 1 credit per shot, so bigger videos use more credits
+const PHOTO_SIZES=[8,10,12,15,20,24,30,36,40];
 
 /* ---------- state ---------- */
 const S={
@@ -977,7 +991,7 @@ try{
 (function validateSaved(){
   const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
   const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","track","off"].includes(v), enh:v=>["off","natural","punchy"].includes(v),
-    grade:v=>v===""||v in GRADES, count:v=>[8,10,12,15,20].includes(v), dur:v=>typeof v==="number"&&v>=1.4&&v<=5, accent:v=>v===null||/^#[0-9a-f]{6}$/i.test(v),
+    grade:v=>v===""||v in GRADES, count:v=>PHOTO_SIZES.includes(v), dur:v=>typeof v==="number"&&v>=1.4&&v<=5, accent:v=>v===null||/^#[0-9a-f]{6}$/i.test(v),
     stats:v=>typeof v==="boolean", price:v=>typeof v==="boolean", autoRender:v=>typeof v==="boolean", bars:v=>typeof v==="boolean", sfx:v=>typeof v==="boolean"};
   for(const k in def){ if(!ok[k](S.o[k])) S.o[k]=def[k]; }
   for(const k in EMPTY_D){ if(k==="eho") S.d.eho=S.d.eho!==false; else S.d[k]=typeof S.d[k]==="string"?S.d[k].slice(0,500):""; }
@@ -996,7 +1010,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -1217,9 +1231,10 @@ async function analyzeBlob(item){
 }
 function selectBest(raw,N){
   const why=new Map();
-  const clips=raw.filter(p=>p.video||STAGED.has(p.blob)); const keepClips=new Set(clips.slice(0,N)); clips.slice(N).forEach(p=>why.set(p,"Over the shot limit"));
+  const must=p=>p.video||STAGED.has(p.blob)||LABELS.has(p.blob);     // clips, staged rooms and photos the agent labeled are kept first
+  const clips=raw.filter(must); const keepClips=new Set(clips.slice(0,N)); clips.slice(N).forEach(p=>why.set(p,"Over the shot limit"));
   N=Math.max(0,N-keepClips.size);
-  const cand=raw.filter(p=>{ if(p.video||STAGED.has(p.blob)) return false; if(p.mp<.2){why.set(p,"Too small");return false;} if(p.m.white>.5&&p.m.sat<.08){why.set(p,"Floor plan or graphic");return false;} return true; });
+  const cand=raw.filter(p=>{ if(must(p)) return false; if(p.mp<.2){why.set(p,"Too small");return false;} if(p.m.white>.5&&p.m.sat<.08){why.set(p,"Floor plan or graphic");return false;} return true; });
   const kept=[]; for(const p of [...cand].sort((a,b)=>b.score-a.score)){ if(kept.some(k=>isDup(k,p))) why.set(p,"Near-duplicate"); else kept.push(p); }
   const sharpOK=kept.filter(p=>p.sharp>=.42); const pool=(sharpOK.length>=Math.min(N,kept.length)?sharpOK:kept);
   kept.filter(p=>!pool.includes(p)).forEach(p=>why.set(p,"Blurry"));
@@ -1828,14 +1843,17 @@ function countUp(raw,a){ const s0=String(raw).trim(); if(!/^[\d,]+(\.\d+)?$/.tes
 const openHouseOn=()=>D().openHouse && /open house|coming soon/i.test(D().status);
 
 /* ---------- timeline + shot list ---------- */
-let SEGS=[], TOTAL=10;
+let SEGS=[], TOTAL=10, FIT_PACE=null;
+const REEL_MAX=178;   // Instagram Reels and YouTube Shorts take up to 3:00
 const SHOT_NAMES={rpan:"Pan",rtilt:"Tilt up",rdiag:"Pan and tilt",truck:"Side glide",glide:"Walk forward",arc:"Arc",tilt:"Tilt up",reveal:"Reveal",macro:"Close glide",footage:"Video clip",walkIn:"Walk-in",pan:"Pan",detail:"Detail",pullBack:"Pull back",slide:"Slider",orbit:"Orbit",dollyIn:"Dolly in",dollyOut:"Dolly out",crane:"Crane up",craneDown:"Crane down",push:"Push + focus",drift:"Drift"};
-function build(){
+function build(fitPace){
   const t=T(), P=S.photos, beat=60/t.bpm, segs=[]; let at=0;
-  if(!P.length){ SEGS=[]; TOTAL=0; return; }
-  const nb=Math.max(2,Math.round((S.o.pace==="auto"?paceDur(S.o.tpl,effPace()):S.o.dur)/beat)), photoDur=nb*beat;
+  if(!fitPace) FIT_PACE=null;
+  if(!P.length){ SEGS=[]; TOTAL=0; syncLenNote(); return; }
+  const pk=fitPace||effPace();
+  const nb=Math.max(2,Math.round((fitPace?paceDur(S.o.tpl,pk):S.o.pace==="auto"?paceDur(S.o.tpl,pk):S.o.dur)/beat)), photoDur=nb*beat;
   const sa=FMT[S.o.fmt][0]/FMT[S.o.fmt][1];
-  const pc=PACE[effPace()]||PACE.standard, tlist=(t.walk&&pc.walkTrans)||t.trans;
+  const pc=PACE[pk]||PACE.standard, tlist=(t.walk&&pc.walkTrans)||t.trans;
   let ti=0, dirFlip=1;
   let seed=2166136261; for(const ph of P) for(const ch of String(ph.name||ph.id)+":"+(ph.src?ph.src.width:0)) seed=Math.imul(seed^ch.charCodeAt(0),16777619);
   const rnd=(()=>{ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })();
@@ -1849,7 +1867,7 @@ function build(){
   const shotsPer = t.walk ? pc.walkShots(rest.length) : 1;
   rest.forEach((ph,i)=>{
     if(ph.isVideo){
-      const avail=Math.max(.8,ph.duration-ph.inPoint), cap=t.walk?pc.clipCap:5;
+      const avail=Math.max(.8,ph.duration-ph.inPoint), cap=t.walk||fitPace?pc.clipCap:5;
       const d=Math.max(beat*2,Math.min(avail,cap)); const nbv=Math.max(2,Math.floor(d/beat+1e-6));
       push({type:"photo",dur:Math.min(nbv*beat,avail),img:ph,tIn:nextTrans(),idx:i,sub:0,clip:true});
       if(S.o.stats && i+1===statAt && stats().length+highlights().length){ const [ty,dd]=t.toStats; push({type:"stats",dur:t.statsB*beat,img:rest[(i+1)%rest.length]||P[0],tIn:{type:ty,d:dd,dir:1}}); }
@@ -1863,6 +1881,12 @@ function build(){
   // the ending scales with the video: a short 3-shot video shouldn't spend a third of its time on the closing card
   const outroBeats=Math.min(t.outroB,Math.max(4,Math.round(at/beat*.22)));
   const [ty,d]=t.toOutro; push({type:"outro",dur:outroBeats*beat,img:P[0],tIn:{type:ty,d,dir:1}});
+  // a vertical video longer than 3 minutes can't be posted as a Reel or Short: use the next quicker pace
+  const quicker={relaxed:"standard",standard:"fast"}[pk];
+  if(S.o.fmt==="9:16"&&at>REEL_MAX){
+    if(quicker){ FIT_PACE=quicker; return build(quicker); }
+    if(!fitPace&&!t.walk){ FIT_PACE="fast"; return build("fast"); }   // other styles: fast pace with shorter AI clips
+  }
   // director: pick a camera move per shot so the film flows
   let alt=0, walkDir=1, lastMove="", prevMove="";
   segs.forEach((s,k)=>{
@@ -1904,8 +1928,12 @@ function build(){
       s.card=[.5-cw/2,cy-ch/2,cw,ch]; s.cardAsp=(cw*FMT[S.o.fmt][0])/(ch*FMT[S.o.fmt][1]);
     } else { s.card=null; s.cardAsp=0; }
   });
-  SEGS=segs; TOTAL=at;
+  SEGS=segs; TOTAL=at; syncLenNote();
 }
+function syncLenNote(){ const el=$("#lenNote"); if(!el) return; const long=S.o.fmt==="9:16"&&TOTAL>REEL_MAX;
+  el.hidden=!(FIT_PACE||long); el.className="small"+(long?" warn":"");
+  el.textContent=long?`This video runs ${mmss(TOTAL)}. Instagram Reels and YouTube Shorts take up to 3 minutes, so pick fewer photos or the 16:9 shape for a longer tour.`
+    :FIT_PACE?`Reels and Shorts take up to 3 minutes, so this ${S.photos.length}-shot video uses the ${PACE[FIT_PACE].label.toLowerCase()} pace to fit (${mmss(TOTAL)}).`:""; }
 function camAt(seg,local,absT){
   const span=seg.dur+seg.outTr;
   const ref=SEGS.length&&SEGS[0].type==="intro"?SEGS[0].dur+SEGS[0].outTr:span;
@@ -2430,6 +2458,9 @@ $("#scrub").oninput=e=>{ if(playing) pause(); curT=+e.target.value; showAt(curT)
 /* ---------- photos UI ---------- */
 function renderPhotos(){
   const box=$("#photos"); box.innerHTML="";
+  const q=!building&&queuedFiles().length>0, sec=$("#h-photos").closest("section");
+  sec.classList.toggle("queued-mode",q); $("#queuedNote").hidden=!q; $("#shotsHint").hidden=q;
+  if(q){ renderQueued(box); vsSync(); return; }
   const shotOf=p=>{ const s=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")); return s?SHOT_NAMES[s.move]:""; };
   S.photos.forEach((p,i)=>{
     const el=document.createElement("div"); el.className="ph"; el.draggable=true; const stg=vsIs(p);
@@ -2437,7 +2468,7 @@ function renderPhotos(){
       <div class="ph-body"><input type="text" id="cap-${p.id}" maxlength="40" placeholder="Room label" aria-label="Label for shot ${i+1}">
       <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed&&!stg?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
     el.querySelector("img").src=p.thumb; el.querySelector(".shot").textContent=shotOf(p); el.querySelector(".shot").hidden=!shotOf(p);
-    const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; refresh(); saveSession(); };
+    const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; p.userCap=!!inp.value.trim(); refresh(); saveSession(); };
     // what really moves in this room: the client corrects the AI here (the label above is shown on the video)
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
     if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
@@ -2486,14 +2517,40 @@ function renderPhotos(){
   const tag=$("#sampleTag"); if(tag) tag.hidden=!S.photos.length||!S.photos.every(p=>p.sample);
   vsSync(); saveSession();
 }
+// photos added in step 1 (link import, Grabber ZIP, files) wait here until Make my video: label, reorder or remove them now
+function renderQueued(box){
+  const files=queuedFiles(), n=files.length, use=S.o.count, pics=files.filter(isImg).length;
+  $("#queuedNote").textContent=`These are the ${n} photo${n>1?"s":""} you added above. Type a room label to use your own words, or leave it blank and the AI labels it when you press Make my video.`+(pics>use?` The video uses up to ${use} photos, and the ones you label are always included.`:"");
+  files.forEach((f,i)=>{
+    const el=document.createElement("div"); el.className="ph queued"; el.draggable=true; const sm=STAGED.get(f);
+    el.innerHTML=`<div class="ph-img">${isImg(f)?`<img alt="">`:`<div class="vid">Video clip</div>`}<span class="ph-badge">${String(i+1).padStart(2,"0")}</span>${sm?`<span class="ph-badge fx st">STAGED</span>`:""}</div>
+      <div class="ph-body"><input type="text" maxlength="40" placeholder="Room label (optional)" aria-label="Room label for photo ${i+1}">
+      <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button><button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
+    if(isImg(f)) el.querySelector("img").src=sm?sm.look.url:urlFor(f);
+    const inp=el.querySelector("input"); inp.value=LABELS.get(f)||"";
+    inp.oninput=()=>{ if(inp.value.trim()) LABELS.set(f,inp.value.slice(0,40)); else LABELS.delete(f); pendingSummary(); };
+    const move=(from,to)=>{ const a=PENDING.indexOf(from), b=PENDING.indexOf(to); if(a<0||b<0||a===b) return; PENDING.splice(a,1); PENDING.splice(PENDING.indexOf(to)+(a<b?1:0),0,from); USER_ORDER=true; updatePending(); };
+    el.querySelectorAll(".ph-ctl button").forEach(b=>b.onclick=()=>{ if(building||busy) return; const a=b.dataset.a;
+      if(a==="x"){ const k=PENDING.indexOf(f); if(k>=0) PENDING.splice(k,1); updatePending(); return; }
+      const j=i+(a==="l"?-1:1); if(j<0||j>=files.length) return;
+      const k1=PENDING.indexOf(f), k2=PENDING.indexOf(files[j]); [PENDING[k1],PENDING[k2]]=[PENDING[k2],PENDING[k1]]; USER_ORDER=true; updatePending(); });
+    el.addEventListener("dragstart",e=>{ el.classList.add("dragging"); e.dataTransfer.setData("text/x-q",String(i)); e.dataTransfer.effectAllowed="move"; });
+    el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+    el.addEventListener("dragover",e=>{ if(e.dataTransfer.types.includes("text/x-q")){ e.preventDefault(); el.classList.add("target"); }});
+    el.addEventListener("dragleave",()=>el.classList.remove("target"));
+    el.addEventListener("drop",e=>{ const from=e.dataTransfer.getData("text/x-q"); if(from==="") return; e.preventDefault(); e.stopPropagation(); el.classList.remove("target"); const ff=files[+from]; if(ff&&ff!==f) move(ff,f); });
+    box.appendChild(el);
+  });
+}
 function renderLeft(){
   const wrap=$("#leftWrap"), box=$("#left"); wrap.hidden=!S.left.length; $("#leftSum").textContent=`Left out (${S.left.length}): tap Use to add one back`;
   box.innerHTML=""; S.left.forEach((L,k)=>{ const f=document.createElement("figure"); f.innerHTML=`<img alt=""><figcaption><span></span><button>Use</button></figcaption>`;
     f.querySelector("img").src=L.p.thumbO; f.querySelector("span").textContent=L.why;
-    f.querySelector("button").onclick=async e=>{ e.target.disabled=true; e.target.textContent="…"; try{ const p=await materialize(L.p,S.o.enh); S.photos.push(p); S.left.splice(k,1); renderLeft(); build(); renderPhotos(); refresh(); }catch(err){ e.target.textContent="Error"; } };
+    f.querySelector("button").onclick=async e=>{ e.target.disabled=true; e.target.textContent="…"; try{ const p=await materialize(L.p,S.o.enh); const lab=labelOf(L.p.blob); if(lab){ p.caption=lab; p.userCap=true; } S.photos.push(p); S.left.splice(k,1); renderLeft(); build(); renderPhotos(); refresh(); }catch(err){ e.target.textContent="Error"; } };
     box.appendChild(f); });
 }
 async function addFiles(list){
+  if(!building&&queuedFiles().length){ queueFiles(list); return; }
   if(!rightsOk("add")) return;
   const st=$("#aiLabelStatus"); st.className="status"; st.textContent="Reading…";
   const {items,zipFail,listing,capped,total}=await expand(list); if(listing) applyListing(listing);
@@ -2514,6 +2571,10 @@ function dropZone(el,handler){
 dropZone($("#drop"),addFiles);
 // Step 1 only collects files; nothing starts until Make my video
 let PENDING=[];
+// room labels typed for queued photos (keyed by the queued file); kept when the video is built, and the AI never overwrites them
+const LABELS=new WeakMap();
+const queuedFiles=()=>PENDING.filter(f=>isImg(f)||isVid(f));
+const labelOf=f=>{ const l=LABELS.get(f); return l&&l.trim()?l.trim().slice(0,40):""; };
 // A listing ZIP (link import or Chrome Grabber): fill in the details now and put its photos in the picker,
 // so the user can remove or reorder them before anything is built.
 async function unzipToPending(zip){
@@ -2546,7 +2607,7 @@ const thumbURL=new WeakMap(); const urlFor=f=>{ let u=thumbURL.get(f); if(!u){ u
 function renderPendingThumbs(th,zips,pics){
   th.innerHTML="";
   PENDING.forEach((f,i)=>{ if(!isImg(f)&&!isVid(f)) return;
-    const t=document.createElement("div"); t.className="pt"; t.dataset.i=i; t.title="Drag to change the order";
+    const t=document.createElement("div"); t.className="pt"; t.dataset.i=i; t.title=labelOf(f)?`${labelOf(f)} \u00b7 drag to change the order`:"Drag to change the order";
     const sm=STAGED.get(f), run=!!VS_RUN.get(f), made=(VS_HIST.get(f)||[]).length, canStage=stagingOn()&&isImg(f);
     t.innerHTML=`${isImg(f)?`<img alt="">`:`<div class="vid">Video</div>`}<span class="n">${i+1}</span><button class="x" type="button" aria-label="Remove this photo" title="Remove">\u00d7</button>${sm?`<span class="sb">STAGED</span>`:""}${canStage?`<button class="stg${run?" wait":""}" type="button">${run?"Staging\u2026":sm?"Change":made?"Pick look":"Stage"}</button>`:""}`;
     if(isImg(f)) t.querySelector("img").src=sm?sm.look.url:urlFor(f);
@@ -2558,7 +2619,7 @@ function renderPendingThumbs(th,zips,pics){
     th.appendChild(t); });
   if(zips){ const sp=document.createElement("span"); sp.textContent="Photos inside the ZIP appear once you press Make my video"; th.appendChild(sp); }
   const nImg=th.querySelectorAll(".pt").length;
-  if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`; th.appendChild(w); }
+  if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`+(S.o.count<PHOTO_SIZES[PHOTO_SIZES.length-1]?` To use more, pick a bigger size under \u201cPhotos in your video\u201d in step 2.`:""); th.appendChild(w); }
   if(stagingOn()&&th.querySelector(".pt .stg")){ const h=document.createElement("div"); h.className="pthint"; h.textContent="Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from, and the video labels it \u201cVirtually staged\u201d."; th.appendChild(h); }
   if(th.querySelectorAll(".pt").length>1){ const h=document.createElement("div"); h.className="pthint"; h.textContent=USER_ORDER?"Your order will be kept: photo 1 opens the video. Drag to rearrange, \u00d7 removes one.":"Drag photos to set the order yourself (otherwise we pick the best tour order). \u00d7 removes one."; th.appendChild(h); }
 }
@@ -2577,16 +2638,22 @@ function startThumbDrag(e,t,th){
     updatePending(); };
   t.addEventListener("pointermove",move); t.addEventListener("pointerup",end); t.addEventListener("pointercancel",end);
 }
+function pendingSummary(){ const n=queuedFiles().filter(f=>labelOf(f)).length, el=$("#pendingLabels"); if(!el) return;
+  el.hidden=!queuedFiles().length; el.textContent=n?`Room labels (${n})`:"Edit room labels";
+  $$("#pendingThumbs .pt").forEach(t=>{ const f=PENDING[+t.dataset.i]; if(f) t.title=labelOf(f)?`${labelOf(f)} \u00b7 drag to change the order`:"Drag to change the order"; }); }
 function updatePending(){
   const box=$("#pendingNote"); if(!box) return;
-  if(!PENDING.length){ box.hidden=true; USER_ORDER=false; $("#go").classList.remove("pulse"); return; }
+  syncClipNote(); syncCountNote();
+  if(!PENDING.length){ box.hidden=true; USER_ORDER=false; $("#go").classList.remove("pulse"); renderPhotos(); return; }
   const zips=PENDING.filter(f=>/\.zip$/i.test(f.name)||f.type==="application/zip").length, vids=PENDING.filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name)).length, pics=PENDING.length-zips-vids;
   const parts=[pics?`${pics} photo${pics>1?"s":""}`:"",vids?`${vids} video clip${vids>1?"s":""}`:"",zips?`${zips} ZIP${zips>1?"s":""}`:""].filter(Boolean).join(", ");
   box.hidden=false; const useN=Math.min(pics,S.o.count)+vids;
   $("#pendingText").textContent=pics>S.o.count?`${parts} added. Nothing has started yet: tap \u00d7 on the ones you don't want. Make my video uses ${useN} (the best ${S.o.count} photos${vids?" plus your clips":""}).`:`${parts} added. Nothing has started yet: tap \u00d7 to remove any, drag to reorder, then press Make my video.`;
   const th=$("#pendingThumbs"); if(th) renderPendingThumbs(th,zips,pics);
-  $("#go").classList.add("pulse");
+  $("#go").classList.add("pulse"); pendingSummary(); renderPhotos();
 }
+$("#pendingLabels").onclick=()=>{ const d=$("#fineTune"); d.open=true; renderPhotos();
+  setTimeout(()=>{ $("#h-photos").scrollIntoView({behavior:"smooth",block:"start"}); const i=$("#photos .ph.queued input"); if(i) i.focus({preventScroll:true}); },80); };
 dropZone($("#autoDrop"),files=>queueFiles(files));
 document.addEventListener("dragover",e=>{ if(e.dataTransfer.types.includes("Files")) e.preventDefault(); });
 document.addEventListener("drop",async e=>{ if(e.dataTransfer.types.includes("Files")){ e.preventDefault(); queueFiles(await fromDataTransfer(e.dataTransfer)); }});
@@ -2746,7 +2813,7 @@ function openVip(why){
   $("#planCards").innerHTML=`<div class="vip">
     <div class="vip-left"><span class="vip-tag">VIP partner</span><h3>Your package</h3>
       <div class="vip-num">${left}<small> video${left===1?"":"s"} left</small></div>
-      <p class="small">${u.credits} AI credits on your VIP partner account. Each video uses up to about 12.</p></div>
+      <p class="small">${u.credits} AI credits on your VIP partner account. A standard 12-photo video uses up to 12, and bigger videos use 1 per photo.</p></div>
     <div class="vip-right"><h3>VIP Reload</h3>
       <p class="small">${v.price?`${v.videos} more videos for ${escapeHtml(v.price)}, partner pricing you won't find anywhere else.`:"More videos at partner-only pricing, our best rate, reserved for partners."}</p>
       <label class="small" style="display:block;margin:10px 0 6px">How many videos?<select id="vipQty"><option value="25">25 videos</option><option value="50">50 videos</option><option value="100">100 videos</option></select></label>
@@ -3436,7 +3503,7 @@ function syncTarget(){
 function syncStyle(){
   syncTarget();
   $$("#tpls .tpl").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.o.tpl));
-  segSync("fmtSeg",S.o.fmt); segSync("fmtSeg2",S.o.fmt); segSync("paceSeg",S.o.pace); segSync("paceSeg2",S.o.pace); syncPaceHint(); if(typeof syncBrand==="function") syncBrand(); segSync("clipSeg",S.o.clips); syncClipNote();
+  segSync("fmtSeg",S.o.fmt); segSync("fmtSeg2",S.o.fmt); segSync("paceSeg",S.o.pace); segSync("paceSeg2",S.o.pace); syncPaceHint(); if(typeof syncBrand==="function") syncBrand(); segSync("clipSeg",S.o.clips); syncClipNote(); syncCountNote();
   $("#fmtHint").textContent={"9:16":"Fills a phone screen: Reels, TikTok, Shorts, Stories. Shows black sides on a computer.","16:9":"Fills a computer, TV, YouTube or MLS player. Shows black bars on a phone.","4:5":"Instagram and Facebook feed posts.","1:1":"Square posts for feeds and ads."}[S.o.fmt]||""; segSync("motionSeg",S.o.motion); segSync("fpsSeg",S.o.fps); segSync("musicSeg",S.o.music); segSync("enhSeg",S.o.enh);
   $("#dur").value=S.o.dur; $("#durV").textContent=(+S.o.dur).toFixed(1)+"s";
   $("#accent").value=ACC(); $("#grade").value=S.o.grade||""; $("#frame").value=S.o.frame;
@@ -3466,7 +3533,7 @@ $("#accentReset").onclick=()=>{ S.o.accent=null; syncStyle(); persist(); refresh
 $("#grade").onchange=e=>{ S.o.grade=e.target.value; persist(); refresh(); };
 $("#frame").onchange=e=>{ if(busy||building) return; S.o.frame=e.target.value; persist(); build(); refresh(); };
 [["optStats","stats"],["optPrice","price"],["optSfx","sfx"],["optBars","bars"]].forEach(([id,k])=>$("#"+id).onchange=e=>{ S.o[k]=e.target.checked; persist(); build(); refresh(); });
-$("#count").onchange=e=>{ S.o.count=+e.target.value; persist(); };
+$("#count").onchange=e=>{ S.o.count=+e.target.value; persist(); updatePending(); syncCountNote(); syncClipNote(); };
 $("#autoRender").onchange=e=>{ S.o.autoRender=e.target.checked; persist(); };
 let fixing=false;
 $$("#enhSeg button").forEach(b=>b.onclick=async ()=>{
@@ -3482,7 +3549,8 @@ $$("#enhSeg button").forEach(b=>b.onclick=async ()=>{
 let DL=null, lastBlob=null, lastExt="mp4", renderProgress=null;
 async function pickVideoCfg(fps){
   if(!window.VideoEncoder) return null;
-  const bitrate=Math.min(26e6,Math.round(W*H*fps*.2));
+  let bitrate=Math.min(26e6,Math.round(W*H*fps*.2));
+  if(TOTAL>75) bitrate=Math.max(5e6,Math.min(bitrate,Math.round(1.2e9/TOTAL)));   // long videos (30+ shots) stay under about 150 MB
   for(const codec of ["avc1.640033","avc1.640032","avc1.64002A","avc1.640028","avc1.4D0033","avc1.4D0028","avc1.42E033","avc1.42E028"]){
     const cfg={codec,width:W,height:H,bitrate,framerate:fps,latencyMode:"quality",avc:{format:"avc"}};
     try{ const r=await VideoEncoder.isConfigSupported(cfg); if(r.supported) return {cfg,mux:"avc"}; }catch(e){}
@@ -3769,7 +3837,7 @@ async function doLabel(){
 Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|"detail", ...],"live":[["ceiling_fan","fireplace"], ...],"movers":["sentence for photo 1", ...],"order":[photo numbers in recommended order]}`,{images:P.map(p=>p.aiBlob),modelTier:"default"});
     if(!r||typeof r!=="object"||Array.isArray(r)) throw {code:"invalid_json"};
     let used=0;
-    if(Array.isArray(r.labels)) P.forEach((p,i)=>{ const l=aStr(r.labels[i],40); if(l){ p.caption=l; used++; } });
+    if(Array.isArray(r.labels)) P.forEach((p,i)=>{ const l=aStr(r.labels[i],40); if(l){ if(!p.userCap) p.caption=l; used++; } });   // a label the agent typed stays
     if(Array.isArray(r.kinds)) P.forEach((p,i)=>{ const k=r.kinds[i]; if(["ext","int","detail"].includes(k)) p.kind=k; });
     if(Array.isArray(r.live)) P.forEach((p,i)=>{ const L=Array.isArray(r.live[i])?r.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; });
     if(Array.isArray(r.movers)) P.forEach((p,i)=>{ p.movers=cleanMovers(r.movers[i]); });
@@ -3781,7 +3849,7 @@ Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|
       try{ const r2=await SAMPLE.json(`These are ${B.length} more photos from the same ${S.d.type==="stay"?"vacation rental":"listing"}, numbered 1 to ${B.length}.
 For each: a 2-4 word Title Case label; "ext"|"int"|"detail"; which of "ceiling_fan","fireplace","pool","hot_tub","faucet","water","curtains","trees","sky" are clearly visible (trees/sky only for outdoor photos); and ONE short sentence (max 20 words) saying exactly what visibly moves and where (only fans, fireplaces, pools, hot tubs, curtains — never faucets or running water; and for outdoor photos trees and clouds; never trees seen through a window; "" if nothing). Only list what you can clearly see; when unsure, leave it out. A light fixture is not a ceiling fan; a TV, heater or reflection is not a fireplace.
 Reply with only JSON: {"labels":[...],"kinds":[...],"live":[[...], ...],"movers":[...]}`,{images:B.map(p=>p.aiBlob),modelTier:"default"});
-        if(r2&&typeof r2==="object"){ B.forEach((p,i)=>{ const l=aStr(r2.labels?.[i],40); if(l) p.caption=l; const kd=r2.kinds?.[i]; if(["ext","int","detail"].includes(kd)) p.kind=kd;
+        if(r2&&typeof r2==="object"){ B.forEach((p,i)=>{ const l=aStr(r2.labels?.[i],40); if(l&&!p.userCap) p.caption=l; const kd=r2.kinds?.[i]; if(["ext","int","detail"].includes(kd)) p.kind=kd;
           const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ break; } }
     build(); renderPhotos(); refresh(); st.className="status ok"; st.textContent="Labeled, classified and ordered into a tour. Tweak anything you like.";
     busyBtn(btn,false,"Label & order with AI"); return true;
@@ -3858,12 +3926,25 @@ function queueDepth(){
 
 /* ---------- AI motion clips (server-side image-to-video; costs credits on your fal.ai account) ---------- */
 const CLIP_COST=.35;
+function clipWait(k){ return k<=12?"2\u20135 minutes":k<=24?"5\u201310 minutes":"8\u201315 minutes"; }
+// rough finished length for N shots (AI clips run about one shot each; the real length shows on the preview)
+function estLen(n){ const pk=effPace(), pc=PACE[pk]||PACE.standard, t=TPL[S.o.tpl]||TPL.walk, ai=S.o.clips>0&&IMPORT&&IMPORT.clips;
+  const per=ai?(t.walk?pc.clipCap:5):paceDur(S.o.tpl,pk)*(t.walk?1.5:1); return Math.round(n*per+8); }
+function mmss(s){ s=Math.round(s); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function syncCountNote(){ const el=$("#countNote"); if(!el) return; const n=S.o.count, std=12;
+  const ai=S.o.clips>0&&IMPORT&&IMPORT.clips&&IMPORT.accounts, len=estLen(n), vert=S.o.fmt==="9:16";
+  const fits=vert&&len>REEL_MAX?" Reels and Shorts take up to 3 minutes, so a video this long uses a quicker pace to fit.":"";
+  if(!ai){ el.textContent=(n>std?`Bigger videos show more of the home. About ${mmss(len)} long.`:`About ${mmss(len)} long.`)+fits; return; }
+  const vids=Math.round(n/std*10)/10;
+  el.textContent=n<=std?`AI motion uses 1 credit per photo, so up to ${n} credits. About ${mmss(len)} long.`
+    :`AI motion uses 1 credit per photo, so up to ${n} credits (about ${vids%1?vids:vids.toFixed(0)} standard videos' worth). About ${mmss(len)} long.`+fits; }
 function syncClipNote(){
   const n=$("#clipNote"); if(!n) return;
-  const nReal=S.photos.filter(p=>!p.isVideo&&!p.sample).length, k=S.o.clips===99?(nReal||Math.min(S.o.count,12)):S.o.clips, all=S.o.clips===99;
+  const q=queuedFiles().filter(isImg).length, nReal=S.photos.filter(p=>!p.isVideo&&!p.sample).length;
+  const k=S.o.clips===99?(q?Math.min(q,S.o.count):nReal||S.o.count):S.o.clips, all=S.o.clips===99;
   if(IMPORT&&IMPORT.accounts&&k){ if(!signedIn()){ n.textContent=`AI motion turns ${all?`all ${k} shots`:`your top ${k} shots`} into real moving footage. Sign in to use it.`; return; }
-    const c=credits(); n.textContent=c>=k?`AI motion turns ${all?`all ${k} shots`:`your top ${k} shots`} into real moving footage. Uses ${k} of your ${ACCT.user.admin?"unlimited":c} AI credits and takes 2–5 minutes.`:c>0?`You have ${c} AI credit${c>1?"s":""}, so AI motion will animate your top ${c} shot${c>1?"s":""}. Tap Done for you at the top to have us make it.`:"You're out of AI credits, so every shot uses free 3D camera moves. Tap Done for you at the top to have us make it."; return; }
-  n.textContent=k?`AI motion turns ${all?`all ${k} shots`:`your top ${k} shots`} into real moving footage. Takes 2–5 minutes and costs about $${(k*CLIP_COST).toFixed(2)} per video in AI credits. It's made for the video shape you've picked.`:"AI motion is off: every shot uses free camera moves with 3D depth.";
+    const c=credits(); n.textContent=c>=k?`AI motion turns ${all?`all ${k} shots`:`your top ${k} shots`} into real moving footage. Uses ${k} of your ${ACCT.user.admin?"unlimited":c} AI credits and takes ${clipWait(k)}.`:c>0?`You have ${c} AI credit${c>1?"s":""}, so AI motion will animate your top ${c} shot${c>1?"s":""}. Tap Done for you at the top to have us make it.`:"You're out of AI credits, so every shot uses free 3D camera moves. Tap Done for you at the top to have us make it."; return; }
+  n.textContent=k?`AI motion turns ${all?`all ${k} shots`:`your top ${k} shots`} into real moving footage. Takes ${clipWait(k)} and costs about $${(k*CLIP_COST).toFixed(2)} per video in AI credits. It's made for the video shape you've picked.`:"AI motion is off: every shot uses free camera moves with 3D depth.";
 }
 function cropForClip(p){
   const [fw,fh]=FMT[S.o.fmt], src=p.src, ia=src.width/src.height;
@@ -4059,18 +4140,19 @@ async function makeClips(n,onProg,only){
     else { fail++; err=why||"The AI clip failed."; p.aiFail=err;
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:p,status:"failed",reason:err,remade}]); }
     onProg&&onProg(++done,cands.length); } };
-  await Promise.all([worker(),worker(),worker()]);
+  const nW=cands.length>24?5:cands.length>12?4:3;       // bigger videos make more clips at once
+  await Promise.all(Array.from({length:nW},worker));
   fixOpener();
   if(IMPORT&&IMPORT.accounts) loadMe();
   return {ok,fail,err};
 }
 $("#aiMotionBtn").onclick=async ()=>{
   if(building||busy) return; const btn=$("#aiMotionBtn"), st=$("#aiLabelStatus");
-  busyBtn(btn,true,"Making AI clips…"); lock(true); st.className="status"; st.textContent="Making AI motion clips. This takes 2–5 minutes.";
+  busyBtn(btn,true,"Making AI clips…"); lock(true); st.className="status"; st.textContent=`Making AI motion clips. This takes ${clipWait(S.photos.filter(p=>!p.isVideo&&!p.sample).length)}.`;
   if(IMPORT&&IMPORT.accounts&&!signedIn()){ busyBtn(btn,false,"Add AI motion again"); lock(false); openAuth("Sign in to use AI motion.","login"); return; }
   if(IMPORT&&IMPORT.accounts&&credits()<1){ busyBtn(btn,false,"Add AI motion again"); lock(false); openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to keep going.":"You're out of AI credits. We can make this video for you instead."); return; }
-  activity("Making AI motion clips\u2026","AI motion takes 2\u20135 minutes. You can keep this tab open and wait.");
-  try{ const r=await makeClips(S.o.clips||99,(d,n,note)=>{ st.textContent=`Making AI motion clips: ${d} of ${n} done. This takes 2–5 minutes.`; activity(`Making AI motion clips \u00b7 ${d} of ${n} done\u2026`,note?`Quality check: ${note}`:"AI motion takes 2\u20135 minutes. You can keep this tab open and wait."); });
+  activity("Making AI motion clips\u2026",`AI motion takes ${clipWait(S.photos.filter(p=>!p.isVideo&&!p.sample).length)}. You can keep this tab open and wait.`);
+  try{ const r=await makeClips(S.o.clips||99,(d,n,note)=>{ st.textContent=`Making AI motion clips: ${d} of ${n} done. This takes ${clipWait(n)}.`; activity(`Making AI motion clips \u00b7 ${d} of ${n} done\u2026`,note?`Quality check: ${note}`:`AI motion takes ${clipWait(n)}. You can keep this tab open and wait.`); });
     renderReport();
     activity(r.ok?`AI motion added to ${r.ok} shot${r.ok>1?"s":""} \u2713`:"AI motion didn't work", r.ok?(r.fail?`${r.fail} didn't work: ${r.err}`:"Press Update my video to render it."):(r.err||"Add your own photos first."), r.ok&&!r.fail?"done":"warn");
     st.className=r.fail?"status warn":"status ok"; st.textContent=r.ok?`Added AI motion to ${r.ok} shot${r.ok>1?"s":""}.`+(r.fail?` ${r.fail} didn't work and stay as stills: ${r.err}`:""):(r.fail?`The AI clips didn't work: ${r.err}`:"Add your own photos first."); }
@@ -4086,7 +4168,7 @@ function activity(text,sub,kind){ const a=$("#activity"); if(!a) return; clearTi
   if(kind) actTimer=setTimeout(()=>{ a.hidden=true; },kind==="warn"?12000:6000); }
 const STAGE_NAME={read:"Reading the listing",pick:"Picking the best shots",fix:"Touching up photos",depth:"Adding 3D depth",ai:"Writing labels and shot order",clips:"Making AI motion clips",render:"Rendering your video"};
 function stage(s,state,note){ const li=$(`#pipe li[data-s="${s}"]`); if(!li) return; li.classList.remove("on","done","skip"); if(state) li.classList.add(state); li.querySelector("small").textContent=note||"";
-  if(state==="on") activity(STAGE_NAME[s]+(note?` \u00b7 ${note}`:"")+"\u2026", s==="clips"?"AI motion takes 2\u20135 minutes. You can keep this tab open and wait.":s==="render"?"Keep this tab open until it finishes.":""); }
+  if(state==="on") activity(STAGE_NAME[s]+(note?` \u00b7 ${note}`:"")+"\u2026", s==="clips"?`AI motion takes ${clipWait(S.photos.filter(p=>!p.isVideo&&!p.sample).length)}. You can keep this tab open and wait.`:s==="render"?"Keep this tab open until it finishes.":""); }
 async function autoBuild(files){
   if(building||busy||fixing) return; building=true; pause(); lock(true);
   const st=$("#goStatus"), go=$("#go"); go.disabled=true; st.className="status"; st.textContent="";
@@ -4111,7 +4193,7 @@ async function autoBuild(files){
       const {use,left}=selectBest(S.raw,S.o.count); S.left=left;
       stage("pick","done",`${use.length} of ${S.raw.length}`); await yieldUI();
       stage("fix","on"); const photos=[];
-      for(let i=0;i<use.length;i++){ stage("fix","on",`${i+1}/${use.length}`); photos.push(await materialize(use[i],S.o.enh)); }
+      for(let i=0;i<use.length;i++){ stage("fix","on",`${i+1}/${use.length}`); const p=await materialize(use[i],S.o.enh), lab=labelOf(use[i].blob); if(lab){ p.caption=lab; p.userCap=true; } photos.push(p); }
       S.photos=photos; build(); renderPhotos(); renderLeft(); curT=Math.min(2.2,TOTAL||2.2); refresh();
       stage("fix","done",S.o.enh==="off"?"off":S.o.enh);
     }
@@ -4172,7 +4254,7 @@ async function restoreSession(){
     if(Array.isArray(sess.items)&&sess.items.length){
       lock(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
-        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
+        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       if(out.length){ S.photos=out; build(); renderPhotos(); refresh(); queueDepth(); st.className="status ok"; st.textContent=`Restored your last session (${out.length} photos).`; }
       else st.textContent="";
       lock(false);
