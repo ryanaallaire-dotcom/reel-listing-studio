@@ -1,0 +1,151 @@
+{
+  "passed": 28,
+  "total": 29,
+  "results": [
+    {
+      "name": "desktop: package cards show the new lines",
+      "ok": true,
+      "detail": "{\"reel\":[\"Up to 10 photos brought to life\",\"All 3 versions: vertical, widescreen, MLS\",\"Ready-to-post caption\",\"Unlimited revisions (satisfaction guaranteed)\",\"24-hour delivery\"],\"social\":[\"Up to 20 photos brought to life\",\"All 3 versions\",\"Up to 3 empty rooms virtually staged\",\"2 extra reels (for social media promotions)\",\"Just Listed and Open House cuts of your video\",\"3 ad copy variations (for social media ads)\",\"Unlimited revisions (satisfaction guaranteed)\",\"24-hour delivery\"],\"launch\":[\"Everything in the Social Pack\",\"Up to 40 photos brought to life\",\"Ads built and launched for you with our AI ad engine (ad spend separate)\",\"Up to 5 empty rooms virtually staged\",\"5 extra reels (for social media promotions)\",\"Just Listed, Open House and Just Sold cuts of your video\",\"5 ad copy variati"
+    },
+    {
+      "name": "desktop: no sideways scroll on the page",
+      "ok": true,
+      "detail": "1280 vs 1280"
+    },
+    {
+      "name": "desktop: staging example photos load",
+      "ok": false,
+      "detail": "[false,false]"
+    },
+    {
+      "name": "desktop: motion list and 7 staging styles show",
+      "ok": true,
+      "detail": "Ceiling fans spin | Fireplaces flicker | Pools, lakes and ocean views shimmer | Hot tubs bubble | Curtains sway | Trees and clouds outside drift"
+    },
+    {
+      "name": "desktop: staging says what each package includes",
+      "ok": true,
+      "detail": "Up to 3 rooms in the Social Pack and up to 5 in the Full Launch, and you can add staging to any package."
+    },
+    {
+      "name": "desktop: piece-by-piece table has 6 rows and the Social Pack column",
+      "ok": true,
+      "detail": "6 true true"
+    },
+    {
+      "name": "desktop: price cell points to the RLS agent",
+      "ok": true,
+      "detail": "One price, quoted by your RLS agent"
+    },
+    {
+      "name": "desktop: price table fits without scrolling sideways",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "desktop: nothing in the new sections sticks out past the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: Full Launch video caption is the new line",
+      "ok": true,
+      "detail": "Get more leads using Reel Listing Studio"
+    },
+    {
+      "name": "desktop: FAQ says unlimited revisions",
+      "ok": true,
+      "detail": "Every package includes unlimited revisions. Tell us what to change and we keep at it until you’re happy with it."
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: package cards show the new lines",
+      "ok": true,
+      "detail": "{\"reel\":[\"Up to 10 photos brought to life\",\"All 3 versions: vertical, widescreen, MLS\",\"Ready-to-post caption\",\"Unlimited revisions (satisfaction guaranteed)\",\"24-hour delivery\"],\"social\":[\"Up to 20 photos brought to life\",\"All 3 versions\",\"Up to 3 empty rooms virtually staged\",\"2 extra reels (for social media promotions)\",\"Just Listed and Open House cuts of your video\",\"3 ad copy variations (for social media ads)\",\"Unlimited revisions (satisfaction guaranteed)\",\"24-hour delivery\"],\"launch\":[\"Everything in the Social Pack\",\"Up to 40 photos brought to life\",\"Ads built and launched for you with our AI ad engine (ad spend separate)\",\"Up to 5 empty rooms virtually staged\",\"5 extra reels (for social media promotions)\",\"Just Listed, Open House and Just Sold cuts of your video\",\"5 ad copy variati"
+    },
+    {
+      "name": "phone: no sideways scroll on the page",
+      "ok": true,
+      "detail": "390 vs 390"
+    },
+    {
+      "name": "phone: staging example photos load",
+      "ok": true,
+      "detail": "[true,true]"
+    },
+    {
+      "name": "phone: motion list and 7 staging styles show",
+      "ok": true,
+      "detail": "Ceiling fans spin | Fireplaces flicker | Pools, lakes and ocean views shimmer | Hot tubs bubble | Curtains sway | Trees and clouds outside drift"
+    },
+    {
+      "name": "phone: staging says what each package includes",
+      "ok": true,
+      "detail": "Up to 3 rooms in the Social Pack and up to 5 in the Full Launch, and you can add staging to any package."
+    },
+    {
+      "name": "phone: piece-by-piece table has 6 rows and the Social Pack column",
+      "ok": true,
+      "detail": "6 true true"
+    },
+    {
+      "name": "phone: price cell points to the RLS agent",
+      "ok": true,
+      "detail": "One price, quoted by your RLS agent"
+    },
+    {
+      "name": "phone: price table fits without scrolling sideways",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone: nothing in the new sections sticks out past the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: Full Launch video caption is the new line",
+      "ok": true,
+      "detail": "Get more leads using Reel Listing Studio"
+    },
+    {
+      "name": "phone: FAQ says unlimited revisions",
+      "ok": true,
+      "detail": "Every package includes unlimited revisions. Tell us what to change and we keep at it until you’re happy with it."
+    },
+    {
+      "name": "phone: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "partner: their own lines show on their cards, ours on the card they didn't change",
+      "ok": true,
+      "detail": "{\"reel\":[\"Up to 10 photos brought to life\",\"Vertical and widescreen\",\"1 revision\",\"24-hour delivery\"],\"social\":[\"Up to 20 photos brought to life\",\"All 3 versions\",\"2 extra reels\",\"Add Testimonial video provided by you\",\"1 revision\",\"24-hour delivery\"],\"launch\":[\"Everything in the Social Pack\",\"Up to 40 photos brought to life\",\"Ads built and launched for you with our AI ad engine (ad spend separate)\",\"Up to 5 empty rooms virtually staged\",\"5 extra reels (for social media promotions)\",\"Just Listed, Open House and Just Sold cuts of your video\",\"5 ad copy variations (for social media ads)\",\"Unlimited revisions (satisfaction guaranteed)\",\"Top of the queue\"]}"
+    },
+    {
+      "name": "partner: price table hides the Social Pack column and points to their card",
+      "ok": true,
+      "detail": "{\"quote\":\"One price, quoted by Alan\",\"ownNote\":false,\"usShown\":false,\"stageIncl\":\"The Pricing section below shows which packages include it, and you can add staging to any package.\",\"ask\":\"Contact Alan for pricing\",\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "partner: staging line points to their pricing",
+      "ok": true,
+      "detail": "The Pricing section below shows which packages include it, and you can add staging to any package."
+    },
+    {
+      "name": "partner: price spots name the partner",
+      "ok": true,
+      "detail": "Contact Alan for pricing / One price, quoted by Alan"
+    },
+    {
+      "name": "partner: no sideways scroll, no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
