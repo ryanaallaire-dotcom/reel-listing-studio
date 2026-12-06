@@ -302,17 +302,16 @@ dialog.player::backdrop{background:rgba(8,6,6,.86)}
 .ht-nav{display:flex;gap:10px}
 .ht-nav button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(247,239,236,.32);background:transparent;color:var(--on-dark);font:700 20px/1 var(--body);cursor:pointer;transition:border-color .15s ease,opacity .15s ease}
 .ht-nav button:hover{border-color:var(--on-dark)}
-.ht-nav button:disabled{opacity:.3;cursor:default}
+.ht-nav button:disabled{opacity:.4;cursor:default}
 .ht .strip{margin-top:40px}
 .ht-reel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
 .ht-reel::-webkit-scrollbar{display:none}
 .ht-reel .card{flex:0 0 calc((100% - 64px) / 4.5);scroll-snap-align:start}
 .ht .fr{color:var(--gold)}
 .ht .thumb::after{display:none}
-.ht .thumb .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(13,12,12,.9);color:var(--on-dark);font:700 11px/1 var(--mono);letter-spacing:.08em;padding:6px 8px;border-radius:4px;text-transform:uppercase}
+.ht .thumb .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(13,12,12,.9);color:var(--on-dark);font:700 12px/1 var(--mono);letter-spacing:.08em;padding:6px 8px;border-radius:4px;text-transform:uppercase;white-space:nowrap;max-width:calc(100% - 24px)}
 .ht .thumb .lbl{left:0;right:0;bottom:0;min-height:15%;display:flex;align-items:center;padding:12px 14px;background:var(--ink);border-top:2px solid var(--sig);font-size:15px;line-height:1.1}
-.ht .card p{font-size:14.5px;color:var(--dim)}
-.ht .card p b{color:var(--on-dark);font-weight:700}
+.ht .card p{font-size:14.5px;color:var(--on-dark)}
 .ht .note{color:var(--dim2)}
 .ht-points{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .ht-points li{border-top:1px solid var(--rule-d);padding-top:20px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -702,7 +701,7 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
     var nn=(gi<9?"0":"")+(gi+1), fr=document.createElement("span"); fr.className="fr"; fr.setAttribute("aria-hidden","true");
     var f1=document.createElement("b"); f1.textContent=pre+" "+nn; var f2=document.createElement("i"); f2.textContent="\u25B8 "+nn+"A"; fr.appendChild(f1); fr.appendChild(f2);
     c.appendChild(fr); c.appendChild(t);
-    var p=document.createElement("p"); if(line){ var pb=document.createElement("b"); pb.textContent=IND[k]||k; p.appendChild(pb); p.appendChild(document.createTextNode(" \u00B7 "+line)); } else p.textContent=EX[k].captions.join(" \u00B7 "); c.appendChild(p);
+    var p=document.createElement("p"); p.textContent=line||EX[k].captions.join(" \u00B7 "); c.appendChild(p);
     t.addEventListener("click",function(){ openPlayer(k); });
     var near=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ if(!v.src){ v.poster=src(k,0,"jpg"); v.src=src(k,0,"mp4"); } var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); } else v.pause(); }); },{rootMargin:"200px"});
     near.observe(t);
@@ -712,7 +711,7 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
   /* high-ticket row: one walk-through per category, at the top of the page (hidden until its examples exist) */
   var HIGH=((BIZ&&BIZ.high)||[]).filter(function(k){ return IND[k]; }), hk=HIGH.filter(function(k){ return EX[k]; }), htReel=$("htReel");
   if(!hk.length){ $("high-ticket").hidden=true; $("navHt").hidden=true; }
-  hk.forEach(function(k,i){ var c=exCard(k,i,"HT","Photos \u2192 Walk-through",EX[k].tour||EX[k].captions.join(" \u00B7 ")); c.setAttribute("role","listitem"); htReel.appendChild(c); });
+  hk.forEach(function(k,i){ var c=exCard(k,i,"HT","From 4 photos",EX[k].tour); c.setAttribute("role","listitem"); htReel.appendChild(c); });
   var htPrev=$("htPrev"), htNext=$("htNext");
   function htEnds(){ var max=htReel.scrollWidth-htReel.clientWidth-2; htPrev.disabled=htReel.scrollLeft<=2; htNext.disabled=htReel.scrollLeft>=max; }
   function htStep(dir){ var c=htReel.querySelector(".card"); var w=c?c.getBoundingClientRect().width+16:htReel.clientWidth/4; htReel.scrollBy({left:dir*w*Math.max(1,Math.floor(htReel.clientWidth/w)),behavior:"smooth"}); }
