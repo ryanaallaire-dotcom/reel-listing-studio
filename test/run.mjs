@@ -572,7 +572,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   await new Promise(r => setTimeout(r, 300));
   const fx1 = falCalls[0]?.body || {}, fx2 = falCalls[1]?.body || {}, fx3 = falCalls[2]?.body || {};
   check("Effects: picked effects lead the prompt, on the effects model; unknown or indoor-only ones are dropped outdoors",
-    /^Ocean waves roll in/.test(fx1.prompt || "") && /boat already on the water drifts/.test(fx1.prompt || "") && !/ceiling fan blades spin/.test(fx1.prompt || "") && !/rocket/.test(fx1.prompt || "")
+    /^Ocean waves roll in/.test(fx1.prompt || "") && /boat already on the water rocks gently in place/.test(fx1.prompt || "") && !/ceiling fan blades spin/.test(fx1.prompt || "") && !/rocket/.test(fx1.prompt || "")
     && /nothing new appears/.test(fx1.prompt || "") && /kling-video\/v3\/pro/.test(falCalls[0]?.path || "") && !!fx1.start_image_url && fx1.generate_audio === false, `${falCalls[0]?.path} ${(fx1.prompt || "").slice(0, 120)}`);
   check("Effects: one added thing per shot (the dog), and the avoid list stops fighting it",
     /golden retriever/.test(fx2.prompt || "") && !/couple walks/.test(fx2.prompt || "") && /Clouds drift|clouds drift/.test(fx2.prompt || "") && /Apart from the dog, nothing new appears/.test(fx2.prompt || "")
