@@ -4328,7 +4328,7 @@ async function rbsExample(ind,auto){
   const ex=RBS.examples&&RBS.examples[ind]; if(!ex||building||busy) return;
   const st=$("#goStatus"), btn=$("#rbsExample"); btn.disabled=true; lock(true); st.className="status"; st.textContent=`Loading the ${RBS.industries[ind]||""} example…`;
   try{
-    const getClip=async i=>{ for(let t=0;t<2;t++){ try{ const r=await fetch(`/api/biz/example/${ind}/${i}.mp4?v=2`); if(r.ok) return await r.blob(); }catch(e){ console.warn(e); } if(!t) await new Promise(ok=>setTimeout(ok,1500)); } throw new Error("The example clips couldn't load. Check your connection and press Load the example again."); };
+    const getClip=async i=>{ for(let t=0;t<2;t++){ try{ const r=await fetch(`/api/biz/example/${ind}/${i}.mp4?v=3`); if(r.ok) return await r.blob(); }catch(e){ console.warn(e); } if(!t) await new Promise(ok=>setTimeout(ok,1500)); } throw new Error("The example clips couldn't load. Check your connection and press Load the example again."); };
     const blobs=[]; for(let i=0;i<ex.captions.length;i++){ st.textContent=`Downloading the example: ${i+1} of ${ex.captions.length}…`; blobs.push(await getClip(i)); }
     const out=[]; for(let i=0;i<blobs.length;i++){ st.textContent=`Loading the example: ${i+1} of ${blobs.length}…`;
       out.push(await makeVideoPhoto(new File([blobs[i]],`${ind}-${i+1}.mp4`,{type:"video/mp4"}),{caption:ex.captions[i]||"",kind:"int",aiClip:true,camLocked:false,name:`${ind}-${i+1}`})); }
