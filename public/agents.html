@@ -362,6 +362,24 @@ label.claim input{width:20px;height:20px;flex:none;accent-color:var(--sig)}
 .done{grid-column:1/-1;text-align:center;padding:28px 8px}
 .done h3{margin-bottom:10px;font-size:30px;font-weight:900;font-stretch:112%;text-transform:uppercase}
 
+/* free demo: photos instead of (or as well as) a link */
+.or-row{grid-column:1/-1;display:flex;align-items:center;gap:12px;font:700 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.or-row::before,.or-row::after{content:"";flex:1;height:2px;background:var(--line-demo,#E4DAF1)}
+.drop{border:2px dashed var(--line-demo,#E4DAF1);border-radius:12px;background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:12px;align-items:stretch;transition:border-color .15s ease}
+.drop.over{border-color:var(--ink)}
+.drop-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.drop-top p{margin:0;font-size:14px;line-height:1.4;color:var(--mute);flex:1 1 180px}
+.addph{font:800 13px/1 var(--body);font-stretch:112%;text-transform:uppercase;letter-spacing:.03em;border:2px solid var(--ink);background:var(--white);color:var(--on-light);border-radius:999px;padding:12px 18px;cursor:pointer;flex:none}
+.addph:hover{background:var(--ink);color:var(--white)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumbs:empty{display:none}
+.tb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#DDD}
+.tb img{width:100%;height:100%;object-fit:cover;display:block}
+.tb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#FFF;font:400 20px/28px var(--body);cursor:pointer;padding:0}
+.tb.busy::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.55)}
+.phnote{margin:0;font-size:13px;color:var(--mute)}
+.phnote.bad{color:var(--sig-ink);font-weight:700}
+
 /* footer */
 footer{padding-block:96px 130px;color:var(--dim)}
 .giant{font:900 clamp(50px,10vw,152px)/.86 var(--wide);font-stretch:118%;text-transform:uppercase;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(244,240,249,.34);text-wrap:balance;overflow-wrap:anywhere;margin:0}
@@ -498,7 +516,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
 <header class="top"><div class="wrap">
   <a class="logo" href="/" aria-label="Reel Listing Studio"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 12V6a3 3 0 0 1 3-3h6M24 3h6a3 3 0 0 1 3 3v6M33 24v6a3 3 0 0 1-3 3h-6M12 33H6a3 3 0 0 1-3-3v-6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="18" cy="18" r="6.5" fill="#8B2CF5"/></svg><span class="wm"><b>Reel</b><span>Listing Studio</span></span></a>
-  <nav class="hnav"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/studio" class="signin">Sign in</a><a class="btn btn-primary btn-sm" href="#request">Get my listing video</a></nav>
+  <nav class="hnav"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/studio" class="signin">Sign in</a><a class="btn btn-primary btn-sm" href="#request">Claim FREE demo</a></nav>
 </div></header>
 
 <main>
@@ -508,10 +526,10 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
     <h1>Your listing photos, <span class="it">filmed.</span></h1>
     <p class="lede">Send us your listing link. Within 24 hours you get a walkthrough video that looks shot on site: fans turning, fireplaces flickering, water moving, the camera gliding through each room. The home itself never changes.</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="#request">Get my listing video</a>
+      <a class="btn btn-primary" href="#request">Claim my FREE demo</a>
       <a class="btn btn-ghost" href="#examples"><span class="pi" aria-hidden="true"></span>Watch real examples</a>
     </div>
-    <p class="risk"><b>Nothing is charged when you send the form.</b> You approve before you pay.</p>
+    <p class="risk"><b>Your demo is free.</b> Send the listing link or 4 photos. No card needed.</p>
     <div class="stats">
       <div><b>24 hrs</b><span>standard turnaround</span></div>
       <div><b>3 versions</b><span>vertical, widescreen, MLS</span></div>
@@ -661,7 +679,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   </div>
   <div class="why-box">
     <p><b>A listing gets the most attention in its first days on market.</b> A video that shows up on day 10 misses them. Send it today and it goes live with the listing.</p>
-    <a class="btn btn-primary" href="#request">Get my listing video</a>
+    <a class="btn btn-primary" href="#request">Claim my FREE demo</a>
   </div>
 </div></section>
 
@@ -709,7 +727,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <button type="button" class="thumb" data-play="/media/example-luxury-dallas.mp4" data-poster="/media/example-luxury-dallas.jpg" data-title="Luxury · Dallas" aria-label="Play: Luxury listing reel, Dallas"><img src="/media/example-luxury-dallas.jpg" alt="" loading="lazy"><span class="play"></span><span class="lbl">Luxury · Dallas</span></button>
       <figcaption><b>Luxury listing</b> · Dallas, TX · vertical cut ready for Reels</figcaption></figure>
     <div class="card"><span class="fr" aria-hidden="true"><b>RLS 06</b><i>▸ Next</i></span>
-      <div class="next-c"><h3>Your listing, next.</h3><p>Send the link today. Have it back within 24 hours.</p><a class="btn btn-ink btn-sm" href="#request">I want one for my listing</a></div>
+      <div class="next-c"><h3>Your listing, next.</h3><p>Send the link or 4 photos. See your demo free.</p><a class="btn btn-ink btn-sm" href="#request">Claim my FREE demo</a></div>
       <p>Mid-priced homes and rentals welcome.</p></div>
   </div></div>
 </div></section>
@@ -826,23 +844,28 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <li><b>It goes live</b><span>Your listing reaches local buyers within 24 hours, and we send you the results.</span></li>
     </ol>
     <p class="risk"><b>Free setup on your first listing, with any package.</b> You choose the daily ad budget, paid straight to Meta. Want this on every listing? That’s the Full Launch.</p>
-    <a class="btn btn-primary" href="#request">Claim my listing bonus</a>
+    <a class="btn btn-primary" href="#request">Start with a FREE demo</a>
   </div>
 </div></section>
 
 <section class="request light" id="request"><div class="wrap">
   <div class="req-l">
-    <p class="kicker">Start here</p>
-    <h2>Get a video for your <span class="it">next listing.</span></h2>
-    <p class="lede">Takes about a minute. Nothing is charged. You approve before you pay.</p>
+    <p class="kicker">Free demo</p>
+    <h2>See your listing, <span class="it">filmed. Free.</span></h2>
+    <p class="lede">Send the MLS link or 4 photos of your listing. We’ll turn them into a short demo video and send it to you. No card, no cost.</p>
     <div class="pcard" id="pcard" hidden><span>Your local contact</span><b id="pcName"></b><a id="pcPhone" hidden></a><a id="pcEmail" hidden></a></div>
   </div>
   <form id="reqForm" novalidate>
     <div class="f"><label for="fName">Your name</label><input id="fName" name="name" autocomplete="name" required></div>
     <div class="f"><label for="fPhone">Mobile number</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" placeholder="For a quick text when it’s ready" required></div>
     <div class="f full"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required></div>
-    <div class="f full"><label for="fListing">Listing link or address</label><input id="fListing" name="listing" placeholder="Zillow, MLS or your website link, or the address" required></div>
-    <div class="f full"><label for="fPkg">Package</label>
+    <div class="f full"><label for="fListing">MLS or listing link</label><input id="fListing" name="listing" placeholder="Zillow, MLS or your website link, or the address"></div>
+    <p class="or-row">and/or</p>
+    <div class="f full"><label for="phFile">Photos of the listing <span>(up to 4)</span></label>
+      <div class="drop" id="phDrop"><div class="drop-top"><button type="button" class="addph" id="phAdd">Add photos</button><p>Pick your 4 best: the front, the kitchen, the living room and one standout.</p></div>
+      <div class="thumbs" id="phThumbs"></div><p class="phnote" id="phNote">Only send photos you have the right to use for marketing.</p></div>
+      <input type="file" id="phFile" accept="image/*" multiple hidden></div>
+    <div class="f full"><label for="fPkg">Package you’d want after <span>(optional)</span></label>
       <select id="fPkg" name="package"><option>Not sure yet, recommend one</option><option>Listing Reel</option><option>Social Pack</option><option>Full Launch</option></select></div>
     <div class="f full" id="freeRow" hidden><label class="claim"><input type="checkbox" id="fFree"> <span id="freeText">Claim my free listing video</span></label></div>
     <div class="f full"><label for="fCode">Coupon code <span>(optional)</span></label><input id="fCode" name="coupon" maxlength="20" autocomplete="off" style="text-transform:uppercase" placeholder="e.g. KEN20"><p class="codenote" id="codeNote" hidden></p></div>
@@ -851,11 +874,11 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
     <input type="hidden" id="fUtmS" name="utm_source"><input type="hidden" id="fUtmC" name="utm_campaign">
     <p class="refnote" id="refNote"><b>Referred by a partner?</b> Type their name in the notes so they get credit.</p>
-    <p class="err" id="fErr" hidden>Add your name, mobile number, email and the listing so we can send your quote.</p>
-    <button class="btn btn-primary" type="submit">Send my listing</button>
-    <p class="under">We’ll reach out within one business day with your quote. Nothing is charged until you approve it.</p>
+    <p class="err" id="fErr" hidden></p>
+    <button class="btn btn-primary" type="submit">Claim my FREE demo</button>
+    <p class="under">Free. No card needed. We’ll text you when your demo is ready.</p>
     <p class="under">By sending, you agree we can contact you by call, text or email about your listing. Reply STOP to opt out. <a href="/privacy">Privacy Policy</a></p>
-    <div class="done" id="fDone" hidden><h3>Got it. Your listing is in.</h3><p id="doneText">We’ll review your photos and send your quote within one business day.</p></div>
+    <div class="done" id="fDone" hidden><h3>Got it. Your free demo is in the works.</h3><p id="doneText">We’ll make your demo from your listing and text you when it’s ready.</p></div>
   </form>
 </div></section>
 </main>
@@ -868,13 +891,13 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   </div>
 </div></footer>
 
-<div class="sticky" id="sticky"><a class="btn btn-primary" href="#request" id="stickyBtn">Get my listing video</a></div>
+<div class="sticky" id="sticky"><a class="btn btn-primary" href="#request" id="stickyBtn">Claim my FREE demo</a></div>
 
 <dialog class="player" id="player" aria-labelledby="plName">
   <div class="player-in">
     <div class="player-bar"><b id="plName"></b><button type="button" id="plClose" aria-label="Close">×</button></div>
     <div class="phone"><video id="plVid" controls playsinline preload="none"></video></div>
-    <a class="btn btn-primary" id="plGo" href="#request">I want one for my listing</a>
+    <a class="btn btn-primary" id="plGo" href="#request">Claim a FREE demo of my listing</a>
   </div>
 </dialog>
 
@@ -883,7 +906,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   <div class="qa-head"><div><b>Ask us anything</b><span>MLS, pricing, photos, how it works</span></div><button type="button" id="qaClose" aria-label="Close">×</button></div>
   <div class="qa-log" id="qaLog" aria-live="polite"></div>
   <div class="qa-chips" id="qaChips"></div>
-  <div class="qa-cta"><a class="go" href="#request" id="qaGo">Send my listing</a><a id="qaCall" href="tel:+17152226776">Call or text</a></div>
+  <div class="qa-cta"><a class="go" href="#request" id="qaGo">Claim FREE demo</a><a id="qaCall" href="tel:+17152226776">Call or text</a></div>
   <form class="qa-form" id="qaForm"><input id="qaIn" maxlength="600" autocomplete="off" placeholder="Type your question…" aria-label="Your question"><button type="submit">Send</button></form>
   <p class="qa-note">Answers from our assistant. Confirm MLS and brokerage rules with your MLS or broker.</p>
 </div>
@@ -969,7 +992,7 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
       if(ref.phone){ var rc=$("ribbonCall"); rc.hidden=false; rc.href="tel:"+ref.phone.replace(/[^\d+]/g,""); rc.textContent="Call or text "+first+": "+fmtPhone(ref.phone); }
       $("refNote").innerHTML = "";
       var b=document.createElement("b"); b.textContent="Referred by " + name + "."; $("refNote").appendChild(b); $("refNote").appendChild(document.createTextNode(" They’ll be credited automatically. Nothing else to do."));
-      $("stickyBtn").textContent = "Get my video. Referred by " + first + ".";
+      $("stickyBtn").textContent = "Claim FREE demo. Referred by " + first + ".";
       $("pcard").hidden = false; $("pcName").textContent = name;
       if(ref.phone){ var pp=$("pcPhone"); pp.hidden=false; pp.href="tel:"+ref.phone.replace(/[^\d+]/g,""); pp.textContent=fmtPhone(ref.phone); }
       if(ref.email){ var pe=$("pcEmail"); pe.hidden=false; pe.href="mailto:"+ref.email; pe.textContent=ref.email; }
@@ -977,8 +1000,8 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
       $("refNote").innerHTML = "<b>Referred by a partner.</b> They’ll be credited automatically.";
     }
   }
-  if(contactPhone) $("doneText").textContent = (ref&&name? first+" will":"We’ll") + " review your photos and send your quote within one business day. Need it faster? Text " + fmtPhone(contactPhone) + ".";
-  else if(ref&&name) $("doneText").textContent = first + " will review your photos and send your quote within one business day.";
+  if(ref&&name) $("doneText").textContent = first + " will text you when your demo is ready." + (contactPhone ? " Questions? Text " + fmtPhone(contactPhone) + "." : "");
+  else if(contactPhone) $("doneText").textContent = "We’ll make your demo from your listing and text you when it’s ready. Questions? Text " + fmtPhone(contactPhone) + ".";
   try {
     var q = new URLSearchParams(location.search);
     $("fUtmS").value = q.get("utm_source") || "";
@@ -1022,23 +1045,27 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
     });
   });
 
-  // Form: on your live site, POST these fields (including ref) to your existing form endpoint here.
-  var form = document.getElementById("reqForm");
+  // Form: a free demo request, with the listing link and/or up to 4 photos (credit goes to the partner whose link they came from)
+  var form = document.getElementById("reqForm"), photos = DemoPhotos(4);
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    var need = ["fName","fPhone","fEmail","fListing"], ok = true;
+    var need = ["fName","fPhone","fEmail"], ok = true;
     need.forEach(function(id){ var el = document.getElementById(id); if(!el.value.trim()){ ok = false; el.setAttribute("aria-invalid","true"); } else el.removeAttribute("aria-invalid"); });
-    var err = document.getElementById("fErr");
-    err.textContent = "Add your name, mobile number, email and the listing so we can send your quote.";
+    var err = document.getElementById("fErr"), link = $("fListing").value.trim(), btn = form.querySelector("button[type=submit]");
+    if(!ok) err.textContent = "Add your name, mobile number and email so we can send your demo.";
+    else if(photos.busy()){ ok = false; err.textContent = "One moment, your photos are still loading."; }
+    else if(!link && !photos.count()){ ok = false; err.textContent = "Add the MLS or listing link, or up to 4 photos of the listing."; $("fListing").setAttribute("aria-invalid","true"); }
+    if(link || photos.count()) $("fListing").removeAttribute("aria-invalid");
     err.hidden = ok;
     if(!ok) return;
-    var btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
-    var data = { name:$("fName").value, phone:$("fPhone").value, email:$("fEmail").value, listing:$("fListing").value, package:$("fPkg").value, coupon:$("fCode").value.trim().toUpperCase(), claimFree:!$("freeRow").hidden&&$("fFree").checked,
+    btn.disabled = true; btn.textContent = photos.count() ? "Sending your photos…" : "Sending…";
+    var pkg = $("fPkg").value;
+    var data = { brand:"rls", demo:true, link:link, photos:photos.payload(), name:$("fName").value, phone:$("fPhone").value, email:$("fEmail").value, listing:link, package:/^Not sure/.test(pkg) ? "" : pkg, coupon:$("fCode").value.trim().toUpperCase(), claimFree:!$("freeRow").hidden&&$("fFree").checked,
       notes:$("fNotes").value, ref:$("fRef").value, utm_source:$("fUtmS").value, utm_campaign:$("fUtmC").value, website:(form.website&&form.website.value)||"" };
     fetch("/api/leads",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error||"That didn’t go through. Try again in a moment."); return j; }); })
-      .then(function(){ try { if (window.fbq) fbq("track", "Lead", { content_category: "Reel Listing Studio", content_name: data.package || "" }); } catch (e) {} Array.prototype.forEach.call(form.querySelectorAll(".f, .refnote, .btn, .under, .err"), function(el){ el.hidden = true; }); document.getElementById("fDone").hidden = false; })
-      .catch(function(x){ err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = "Send my listing"; });
+      .then(function(){ try { if (window.fbq) fbq("track", "Lead", { content_category: "Reel Listing Studio", content_name: "Free demo" }); } catch (e) {} Array.prototype.forEach.call(form.querySelectorAll(".f, .or-row, .refnote, .btn, .under, .err"), function(el){ el.hidden = true; }); document.getElementById("fDone").hidden = false; })
+      .catch(function(x){ err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = "Claim my FREE demo"; });
   });
 
   // Sticky mobile CTA appears after the hero, hides at the form
@@ -1050,6 +1077,56 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
   }
   addEventListener("scroll", onScroll, {passive:true}); onScroll();
 })();
+// free demo photos: shrunk on the phone to 1600 px (plenty for a demo, quick to send), up to MAX, sent with the form
+function DemoPhotos(max){
+  var $=function(id){ return document.getElementById(id); };
+  var list=[], busy=0, drop=$("phDrop"), input=$("phFile"), thumbs=$("phThumbs"), note=$("phNote"), add=$("phAdd"), idle=note.textContent;
+  function shrink(file){
+    return new Promise(function(res,rej){
+      var done=function(src){
+        try{
+          var w=src.width||src.naturalWidth, h=src.height||src.naturalHeight; if(!w||!h) throw 0;
+          var k=Math.min(1,1600/Math.max(w,h)), c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+          var g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height);
+          res(c.toDataURL("image/jpeg",.86));
+        }catch(e){ rej(new Error(file.name+": that photo didn't open. Send it as a JPG or PNG.")); }
+      };
+      var img=function(){ var i=new Image(), u=URL.createObjectURL(file); i.onload=function(){ done(i); URL.revokeObjectURL(u); }; i.onerror=function(){ URL.revokeObjectURL(u); rej(new Error(file.name+": that photo format isn't supported. Send it as a JPG or PNG.")); }; i.src=u; };
+      if(window.createImageBitmap) createImageBitmap(file,{imageOrientation:"from-image"}).then(done,img); else img();
+    });
+  }
+  function draw(){
+    thumbs.textContent="";
+    list.forEach(function(p,n){
+      var d=document.createElement("div"); d.className="tb"+(p.data?"":" busy");
+      if(p.data){ var im=document.createElement("img"); im.src=p.data; im.alt="Photo "+(n+1); d.appendChild(im);
+        var x=document.createElement("button"); x.type="button"; x.setAttribute("aria-label","Remove photo "+(n+1)); x.textContent="×";
+        x.addEventListener("click",function(){ list.splice(list.indexOf(p),1); draw(); }); d.appendChild(x); }
+      thumbs.appendChild(d);
+    });
+    add.hidden=list.length>=max;
+    add.textContent=list.length?"Add more":"Add photos";
+    if(!note.classList.contains("bad")) note.textContent=list.length?list.length+" of "+max+" photos added.":idle;
+  }
+  function take(files){
+    files=Array.prototype.filter.call(files||[],function(f){ return /^image\//.test(f.type)||/\.(jpe?g|png|webp|hei[cf])$/i.test(f.name); });
+    note.classList.remove("bad");
+    var room=max-list.length; if(files.length>room){ note.classList.add("bad"); note.textContent="Up to "+max+" photos."+(room>1?" The first "+room+" were added.":room===1?" Only the first one was added.":""); files=files.slice(0,Math.max(0,room)); }
+    files.forEach(function(f){
+      var p={name:f.name,data:""}; list.push(p); busy++;
+      shrink(f).then(function(d){ p.data=d; },function(e){ list.splice(list.indexOf(p),1); note.classList.add("bad"); note.textContent=e.message; })
+        .then(function(){ busy--; draw(); });
+    });
+    draw();
+  }
+  add.addEventListener("click",function(){ input.click(); });
+  input.addEventListener("change",function(){ var f=Array.prototype.slice.call(input.files); input.value=""; take(f); });
+  ["dragenter","dragover"].forEach(function(t){ drop.addEventListener(t,function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave","drop"].forEach(function(t){ drop.addEventListener(t,function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop",function(e){ take(e.dataTransfer&&e.dataTransfer.files); });
+  draw();
+  return { busy:function(){ return busy>0; }, count:function(){ return list.length; }, payload:function(){ return list.filter(function(p){ return p.data; }).map(function(p){ return {name:p.name,data:p.data}; }); } };
+}
 </script>
 
 <script>

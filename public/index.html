@@ -3276,7 +3276,12 @@ function leadRow(l,showPartner){
   const c=d.querySelector(".c");
   if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.replace(/[^\d+]/g,""); a.textContent=fmtPhone(l.phone); c.appendChild(a); c.append("  "); }
   if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
-  const x=d.querySelector(".x"); x.textContent=[l.listing,l.notes,l.utm_source||l.utm_campaign?`ad: ${[l.utm_source,l.utm_campaign].filter(Boolean).join(" / ")}`:""].filter(Boolean).join(" | ");
+  const x=d.querySelector(".x"); x.textContent=[l.demo?`Free ${l.brand==="rbs"?"business":"listing"} demo`:"",l.listing,l.notes,l.utm_source||l.utm_campaign?`ad: ${[l.utm_source,l.utm_campaign].filter(Boolean).join(" / ")}`:""].filter(Boolean).join(" | ");
+  // photos sent with a free demo request: tap one to open it full size
+  if(Array.isArray(l.photos)&&l.photos.length){ const ph=document.createElement("div"); ph.className="lead-photos"; ph.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px";
+    l.photos.forEach((u,i)=>{ const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; const im=document.createElement("img"); im.src=u; im.alt=`Demo photo ${i+1}`; im.loading="lazy";
+      im.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:6px;display:block"; a.appendChild(im); ph.appendChild(a); });
+    d.appendChild(ph); }
   return d;
 }
 async function renderMyLeads(){

@@ -4,6 +4,7 @@
 //   POST /api/import     { url } → ZIP of photos + listing.json (same format as the Chrome Grabber)
 import { leadAlert, emailEnabled, sendPasswordLink, welcomeEmail, sendWelcome, vipAlert, orderAlert, videoReadyEmail } from "./lib/notify.js";
 import { forwardLead } from "./lib/crm.js";
+import { readLeadPhotos, saveLeadPhotos, leadPhotoPaths, leadPhotoFile, MAX_LEAD_PHOTOS } from "./lib/lead-photos.js";
 import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -113,7 +114,9 @@ const page = () => { const body = fs.readFileSync(STUDIO, "utf8"); return /^<!do
 // --- small in-memory helpers (fine for one server; use Redis if you run several) ---
 const stageHits = new Map();
 const hits = new Map(), aiHits = new Map(), clipHits = new Map(), authHits = new Map(); const shortHits = new Map(); const chatHits = new Map(), chatDay = { d: "", n: 0 };
-const reloadHits = new Map(), emailHits = new Map(), leadHits = new Map(), orderHits = new Map();
+const reloadHits = new Map(), emailHits = new Map(), leadHits = new Map(), orderHits = new Map(), photoLeadHits = new Map();
+// a lead list with each lead's demo photos (addresses on this site)
+const withPhotos = out => { const ph = leadPhotoPaths(out.leads.map(l => l.id)); out.leads = out.leads.map(l => ({ ...l, demo: !!l.demo, photos: ph[l.id] || [] })); return out; };
 const AUTH_PER_IP = +process.env.AUTH_PER_IP || 300;   // a workshop room shares one Wi-Fi address
 // check a limit without counting this request (used where only failures should count)
 function under(key, map, limit) { const now = Date.now(), list = (map.get(key) || []).filter(t => now - t < 3600e3); map.set(key, list); return list.length < limit; }
@@ -230,12 +233,29 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && u.pathname === "/api/leads") {
       if (!allow(clientIp(req), leadHits, 120)) return json(res, 429, { error: "Too many requests from here. Try again in a few minutes, or call us." });
-      const body = await readJson(req);
+      const body = await readJson(req, 16e6);   // a free demo request can carry a few photos
       if (body.website) return json(res, 200, { ok: true });   // bots fill the hidden field
+      const brand = body.brand === "rbs" ? "rbs" : "rls", link = String(body.link || "").trim().slice(0, 500);
+      const photos = readLeadPhotos(body.photos, brand);
+      if (body.demo === true && !photos.length && !link)
+        return json(res, 400, { error: brand === "rbs" ? "Add a link to a social media post, or a few photos, so we can make your demo." : `Add the MLS or listing link, or up to ${MAX_LEAD_PHOTOS.rls} photos of the listing, so we can make your demo.` });
+      if (photos.length && !allow(clientIp(req), photoLeadHits, 30)) return json(res, 429, { error: "Too many photos sent from here. Try again in a few minutes, or call us." });
       const saved = acct.addLead(body, cookieVal(req, "rls_ref") || body.ref);
+      const base = siteBase(req);
+      saved.lead.photos = saveLeadPhotos(saved.id, photos).map(p => base + p);
+      saved.lead.link = link;
       leadAlert(saved.lead, saved.partner);
       forwardLead(saved.lead, saved.partner);
       return json(res, 200, { ok: true, partner: saved.partner });
+    }
+    // a photo sent with a free demo request: only someone with its long random address can open it
+    if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/lead-photo/")) {
+      if (!allow(clientIp(req), orderHits, 1200)) return json(res, 429, { error: "Too many requests from here. Try again in a few minutes." });
+      const f = leadPhotoFile(u.pathname.slice(12));
+      if (!f) return json(res, 404, { error: "Not found." });
+      const st = fs.statSync(f.path);
+      res.writeHead(200, { "content-type": f.type, "content-length": st.size, "cache-control": "private, max-age=86400", "x-robots-tag": "noindex" });
+      return req.method === "HEAD" ? res.end() : fs.createReadStream(f.path).pipe(res);
     }
     if (req.method === "GET" && (u.pathname === "/" || u.pathname === "/index.html") && u.searchParams.has("setup")) {
       res.writeHead(302, { location: "/studio" + u.search }); return res.end();   // older password links
@@ -369,7 +389,7 @@ export const server = http.createServer(async (req, res) => {
       }
       if (u.pathname === "/api/partner/leads" && req.method === "GET") {
         const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
-        return json(res, 200, acct.partnerLeads(user.id));
+        return json(res, 200, withPhotos(acct.partnerLeads(user.id)));
       }
       // Agency tools > Clients: client orders from closed sale to delivery
       if (u.pathname === "/api/partner/orders") {
@@ -401,7 +421,7 @@ export const server = http.createServer(async (req, res) => {
       }
       if (u.pathname === "/api/account/admin/leads" && req.method === "GET") {
         const user = needUser(req); if (!acct.isAdmin(user)) return json(res, 403, { error: "Admins only." });
-        return json(res, 200, acct.allLeads());
+        return json(res, 200, withPhotos(acct.allLeads()));
       }
       if (u.pathname === "/api/account/admin/biz" && req.method === "POST") {   // owner turns Reel Business Studio on or off for an account
         const user = needUser(req); if (!acct.isAdmin(user)) return json(res, 403, { error: "Admins only." });

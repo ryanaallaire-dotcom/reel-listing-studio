@@ -517,6 +517,47 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const ref2 = await fetch(`http://127.0.0.1:${Gp}/api/account/signup`, { method: "POST", headers: { "content-type": "application/json", cookie: "rls_ref=gary" }, body: JSON.stringify({ email: "newagent@test.com", password: "correct-horse-1", terms: true }) });
   const mine2 = await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json();
   check("Referrals: an agent who signs up through the link is credited to the partner", ref2.status === 200 && mine2.signups?.some(x => x.email === "newagent@test.com"), JSON.stringify(mine2.signups));
+  // free demo requests ("Claim FREE demo" on both sales pages): a link and/or photos, credited to the partner, photos viewable by the team and the partner
+  {
+    const L = (body, cookie) => fetch(`http://127.0.0.1:${Gp}/api/leads`, { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const ph = f => ({ name: f, data: "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, f)).toString("base64") });
+    const png = { name: "logo.png", data: "data:image/png;base64," + fs.readFileSync(path.join(FIX, "logo.png")).toString("base64") };
+    const nothing = await L({ brand: "rls", demo: true, name: "Dee Demo", email: "dee@realty.test", phone: "5550101111" });
+    check("Demo: a listing demo needs the link or photos", nothing.status === 400 && /listing link, or up to 4 photos/.test((await nothing.json()).error));
+    const bnothing = await L({ brand: "rbs", demo: true, name: "Dee Demo", email: "dee@biz.test", phone: "5550101111", package: "Business video · Restaurant" });
+    check("Demo: a business demo needs a post link or photos", bnothing.status === 400 && /social media post, or a few photos/.test((await bnothing.json()).error));
+    const five = await L({ brand: "rls", demo: true, name: "Dee Demo", email: "dee@realty.test", photos: ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg", "photo5.jpg"].map(ph) });
+    check("Demo: a listing demo takes up to 4 photos", five.status === 400 && /up to 4 photos/.test((await five.json()).error));
+    const junk = await L({ brand: "rls", demo: true, name: "Dee Demo", email: "dee@realty.test", photos: [{ name: "x.txt", data: Buffer.from("not a photo at all").toString("base64") }] });
+    check("Demo: only JPG, PNG or WebP photos are taken", junk.status === 415);
+    const before = (await (await api(Gp, "/api/account/admin/leads")).json()).leads.length;
+    const rlsLink = await L({ brand: "rls", demo: true, link: "https://zillow.test/55", listing: "https://zillow.test/55", name: "Lia Link", email: "lia@realty.test", phone: "5550102222" }, "rls_ref=gary");
+    const rlsPh = await L({ brand: "rls", demo: true, link: "", listing: "", name: "Pia Photos", email: "pia@realty.test", phone: "5550103333", ref: "gary", photos: [ph("photo1.jpg"), ph("photo2.jpg"), ph("photo1.jpg"), png] });
+    const rbsDemo = await L({ brand: "rbs", demo: true, link: "https://instagram.test/p/abc", listing: "Rosa's Pizza | https://instagram.test/p/abc", package: "Social Pack · Restaurant", name: "Rosa Diaz", email: "rosa@pizza.test", phone: "5550104444", photos: [ph("photo3.jpg")] }, "rls_ref=gary");
+    const all3 = await (await api(Gp, "/api/account/admin/leads")).json();
+    const lia = all3.leads.find(l => l.email === "lia@realty.test"), pia = all3.leads.find(l => l.email === "pia@realty.test"), rosa = all3.leads.find(l => l.email === "rosa@pizza.test");
+    check("Demo: listing demos with a link or photos go in, credited to the partner (cookie or link)", rlsLink.status === 200 && rlsPh.status === 200 && all3.leads.length === before + 3
+      && lia?.demo === true && lia.brand === "rls" && lia.partner === "Gary Test" && lia.photos.length === 0 && pia?.partner === "Gary Test" && pia.demo === true, JSON.stringify([lia, pia]).slice(0, 200));
+    check("Demo: photos are saved once each (a repeat is dropped) and listed with the lead", pia?.photos?.length === 3 && pia.photos.every(u => /^\/lead-photo\/[A-Za-z0-9_-]{24}\.(jpg|png)$/.test(u)) && pia.photos.some(u => u.endsWith(".png")), JSON.stringify(pia?.photos));
+    check("Demo: a business demo keeps its post link, brand and industry, credited to the partner", rbsDemo.status === 200 && rosa?.brand === "rbs" && rosa.demo === true && rosa.partner === "Gary Test" && rosa.listing === "Rosa's Pizza | https://instagram.test/p/abc" && rosa.photos.length === 1);
+    const one = await fetch(`http://127.0.0.1:${Gp}${pia.photos[0]}`), oneBuf = Buffer.from(await one.arrayBuffer());
+    const guess = await fetch(`http://127.0.0.1:${Gp}/lead-photo/AAAAAAAAAAAAAAAAAAAAAAAA.jpg`), trav = await fetch(`http://127.0.0.1:${Gp}/lead-photo/..%2F..%2Freel.db`);
+    check("Demo: a photo opens at its private address; a guessed or odd address doesn't", one.status === 200 && /^image\/jpeg$/.test(one.headers.get("content-type")) && oneBuf.equals(fs.readFileSync(path.join(FIX, "photo1.jpg"))) && /noindex/.test(one.headers.get("x-robots-tag") || "") && guess.status === 404 && trav.status === 404, `${one.status} ${guess.status} ${trav.status}`);
+    await new Promise(r => setTimeout(r, 300));
+    const mb2 = mails.map(m => m.body);
+    const toPartner = mb2.filter(m => /Your referral just claimed a free demo: Pia Photos/.test(m.subject || "")), toUs = mb2.filter(m => /^New free listing video demo request: Pia Photos$/.test(m.subject || ""));
+    const bizMail = mb2.find(m => /^New free Reel Business Studio demo request: Rosa Diaz$/.test(m.subject || ""));
+    check("Demo: the alert email goes to the partner with each photo shown and linked", toPartner.length === 1 && (toPartner[0].to || []).includes("gary.partner@test.com") && (toPartner[0].html.match(/<img src="https?:\/\/[^"]+\/lead-photo\//g) || []).length === 3
+      && /Photos for the demo:\nhttps?:\/\/\S+\/lead-photo\//.test(toPartner[0].text) && /Referred by<\/td><td><b>Gary Test/.test(toPartner[0].html) && !!bizMail && /Business \/ post/.test(bizMail.html), JSON.stringify(mb2.slice(-3).map(m => [m.subject, m.to])).slice(0, 300));
+    const mine3 = await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json();
+    const pia2 = mine3.leads?.find(l => l.email === "pia@realty.test");
+    check("Demo: the partner sees their demo requests with the photos", pia2?.demo === true && pia2.photos.length === 3 && mine3.leads.some(l => l.email === "rosa@pizza.test"));
+    const rp = await (await fetch(`http://127.0.0.1:${Gp}/r/gary`)).text(), bp = await (await fetch(`http://127.0.0.1:${Gp}/business/r/gary`)).text();
+    const mp = await (await fetch(`http://127.0.0.1:${Gp}/`)).text(), mb = await (await fetch(`http://127.0.0.1:${Gp}/business`)).text();
+    const demoPage = (h, max) => /Claim my FREE demo<\/button>/.test(h) && /id="phFile" accept="image\/\*" multiple hidden/.test(h) && new RegExp(`DemoPhotos\\(${max}\\)`).test(h) && /demo:true/.test(h) && /function DemoPhotos\(max\)/.test(h);
+    check("Demo: both sales pages, and each partner's copy, show the Claim FREE demo form with photos (4 listing, 6 business)", demoPage(rp, 4) && demoPage(mp, 4) && demoPage(bp, 6) && demoPage(mb, 6) && /"code":"gary"/.test(rp) && /"code":"gary"/.test(bp)
+      && !/Get my listing video|Get my video ad|Send my listing<|Send my request</.test(rp + bp));
+  }
   check("Credits: customers can't grant themselves credits", nonAdmin.status === 403);
   const r = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
   const { id, credits: left } = await r.json();
@@ -785,6 +826,15 @@ sh.kill();
   check("CRM: a business lead reaches the webhook with brand, industry, business, website and tags", bl.status === 200 && rb?.brand === "Reel Business Studio" && rb.industry === "Restaurant" && rb.business_name === "Rosa's Pizza" && rb.website === "rosaspizza.test"
     && rb.first_name === "Rosa" && rb.last_name === "Diaz Lopez" && rb.tags === "rbs-lead,industry-restaurant,campaign-blackfriday" && crm[0].path === "/hook", JSON.stringify(rb));
   check("CRM: an agent lead reaches the webhook as Reel Listing Studio", al.status === 200 && ra?.brand === "Reel Listing Studio" && ra.industry === "Real estate" && ra.listing === "https://zillow.test/9" && ra.tags === "rls-lead", JSON.stringify(ra));
+  const jp = { name: "p.jpg", data: "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo2.jpg")).toString("base64") };
+  const dm = await fetch(`http://127.0.0.1:${Kp}/api/leads`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ brand: "rbs", demo: true, name: "Gus Gym", email: "gus@gym.test", phone: "5550105555", link: "https://instagram.test/p/gym1", listing: "Gus Gym | https://instagram.test/p/gym1", package: "Social Pack · Gym", photos: [jp] }) });
+  const dl = await fetch(`http://127.0.0.1:${Kp}/api/leads`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ brand: "rls", demo: true, name: "Lou List", email: "lou@realty.test", link: "https://mls.test/1", listing: "https://mls.test/1", photos: [jp, { ...jp, data: "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo3.jpg")).toString("base64") }] }) });
+  await new Promise(r => setTimeout(r, 400));
+  const rg = crm.find(c => c.body.email === "gus@gym.test")?.body, rl = crm.find(c => c.body.email === "lou@realty.test")?.body;
+  const ph1 = rg?.photo_1 ? await fetch(rg.photo_1) : null;
+  check("CRM: a business demo reaches the webhook with the post link, photo links that open, industry and the free-demo tag", dm.status === 200 && rg?.brand === "Reel Business Studio" && rg.industry === "Gym" && rg.demo === "yes" && rg.post_url === "https://instagram.test/p/gym1"
+    && rg.photo_count === 1 && new RegExp(`^http://127\\.0\\.0\\.1:${Kp}/lead-photo/[A-Za-z0-9_-]{24}\\.jpg$`).test(rg.photo_1) && rg.photo_urls === rg.photo_1 && ph1?.status === 200 && rg.tags === "rbs-lead,industry-gym,free-demo", JSON.stringify(rg));
+  check("CRM: a listing demo reaches the webhook with the link and each photo", dl.status === 200 && rl?.brand === "Reel Listing Studio" && rl.demo === "yes" && rl.demo_link === "https://mls.test/1" && rl.listing === "https://mls.test/1" && rl.photo_count === 2 && rl.photo_2 && rl.photo_urls.split("\n").length === 2 && rl.tags === "rls-lead,free-demo", JSON.stringify(rl));
   sk.kill(); crmmock.close();
   const Lp = 18921; const sl = await startServer(Lp, { META_PIXEL_ID: "off" });
   const off = await (await fetch(`http://127.0.0.1:${Lp}/`)).text();
