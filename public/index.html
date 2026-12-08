@@ -2463,12 +2463,21 @@ function ambLoad(key){
     .then(buf=>{ AMB_BUF.set(key,buf); return buf; });
   AMB_BUF.set(key,pr); return pr;
 }
-// some browsers keep the mp3 encoder's silent padding at the ends, which clicks or gaps on every loop: cut it off
+// some browsers keep the mp3 encoder's silent padding at the ends, which clicks or gaps on every loop: cut it off,
+// then make the bed loop seamlessly at an even level
 function gapless(buf){
   if(!buf) return buf; const N=buf.length, C=buf.numberOfChannels, d=[...Array(C)].map((_,c)=>buf.getChannelData(c)), loud=i=>d.some(x=>Math.abs(x[i])>1e-4);
   let a=0, b=N; while(a<Math.min(N,4096)&&!loud(a)) a++; while(b>Math.max(a,N-4096)&&!loud(b-1)) b--;
-  if(a===0&&b===N||b-a<buf.sampleRate) return buf;
-  const out=new AudioBuffer({length:b-a,numberOfChannels:C,sampleRate:buf.sampleRate}); for(let c=0;c<C;c++) out.copyToChannel(d[c].subarray(a,b),c); return out;
+  if(b-a<buf.sampleRate) return buf;
+  // a seamless loop: the last 3 s fade into the first 3 s (equal power), so the bed never jumps when it wraps
+  const sr=buf.sampleRate, X=(b-a)>12*sr?Math.round(3*sr):0, L=b-a-X;
+  let sum=0, peak=0; const out=new AudioBuffer({length:L,numberOfChannels:C,sampleRate:sr});
+  for(let c=0;c<C;c++){ const src=d[c], o=out.getChannelData(c);
+    for(let i=0;i<L;i++){ let v=src[a+i]; if(i<X){ const t=(i+.5)/X; v=v*Math.sin(t*Math.PI/2)+src[a+L+i]*Math.cos(t*Math.PI/2); } o[i]=v; sum+=v*v; if(Math.abs(v)>peak) peak=Math.abs(v); } }
+  // every bed sits at the same level (about -26 dB RMS), never clipping
+  const rms=Math.sqrt(sum/(L*C)), g=rms>1e-5?Math.min(.05/rms,.9/Math.max(peak,1e-5)):1;
+  if(Math.abs(g-1)>.02) for(let c=0;c<C;c++){ const o=out.getChannelData(c); for(let i=0;i<L;i++) o[i]*=g; }
+  return out;
 }
 const ambReady=key=>{ const v=AMB_BUF.get(key); return v&&!(v instanceof Promise)?v:null; };
 // what a shot sounds like, from what it shows: the agent's pick for the shot, else the video's pick, else a match
