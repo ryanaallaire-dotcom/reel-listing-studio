@@ -215,12 +215,16 @@ const falmock = http.createServer(async (req, res) => {
   if (req.method === "POST") { const j = JSON.parse(b); falCalls.push({ path: req.url, auth: req.headers.authorization, body: j });
     if (/ZmFpbC1tZQ/.test(j.image_url)) return send({ detail: "bad" }, 422);
     if (/YnJva2U/.test(j.image_url)) return send({ detail: "User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing." }, 403);
+    if (/mirelo-ai/.test(req.url)) return send({ request_id: "a1", status_url: `http://127.0.0.1:${FALM}/st/a1`, response_url: `http://127.0.0.1:${FALM}/res/a1` });
     if (/nano-banana/.test(req.url)) { if (/ZmFpbC1tZQ/.test(String(j.image_urls?.[0]))) return send({ detail: "bad" }, 422);
       return send({ request_id: "s1", status_url: `http://127.0.0.1:${FALM}/st/s1`, response_url: `http://127.0.0.1:${FALM}/res/s1` }); }
     return send({ request_id: "r1", status_url: `http://127.0.0.1:${FALM}/st/r1`, response_url: `http://127.0.0.1:${FALM}/res/r1` }); }
   if (req.url === "/st/r1") { falPolls++; return send({ status: falPolls < 2 ? "IN_PROGRESS" : "COMPLETED" }); }
   if (req.url === "/res/r1") return send({ video: { url: `http://127.0.0.1:${FALM}/v.mp4` } });
   if (req.url === "/st/s1") return send({ status: "COMPLETED" });
+  if (req.url === "/st/a1") return send({ status: "COMPLETED" });
+  if (req.url === "/res/a1") return send({ audio: [{ url: `http://127.0.0.1:${FALM}/a.mp3` }] });
+  if (req.url === "/a.mp3") { res.writeHead(200, { "content-type": "audio/mpeg" }); return res.end(Buffer.alloc(4000, 3)); }
   if (req.url === "/res/s1") return send({ images: [{ url: `http://127.0.0.1:${FALM}/s0.jpg` }, { url: `http://127.0.0.1:${FALM}/s1.jpg` }, { url: `http://127.0.0.1:${FALM}/s2.jpg` }] });
   if (/^\/s[0-2]\.jpg$/.test(req.url)) { res.writeHead(200, { "content-type": "image/jpeg" }); return res.end(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(6000, req.url.charCodeAt(2))])); }
   if (req.url === "/v.mp4") { res.writeHead(200, { "content-type": "video/mp4" }); return res.end(Buffer.alloc(50000, 7)); }
@@ -395,6 +399,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
 {
   const h = await (await fetch(`http://127.0.0.1:${Gp}/api/health`)).json();
   check("Clips: health reports AI motion and 3D depth", h.clips === true && h.depth === true && /kling/.test(h.clipModel), JSON.stringify(h));
+  check("Effects: health lists the effects, the ambience beds and clip sound", h.effects?.list?.dog?.kind === "add" && h.effects.list.waves?.where === "ext" && /v3\/pro/.test(h.effects.model) && h.ambience?.ocean === "Ocean waves" && h.clipSound === true, JSON.stringify(h.effects).slice(0, 160));
   const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
   await signIn(Gp); await signIn(Gp, "agent@test.com", "u");
   const none = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
@@ -559,6 +564,33 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const inP = falCalls[0]?.body || {}, exP = falCalls[1]?.body || {};
   check("Clips: trees and sky move outdoors, never in rooms", !/trees|Clouds/.test(inP.prompt || "") && /fan blades/.test(inP.prompt || "") && /hanging into view/.test(inP.negative_prompt || "")
     && /trees already in the scene sway/.test(exP.prompt || "") && /Clouds drift/.test(exP.prompt || "") && !/foliage/.test(exP.negative_prompt || ""), (inP.prompt || "").slice(0, 80));
+  // effects the agent picks per photo (boats, a dog on the lawn, waves) and each clip's own sound
+  falCalls.length = 0;
+  await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", effects: ["waves", "boat", "fan", "rocket"] }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", effects: ["dog", "people", "clouds"] }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", effects: ["dog", "waves", "fire"] }, { headers: {} });
+  await new Promise(r => setTimeout(r, 300));
+  const fx1 = falCalls[0]?.body || {}, fx2 = falCalls[1]?.body || {}, fx3 = falCalls[2]?.body || {};
+  check("Effects: picked effects lead the prompt, on the effects model; unknown or indoor-only ones are dropped outdoors",
+    /^Ocean waves roll in/.test(fx1.prompt || "") && /boat already on the water drifts/.test(fx1.prompt || "") && !/ceiling fan blades spin/.test(fx1.prompt || "") && !/rocket/.test(fx1.prompt || "")
+    && /nothing new appears/.test(fx1.prompt || "") && /kling-video\/v3\/pro/.test(falCalls[0]?.path || "") && !!fx1.start_image_url && fx1.generate_audio === false, `${falCalls[0]?.path} ${(fx1.prompt || "").slice(0, 120)}`);
+  check("Effects: one added thing per shot (the dog), and the avoid list stops fighting it",
+    /golden retriever/.test(fx2.prompt || "") && !/couple walks/.test(fx2.prompt || "") && /Clouds drift|clouds drift/.test(fx2.prompt || "") && /Apart from the dog, nothing new appears/.test(fx2.prompt || "")
+    && !/\bpets\b/.test(fx2.negative_prompt || "") && /\bpeople\b/.test(fx2.negative_prompt || "") && /extra legs/.test(fx2.negative_prompt || "") && /cut off/.test(fx2.negative_prompt || ""), (fx2.negative_prompt || "").slice(0, 200));
+  check("Effects: outdoor effects never run in a room; an indoor fire still flickers",
+    !/golden retriever|waves roll/i.test(fx3.prompt || "") && /flames flicker/.test(fx3.prompt || "") && /\bpets\b/.test(fx3.negative_prompt || "") && !/fire, flames, fireplace/.test(fx3.negative_prompt || ""), (fx3.prompt || "").slice(0, 120));
+  falCalls.length = 0;
+  const snd = await (await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", effects: ["waves"], sound: true }, { headers: {} })).json();
+  let ss; for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 100)); ss = await (await api(Gp, `/api/clips/${snd.id}`)).json(); if (ss.status === "failed" || ss.sound === "done" || ss.sound === "failed") break; }
+  const mc = falCalls.find(c => /mirelo-ai/.test(c.path))?.body || {};
+  const sf = await api(Gp, `/api/clips/${snd.id}/sound`);
+  const sfOther = await api(Gp, `/api/clips/${snd.id}/sound`, undefined, { as: "u" });
+  check("Clip sound: made from the finished clip, one take, no music or voices, served to its owner only",
+    ss.status === "done" && ss.sound === "done" && /\/v\.mp4$/.test(mc.video_url || "") && mc.num_samples === 1 && /ocean waves/i.test(mc.text_prompt || "") && /music/.test(mc.negative_prompt || "") && /voices/.test(mc.negative_prompt || "")
+    && sf.status === 200 && sf.headers.get("content-type") === "audio/mpeg" && (await sf.arrayBuffer()).byteLength === 4000 && sfOther.status === 404, JSON.stringify(ss) + " " + sf.status + " " + sfOther.status);
+  const noSnd = await (await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan" }, { headers: {} })).json();
+  let ns; for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 100)); ns = await (await api(Gp, `/api/clips/${noSnd.id}`)).json(); if (ns.status === "done" || ns.status === "failed") break; }
+  check("Clip sound: only when the Studio asks for it", ns.status === "done" && ns.sound === null, JSON.stringify(ns));
   falCalls.length = 0;
   await api(Gp, "/api/clips", { image: jpg, kind: "biz:restaurant", move: "slide", movers: "Steam rises from the pizza." }, { headers: {} });
   await api(Gp, "/api/clips", { image: jpg, kind: "biz:nothing", move: "slide" }, { headers: {} });

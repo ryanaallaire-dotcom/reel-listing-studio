@@ -18,7 +18,8 @@ import { bizExampleUrl, bizExamplesPublic } from "./lib/biz-examples.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
-import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
+import { EFFECTS, AMBIENCE } from "./lib/effects.js";
+import { startClip, clipStatus, clipVideo, clipSound, clipsEnabled, clipModel, clipSource, premiumEnabled, clipSoundEnabled, effectModel } from "./lib/clips.js";
 import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
@@ -453,7 +454,7 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && u.pathname === "/api/health") {
       return json(res, 200, { emailOn: emailEnabled(), publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, "") || null, ok: true, service: "reel-listing", import: true, provider: providerInfo() || "none", keyRequired: false, accounts: true, accountsSaved: acct.dbPersistent(), payments: paypalEnabled(), ai: aiEnabled(),
-        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
+        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, effects: clipsEnabled() ? { model: effectModel(), list: Object.fromEntries(Object.entries(EFFECTS).map(([k, v]) => [k, { label: v.label, kind: v.kind, where: v.where }])) } : null, clipSound: clipSoundEnabled(), ambience: Object.fromEntries(Object.entries(AMBIENCE).map(([k, v]) => [k, v.label])), maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
         staging: stagingEnabled() ? { styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.name])), rooms: Object.fromEntries(Object.entries(ROOMS).map(([k, v]) => [k, v.name])) } : null });
     }
     if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/api/clip-src/")) {      // the photo fal downloads; unguessable, expires in 30 min
@@ -510,8 +511,9 @@ export const server = http.createServer(async (req, res) => {
         catch (e) { acct.refund(user.id, charge, "clip_refund", "start-" + crypto.randomUUID()); throw e; }
         return json(res, 200, { id, credits: acct.publicUser(acct.getUser(user.id)).credits });
       }
-      const m = u.pathname.match(/^\/api\/clips\/([0-9a-f-]{36})(\/video)?$/);
+      const m = u.pathname.match(/^\/api\/clips\/([0-9a-f-]{36})(\/video|\/sound)?$/);
       if (req.method === "GET" && m) {
+        if (m[2] === "/sound") { const a = clipSound(m[1], owner); res.writeHead(200, { "content-type": "audio/mpeg", "content-length": a.size, "cache-control": "no-store" }); return fs.createReadStream(a.file).pipe(res); }
         if (m[2]) { const v = clipVideo(m[1], owner); res.writeHead(200, { "content-type": "video/mp4", "content-length": v.size, "cache-control": "no-store" }); return fs.createReadStream(v.file).pipe(res); }
         return json(res, 200, clipStatus(m[1], owner));
       }
