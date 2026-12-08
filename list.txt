@@ -1,44 +1,20 @@
-restaurant-0.mp4 https://v3b.fal.media/files/b/0ab3c3bd/jX-dSP_da-jOKj_YQ5Pvm_bY9bHy8V.mp4 small
 restaurant-1.mp4 https://v3b.fal.media/files/b/0ab3c3b8/OCy33aYBIAGzoYoejyYKP_EgUhnENM.mp4 small
-restaurant-2.mp4 https://v3b.fal.media/files/b/0ab5200b/2aCZil-TkzDjqXybIkOFs_b4ZkQm1S.mp4 small
 restaurant-3.mp4 https://v3b.fal.media/files/b/0ab3c3b3/bGq5W6a-rwYYYlYjdDAQY_VGqCGBI8.mp4 small
-bakery-0.mp4 https://v3b.fal.media/files/b/0ab3c3ae/xfsyhlea22JglM67jaI30_lsMDfqag.mp4 small
 bakery-1.mp4 https://v3b.fal.media/files/b/0ab3c3bd/syxEA5fkISM59BoVTder2_output.mp4 small
-bakery-2.mp4 https://v3b.fal.media/files/b/0ab3c3af/JFuHZghRUiBO1Syu5Glyl_7VFgqg3L.mp4 small
 bakery-3.mp4 https://v3b.fal.media/files/b/0ab3c3af/2aZtUBzZLrLfThbXFoWyO_hh05DPNk.mp4 small
-barber-0.mp4 https://v3b.fal.media/files/b/0ab3c3b2/4He8AWrOvyrrqyA11qvPp_kXIA3dst.mp4 small
 barber-1.mp4 https://v3b.fal.media/files/b/0ab3c3b0/PNK1yF5M2xPu_WDsCEtyX_PjE7NJBu.mp4 small
-barber-2.mp4 https://v3b.fal.media/files/b/0ab3c3bb/e_1z9bNtKdK7x32Zf_WwT_ZmEmcJvI.mp4 small
 barber-3.mp4 https://v3b.fal.media/files/b/0ab3c3af/AAB2_PyhdozNl0OqgGUEz_XKcVErV8.mp4 small
-salon-0.mp4 https://v3b.fal.media/files/b/0ab3c3af/HJZ_2VY2DNW2eFS9riN2s_O6jIv3CV.mp4 small
 salon-1.mp4 https://v3b.fal.media/files/b/0ab3c3af/R46fZ6fYCkgmkiS0e0xEx_iuRTunTV.mp4 small
-salon-2.mp4 https://v3b.fal.media/files/b/0ab3c3ad/Gw5Ghn9y1PJG1bdhMJwn3_4YYMddt0.mp4 small
 salon-3.mp4 https://v3b.fal.media/files/b/0ab3c3af/8XVHiB6M4uVxRAtXKVrKU_GU3ilrt8.mp4 small
-nails-0.mp4 https://v3b.fal.media/files/b/0ab3c3b9/pSUVqOPvgOadHzzrdCtpi_EEOrsQXL.mp4 small
 nails-1.mp4 https://v3b.fal.media/files/b/0ab3c3c0/VFTKcmDot6nKN3GTdS1W0_yGBGpoGs.mp4 small
-nails-2.mp4 https://v3b.fal.media/files/b/0ab3c3be/1VFcX40LuzQvTtLDMX4i5_4VlIVWGw.mp4 small
 nails-3.mp4 https://v3b.fal.media/files/b/0ab3c3bd/MXAsLDZnAeh1nnmpzai32_z3kWbtpE.mp4 small
-roofing-0.mp4 https://v3b.fal.media/files/b/0ab3c3b7/APdq1i7bOVp7YcI34vHX4_MEtCyHyL.mp4 small
 roofing-1.mp4 https://v3b.fal.media/files/b/0ab3c3be/G_8nq_S1gGqySXiFr-DTI_CPMdyUaq.mp4 small
-roofing-2.mp4 https://v3b.fal.media/files/b/0ab3c3af/8R20FuKvbGYIYCulDz9c0_Cvtxzas2.mp4 small
 roofing-3.mp4 https://v3b.fal.media/files/b/0ab3c3b1/w-iB28bCkXiXD1JTonyRl_qQqY95ym.mp4 small
-detailing-0.mp4 https://v3b.fal.media/files/b/0ab3c3c6/m7jAjEbgx65zHc0bttaO7_TZO9Hu6R.mp4 small
 detailing-1.mp4 https://v3b.fal.media/files/b/0ab3c3be/C4MBlG7lHW1tFueyIiYLU_wBcwPL5m.mp4 small
-detailing-2.mp4 https://v3b.fal.media/files/b/0ab3c3c5/DQGy2j1gUEgZAPU4nJp-v_zdvyCQfY.mp4 small
 detailing-3.mp4 https://v3b.fal.media/files/b/0ab3c3c4/DT8jCiXDwG7-NLTQVn8x9_jFAviU6j.mp4 small
-landscaping-0.mp4 https://v3b.fal.media/files/b/0ab3c3c4/Cjdbm4Kzdc6jbE1qQV3oI_DqsuWXIr.mp4 small
 landscaping-1.mp4 https://v3b.fal.media/files/b/0ab3c3c4/Pn83-JUtGvH4Zqx5yQfP4_uf3drulr.mp4 small
-landscaping-2.mp4 https://v3b.fal.media/files/b/0ab3c3bd/vj17_P0d_X5X7rwmF9GEA_v1rmGHFe.mp4 small
 landscaping-3.mp4 https://v3b.fal.media/files/b/0ab3c3be/5xEfQ9PHOl5jNL_wXRxzL_hpcclb2N.mp4 small
-gym-0.mp4 https://v3b.fal.media/files/b/0ab5201c/24sC5wrR_DIqLX9QMFBZN_zzCPXCNS.mp4 small
 gym-1.mp4 https://v3b.fal.media/files/b/0ab3c3c0/8lardzLRXeLYomo1-r71P_D8RC25b9.mp4 small
-gym-2.mp4 https://v3b.fal.media/files/b/0ab5200d/cC-IgYJWQ3GcLutOd8rS7_jA7qtMGr.mp4 small
 gym-3.mp4 https://v3b.fal.media/files/b/0ab52008/v-PZTY3KwLjWeu5ZWrRn2_O107Ch6S.mp4 small
-medspa-0.mp4 https://v3b.fal.media/files/b/0ab3c3ce/ltM8oNrZCY5y87fiFT9IQ_output.mp4 small
 medspa-1.mp4 https://v3b.fal.media/files/b/0ab3c3c1/SNHijCwp8klSteSiue0D1_WAUEXU7r.mp4 small
-medspa-2.mp4 https://v3b.fal.media/files/b/0ab3c3cc/gBeTIegKcMVkI0XVyX08L_7ZVkwRkN.mp4 small
 medspa-3.mp4 https://v3b.fal.media/files/b/0ab3c3ca/eJuow82HtUi3qV2_eCn_v_pq5BE1u6.mp4 small
-salon-3.jpg https://v3b.fal.media/files/b/0ab3c36e/awwK5Qm3BkVo7BldBbSdY_c3836fef536e46d6bcb8e5c8b3a27737.jpg
-barber-2.jpg https://v3b.fal.media/files/b/0ab3c36e/krSYPdXYXRD96uzS7GcZF_4101ad733ee34c9f828ae94ba9594a1b.jpg
-medspa-2.jpg https://v3b.fal.media/files/b/0ab3c36f/R9ZW014gwNWM-9eOIPb_Q_470c7bf7ea77453b9d538b704447c5d2.jpg
-detailing-0.jpg https://v3b.fal.media/files/b/0ab3c36f/fMT1S8RhfVcTWryxjZYv4_933ed2217bdb479f8e8894167ce145c3.jpg

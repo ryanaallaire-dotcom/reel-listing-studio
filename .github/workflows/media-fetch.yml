@@ -26,7 +26,7 @@ jobs:
           while read n url mode; do
             [ "$mode" = "small" ] || continue
             [ -f "out/files/$n" ] || continue
-            ffmpeg -v error -y -i "out/files/$n" -vf "scale=540:-2:flags=lanczos" -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -an "out/files/s-$n" && rm "out/files/$n"
+            ffmpeg -nostdin -v error -y -i "out/files/$n" -vf "scale=540:-2:flags=lanczos" -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -an "out/files/s-$n" && rm "out/files/$n"
           done < list.txt
           ls -la out/files
       - if: always()
