@@ -137,6 +137,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .ph-moves .lbl{font-size:11px;color:var(--muted);width:100%}
 .ph-moves button{flex:1;background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 6px;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.2;white-space:nowrap}
 .ph-moves button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ph-moves .fx-sub{font-size:10.5px;color:var(--faint);width:100%;margin-top:2px;letter-spacing:.03em;text-transform:uppercase}
+.ph-moves button.add{border-style:dashed}
+.ph-moves button.add[aria-pressed="true"]{border-style:solid}
+.ph-moves .fx-note{font-size:11.5px;color:var(--muted);width:100%;line-height:1.35}
+.ph-moves .ph-amb{width:100%;font-size:12px;padding:4px 6px;border-radius:7px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)}
+.audio-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.audio-box .f{min-width:0}
+.vol{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.vol input[type=range]{width:100%;accent-color:var(--brand)}
+.audio-box select{width:100%}
+.audio-box.muted .f:not(.mute-f){opacity:.45}
+.ph-badge.fxadd{background:#7c3aed;color:#fff}
 .ph-moves .remake{flex-basis:100%;border-radius:7px;color:var(--fg);border-color:var(--accent)}
 .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel-2) 50%,transparent)}
 .empty svg{width:64px;height:52px;color:var(--accent)}
@@ -824,7 +836,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <div class="f"><span>Frame rate</span><div class="seg" role="group" aria-label="Frame rate" id="fpsSeg"><button data-v="30">30 fps</button><button data-v="60">60 fps</button></div></div>
         <label class="f"><span>Accent</span><span class="row" style="gap:6px"><input type="color" id="accent"><button class="btn sm" id="accentReset">Style default</button></span></label>
       </div>
-      <div class="opt-row">
+      <div class="audio-box" id="audioBox" aria-label="Audio settings">
         <div class="f"><span>Music</span>
           <div class="row" style="gap:8px">
             <div class="seg" role="group" aria-label="Music" id="musicSeg"><button data-v="score">Original score</button><button data-v="track">My track</button><button data-v="off">Off</button></div>
@@ -832,10 +844,23 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <input type="file" id="trackFile" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
             <span class="small" id="trackName"></span>
           </div>
+          <label class="vol"><span>Music volume · <b id="volMusicV"></b></span><input type="range" id="volMusic" min="0" max="100" step="1" aria-label="Music volume"></label>
+        </div>
+        <div class="f"><span>Ambient sound</span>
+          <select id="amb" aria-label="Ambient sound"><option value="auto">Auto: matches each shot</option></select>
+          <label class="vol"><span>Ambience volume · <b id="volAmbV"></b></span><input type="range" id="volAmb" min="0" max="100" step="1" aria-label="Ambience volume"></label>
+          <label class="toggle" style="margin-top:8px;font-size:13.5px"><input type="checkbox" id="optClipSound"> Real sound on moving shots (waves, crackle)</label>
+        </div>
+        <div class="f"><span>Sound effects</span>
+          <label class="toggle"><input type="checkbox" id="optSfx"> Transition whooshes &amp; hits</label>
+          <label class="vol"><span>Effects volume · <b id="volSfxV"></b></span><input type="range" id="volSfx" min="0" max="100" step="1" aria-label="Sound effects volume"></label>
+        </div>
+        <div class="f mute-f"><span>All audio</span>
+          <label class="toggle"><input type="checkbox" id="optMute"> Mute the video (no sound at all)</label>
+          <button class="btn sm" id="hearIt" type="button" style="margin-top:10px">▶ Hear it from the start</button>
         </div>
       </div>
       <div class="opt-row" style="margin-top:14px">
-        <label class="toggle"><input type="checkbox" id="optSfx"> Transition sound design</label>
         <label class="toggle"><input type="checkbox" id="optStats"> Stats card</label>
         <label class="toggle"><input type="checkbox" id="optPrice"> Show price</label>
         <label class="toggle"><input type="checkbox" id="optBars"> Cinema bars (16:9)</label>
@@ -973,12 +998,15 @@ const PREVIEW_SCALE=isPhone?.5:1;          // phones preview at half resolution;
 const MAX_PHOTOS=300, MAX_ZIP=2.5e9;
 // how many photos a video can use: 12 is the standard size; AI motion costs 1 credit per shot, so bigger videos use more credits
 const PHOTO_SIZES=[8,10,12,15,20,24,30,36,40];
+// ambient sound beds (files in /media/amb/<key>.mp3, seamless loops); labels match lib/effects.js AMBIENCE
+const AMB={ocean:"Ocean waves",lake:"Lake shore",birds:"Morning birds",wind:"Breeze",fire:"Crackling fire",rain:"Soft rain",fountain:"Fountain",city:"City evening",crowd:"Open house crowd",room:"Quiet room"};
+const AMB_KEYS=Object.keys(AMB);
 
 /* ---------- state ---------- */
 const S={
   photos:[], head:null, sampleDetails:!RBS, raw:[], left:[], track:null, trackName:"",
   d:{...(RBS?BIZ_D:SAMPLE_D)},
-  o:{target:"social", brand:"branded", brandEvery:true, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, clips:99}
+  o:{target:"social", brand:"branded", brandEvery:true, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, clips:99, volMusic:80, volAmb:55, volSfx:70, amb:"auto", clipSound:true, mute:false}
 };
 try{
   const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
@@ -989,10 +1017,11 @@ try{
     S.o.autoRender=true; if(!saved.o||!saved.o.v9){ if(S.o.clips>0) S.o.clips=99; } if(!saved.o||!saved.o.target) applyTarget(S.o.brand==="mls"?"mls":S.o.fmt==="16:9"?"youtube":"social"); S.sampleDetails=!!saved.sample; if(typeof saved.paste==="string") S.pasteDraft=saved.paste.slice(0,40000); }
 }catch(e){}
 (function validateSaved(){
-  const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
+  const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true,volMusic:80,volAmb:55,volSfx:70,amb:"auto",clipSound:true,mute:false};
   const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","track","off"].includes(v), enh:v=>["off","natural","punchy"].includes(v),
     grade:v=>v===""||v in GRADES, count:v=>PHOTO_SIZES.includes(v), dur:v=>typeof v==="number"&&v>=1.4&&v<=5, accent:v=>v===null||/^#[0-9a-f]{6}$/i.test(v),
-    stats:v=>typeof v==="boolean", price:v=>typeof v==="boolean", autoRender:v=>typeof v==="boolean", bars:v=>typeof v==="boolean", sfx:v=>typeof v==="boolean"};
+    stats:v=>typeof v==="boolean", price:v=>typeof v==="boolean", autoRender:v=>typeof v==="boolean", bars:v=>typeof v==="boolean", sfx:v=>typeof v==="boolean",
+    volMusic:v=>Number.isInteger(v)&&v>=0&&v<=100, volAmb:v=>Number.isInteger(v)&&v>=0&&v<=100, volSfx:v=>Number.isInteger(v)&&v>=0&&v<=100, amb:v=>v==="auto"||v==="off"||AMB_KEYS.includes(v), clipSound:v=>typeof v==="boolean", mute:v=>typeof v==="boolean"};
   for(const k in def){ if(!ok[k](S.o[k])) S.o[k]=def[k]; }
   for(const k in EMPTY_D){ if(k==="eho") S.d.eho=S.d.eho!==false; else S.d[k]=typeof S.d[k]==="string"?S.d[k].slice(0,500):""; }
   if(!STATUS[S.d.type]) S.d.type="sale";
@@ -1010,7 +1039,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),fx:p.fx||[],fxAdded:!!p.fxAdded,amb:p.amb||"",sound:p.soundBlob||null}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",effects:Array.isArray(p.effects)?p.effects:null,scene:p.scene||[],amb:p.amb||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -1551,10 +1580,12 @@ async function vsZip(){
 }
 $("#stageZip").onclick=vsZip;
 // the disclosure in the video itself, on every staged shot (also in the MLS version)
+// the same pill says "Digitally enhanced" on a shot with something added (a dog, a passing boat)
+const shotLabel=img=>!img?"":vsIs(img)?"VIRTUALLY STAGED":img.fxAdded?"DIGITALLY ENHANCED":"";
 function vsLabel(A,B,tr,m0){
-  const a=A&&vsIs(A.img)?(tr?1-m0:1):0, b=tr&&B&&vsIs(B.img)?m0:0, al=Math.max(a,b); if(al<=.01) return;
+  const la=A&&shotLabel(A.img), lb=tr&&B&&shotLabel(B.img), a=la?(tr?1-m0:1):0, b=lb?m0:0, al=Math.max(a,b); if(al<=.01) return;
   ctx.save(); ctx.globalAlpha=al; font(700,19*u,BODY); setLS(2.5*u);
-  const txt="VIRTUALLY STAGED", tw=ctx.measureText(txt).width, bh=40*u, bw=tw+30*u, x=W-pad-bw;
+  const txt=b>a?lb:la, tw=ctx.measureText(txt).width, bh=40*u, bw=tw+30*u, x=W-pad-bw;
   const y=S.o.tpl==="bold"?pad*.6+22*u:pad*.7+(S.o.bars&&W>H?(H-W/2.39)/2:0);
   ctx.fillStyle="rgba(10,10,14,.62)"; ctx.beginPath(); ctx.roundRect(x,y,bw,bh,bh/2); ctx.fill();
   ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(txt,x+15*u,y+bh/2+1*u);
@@ -1846,8 +1877,10 @@ const openHouseOn=()=>D().openHouse && /open house|coming soon/i.test(D().status
 let SEGS=[], TOTAL=10, FIT_PACE=null;
 const REEL_MAX=178;   // Instagram Reels and YouTube Shorts take up to 3:00
 const SHOT_NAMES={rpan:"Pan",rtilt:"Tilt up",rdiag:"Pan and tilt",truck:"Side glide",glide:"Walk forward",arc:"Arc",tilt:"Tilt up",reveal:"Reveal",macro:"Close glide",footage:"Video clip",walkIn:"Walk-in",pan:"Pan",detail:"Detail",pullBack:"Pull back",slide:"Slider",orbit:"Orbit",dollyIn:"Dolly in",dollyOut:"Dolly out",crane:"Crane up",craneDown:"Crane down",push:"Push + focus",drift:"Drift"};
+// an MLS video shows the home as it is: a shot with something added goes back to its photo (or out, if the photo is gone)
+const mlsSafe=ps=>mls()?ps.map(p=>p&&p.fxAdded?(p.srcPhoto||null):p).filter(Boolean):ps;
 function build(fitPace){
-  const t=T(), P=S.photos, beat=60/t.bpm, segs=[]; let at=0;
+  const t=T(), P=mlsSafe(S.photos), beat=60/t.bpm, segs=[]; let at=0;
   if(!fitPace) FIT_PACE=null;
   if(!P.length){ SEGS=[]; TOTAL=0; syncLenNote(); return; }
   const pk=fitPace||effPace();
@@ -2316,6 +2349,13 @@ function buildAudio(ac,dest,fromT,offline){
   const lim=ac.createDynamicsCompressor(); lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.002; lim.release.value=.08;
   const outG=ac.createGain(); outG.gain.value=.82;
   master.connect(comp); comp.connect(outG); outG.connect(lim); lim.connect(dest);
+  // three volume knobs the agent controls: music, natural sound (ambience + each clip's own sound), transition effects
+  const vol=k=>{ const v=(S.o[k]??70)/100; return v*v*1.6; };      // perceptual curve; 80% is about where the old mix sat
+  const musicG=ac.createGain(); musicG.gain.value=vol("volMusic"); musicG.connect(master);
+  const sfxG=ac.createGain(); sfxG.gain.value=vol("volSfx"); sfxG.connect(master);
+  // natural sound skips the music compressor (it would pump the waves with every kick) and meets the music at the limiter
+  const natG=ac.createGain(); natG.gain.value=vol("volAmb")*1.1; natG.connect(lim);
+  natG.gain.setValueAtTime(natG.gain.value,Math.max(now+.3,at(end-1.6))); natG.gain.linearRampToValueAtTime(.0001,Math.max(now+.35,at(end)));
   master.gain.setValueAtTime(fromT>0?0:1,now); if(fromT>0) master.gain.linearRampToValueAtTime(1,now+.25);
   master.gain.setValueAtTime(1,Math.max(now+.3,at(end-2.2))); master.gain.linearRampToValueAtTime(.0001,Math.max(now+.35,at(end)));
   const rev=ac.createConvolver(); rev.buffer=fx.ir; const revG=ac.createGain(); revG.gain.value=.5; rev.connect(revG); revG.connect(master);
@@ -2323,9 +2363,10 @@ function buildAudio(ac,dest,fromT,offline){
   const dly=ac.createDelay(2), fb=ac.createGain(), dlf=ac.createBiquadFilter(), dlyOut=ac.createGain();
   dly.delayTime.value=beat*.75; dlf.type="lowpass"; dlf.frequency.value=2600; fb.gain.value=.34; dlyOut.gain.value=.45;
   dly.connect(dlf); dlf.connect(fb); fb.connect(dly); dlf.connect(dlyOut); dlyOut.connect(master); dlyOut.connect(rev);
-  const duck=ac.createGain(); duck.connect(master);
-  const route=(node,dry,wet=0,dl=0,target=master)=>{ const g=ac.createGain(); g.gain.value=dry; node.connect(g); g.connect(target);
-    if(wet){ const r=ac.createGain(); r.gain.value=wet; node.connect(r); r.connect(rev); } if(dl){ const d=ac.createGain(); d.gain.value=dl; node.connect(d); d.connect(dly); } };
+  const duck=ac.createGain(); duck.connect(musicG);
+  let bus=musicG, busV=musicG.gain.value;    // which knob a sound answers to (the reverb and echo sends follow it too)
+  const route=(node,dry,wet=0,dl=0,target=bus)=>{ const g=ac.createGain(); g.gain.value=dry; node.connect(g); g.connect(target===master?bus:target);
+    if(wet){ const r=ac.createGain(); r.gain.value=wet*busV; node.connect(r); r.connect(rev); } if(dl){ const d=ac.createGain(); d.gain.value=dl*busV; node.connect(d); d.connect(dly); } };
   const osc=(type,f,t0,t1)=>{ const o=ac.createOscillator(); o.type=type; o.frequency.value=f; o.start(t0); o.stop(t1); nodes.push(o); return o; };
   const noise=(t0,t1)=>{ const n=ac.createBufferSource(); n.buffer=fx.noise; n.loop=true; n.start(t0,Math.random()); n.stop(t1); nodes.push(n); return n; };
   const env=(t0,a,peak,dec,endT)=>{ const g=ac.createGain(); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(peak,t0+a); g.gain.exponentialRampToValueAtTime(.0008,endT||t0+a+dec); return g; };
@@ -2367,7 +2408,7 @@ function buildAudio(ac,dest,fromT,offline){
 
   const drop=SEGS[1]?SEGS[1].start:end;
   if(S.o.music==="track" && S.track){
-    const src=ac.createBufferSource(); src.buffer=S.track; const g=ac.createGain(); g.gain.value=.92; src.connect(g); g.connect(master);
+    const src=ac.createBufferSource(); src.buffer=S.track; const g=ac.createGain(); g.gain.value=.92; src.connect(g); g.connect(musicG);
     src.start(now,Math.min(fromT,Math.max(0,S.track.duration-.05))); src.stop(at(end)+.1); nodes.push(src);
   } else if(S.o.music==="score"){
     const SC=SCORE[tpl];
@@ -2396,7 +2437,7 @@ function buildAudio(ac,dest,fromT,offline){
       }
     }
   }
-  if(S.o.sfx){
+  if(S.o.sfx){ bus=sfxG; busV=sfxG.gain.value;
     const lvl={walk:.24,luxe:.09,bold:.28,stay:.11}[tpl];
     SEGS.slice(1).forEach(s=>{ const tr=s.tIn, c=s.start+tr.d*.5; if(!live(c)&&!(c>fromT)) return;
       if(tr.type===2||tr.type===3||tr.type===6) whoosh(at(c),Math.max(.6,tr.d*1.8),lvl,tr.dir);
@@ -2406,12 +2447,70 @@ function buildAudio(ac,dest,fromT,offline){
     if((tpl==="bold"||tpl==="walk") && drop>fromT){ riser(at(Math.max(0,drop-bar)),at(drop),.16); if(live(drop)) impact(at(drop+.02),.6); }
     const oc=SEGS.at(-1).start; if(live(oc+.3)) impact(at(oc+.3),.26);
   }
+  natural(ac,natG,{now,at,fromT,end,nodes});
   return ()=>{ try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0,ac.currentTime,.03); }catch(e){}
     setTimeout(()=>{ nodes.forEach(n=>{ try{n.stop();}catch(e){} }); try{lim.disconnect();}catch(e){} },250); };
 }
 let AC=null;
 function ensureAC(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000}); if(AC.state==="suspended") AC.resume(); return AC; }
-const audioOn=()=>S.o.music==="score"||(S.o.music==="track"&&S.track)||S.o.sfx;
+const audioOn=()=>!S.o.mute&&(S.o.music==="score"||(S.o.music==="track"&&S.track)||S.o.sfx||S.o.amb!=="off"||S.o.clipSound);
+
+/* ---------- natural sound: an ambience bed per shot + each moving shot's own sound ---------- */
+const AMB_BUF=new Map();      // key -> AudioBuffer | Promise | null (failed)
+function ambLoad(key){
+  if(AMB_BUF.has(key)){ const v=AMB_BUF.get(key); return v instanceof Promise?v:Promise.resolve(v); }
+  const pr=fetch(`/media/amb/${key}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new OfflineAudioContext(2,1,48000).decodeAudioData(b):null).catch(()=>null)
+    .then(buf=>{ AMB_BUF.set(key,buf); return buf; });
+  AMB_BUF.set(key,pr); return pr;
+}
+const ambReady=key=>{ const v=AMB_BUF.get(key); return v&&!(v instanceof Promise)?v:null; };
+// what a shot sounds like, from what it shows: the agent's pick for the shot, else the video's pick, else a match
+function ambFor(img){
+  if(S.o.amb==="off") return "";
+  const p=img&&img.aiClip&&img.srcPhoto?img.srcPhoto:img; if(!p) return "";
+  if(p.amb&&AMB_KEYS.includes(p.amb)) return p.amb;
+  if(img.amb&&AMB_KEYS.includes(img.amb)) return img.amb;
+  if(S.o.amb!=="auto") return S.o.amb;
+  if(RBS) return "";
+  const fx=[...(fxOf(p)||[]),...(img.fx||[])], sc=p.scene||[], L=p.live||[], cap=(p.caption||"")+" "+(p.movers||""), kind=p.kind||"int";
+  if(fx.includes("waves")||sc.includes("ocean")||/ocean|beach|gulf|surf/i.test(cap)) return "ocean";
+  if(fx.includes("boat")||fx.includes("boat_pass")||sc.includes("lake")||sc.includes("boat")||/lake|dock|pond|river|bay/i.test(cap)) return "lake";
+  if(fx.includes("fountain")||sc.includes("fountain")) return "fountain";
+  if(fx.includes("fire")||L.includes("fireplace")) return "fire";
+  if(kind==="ext") return "birds";
+  if(/view|balcony|penthouse|skyline/i.test(cap)&&sc.includes("city")) return "city";
+  return "room";
+}
+// start loading the beds this video will need (called on every build; cheap after the first time)
+function ambPrefetch(){ if(S.o.mute||S.o.amb==="off") return []; const keys=[...new Set(SEGS.filter(s=>s.type==="intro"||s.type==="photo").map(s=>ambFor(s.img)).filter(Boolean))]; return keys.map(ambLoad); }
+async function decodeClipSound(p){ try{ p.sound=await new OfflineAudioContext(2,1,48000).decodeAudioData(await p.soundBlob.arrayBuffer()); }catch(e){ p.sound=null; } }
+// Lay the beds under the shots (a run of shots with the same bed plays as one, crossfading at the changes) and each AI clip's own sound on top.
+function natural(ac,out,{now,at,fromT,end,nodes}){
+  const shots=SEGS.filter(s=>s.type==="intro"||s.type==="photo");
+  if(S.o.amb!=="off"&&shots.length){
+    const runs=[]; for(const s of shots){ const k=ambFor(s.img); const last=runs.at(-1);
+      if(last&&last.k===k&&Math.abs(last.e-s.start)<.6) last.e=s.start+s.dur; else runs.push({k,s:s.start,e:s.start+s.dur}); }
+    // the bed rides under the opening title and the closing card too
+    if(runs.length){ runs[0].s=0; runs.at(-1).e=end; }
+    for(const r of runs){ const buf=r.k&&ambReady(r.k); if(!buf) continue;
+      const xf=.7, t0=Math.max(r.s-xf/2,0), t1=Math.min(r.e+xf/2,end); if(t1<=fromT) continue;
+      const s0=Math.max(t0,fromT), src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
+      const g=ac.createGain(), lvl=r.k==="room"?.55:1;
+      g.gain.setValueAtTime(0,at(s0)); g.gain.linearRampToValueAtTime(lvl,at(Math.min(t1,s0+(s0===0?1.2:xf))));
+      g.gain.setValueAtTime(lvl,at(Math.max(s0+.01,t1-xf))); g.gain.linearRampToValueAtTime(0,at(t1));
+      src.connect(g); g.connect(out); const off=((r.s*7.3)%Math.max(1,buf.duration-1))+(s0-t0); src.start(at(s0),off%buf.duration); src.stop(at(t1)+.05); nodes.push(src); }
+  }
+  if(S.o.clipSound){
+    for(const s of shots){ const im=s.img; if(!im.isVideo||!im.sound) continue;
+      const t0=s.start-(s.tIn?s.tIn.d*.5:0), t1=s.start+s.dur+(s.outTr||0)*.5; if(t1<=fromT) continue;
+      const rate=clipRate(s), s0=Math.max(t0,fromT), off=Math.max(0,clipTime(s,Math.max(0,s0-s.start)));
+      if(off>=im.sound.duration-.05) continue;
+      const src=ac.createBufferSource(); src.buffer=im.sound; src.playbackRate.value=rate;
+      const g=ac.createGain(); g.gain.setValueAtTime(0,at(s0)); g.gain.linearRampToValueAtTime(.9,at(Math.min(t1,s0+.35)));
+      g.gain.setValueAtTime(.9,at(Math.max(s0+.36,t1-.45))); g.gain.linearRampToValueAtTime(0,at(t1));
+      src.connect(g); g.connect(out); src.start(at(s0),off); src.stop(at(t1)+.05); nodes.push(src); }
+  }
+}
 
 /* ---------- editor lock ---------- */
 let lockCount=0;
@@ -2446,7 +2545,7 @@ let playing=false, t0=0, raf=0, stopAudio=null, curT=2.2, busy=false;
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function syncTC(){ $("#tc").textContent=`${fmtT(curT)} / ${fmtT(TOTAL)}`; $("#scrub").max=TOTAL.toFixed(2); $("#scrub").value=curT; }
 function setPlayIcon(){ $("#playIcon").innerHTML=playing?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>':'<path d="M4 2.5v11l9-5.5z"/>'; $("#play").setAttribute("aria-label",playing?"Pause preview":"Play preview"); }
-function play(){ if(busy) return; if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo to preview."; return; } if(curT>=TOTAL-.05) curT=0; playing=true; t0=performance.now()-curT*1000;
+function play(){ if(busy) return; ambPrefetch(); if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo to preview."; return; } if(curT>=TOTAL-.05) curT=0; playing=true; t0=performance.now()-curT*1000;
   if(audioOn()){ try{ const ac=ensureAC(); stopAudio=buildAudio(ac,ac.destination,curT,false); }catch(e){ console.warn(e); } } setPlayIcon(); loop(); }
 function pause(){ playing=false; cancelAnimationFrame(raf); pauseClips(); if(stopAudio){stopAudio(); stopAudio=null;} setPlayIcon(); }
 function loop(){ if(!playing) return; curT=(performance.now()-t0)/1000; if(curT>=TOTAL){ curT=TOTAL; renderFrame(curT,1/120); syncTC(); pause(); return; } syncClipsLive(curT); renderFrame(curT,1/120); syncTC(); raf=requestAnimationFrame(loop); }
@@ -2454,6 +2553,52 @@ let pend=false;
 function refresh(){ build(); if(curT>TOTAL) curT=Math.min(2.2,TOTAL); if(playing||busy||pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; renderFrame(curT,1/120); syncTC(); }); }
 $("#play").onclick=()=>playing?pause():play();
 $("#scrub").oninput=e=>{ if(playing) pause(); curT=+e.target.value; showAt(curT); syncTC(); };
+
+/* ---------- effects: what comes alive in each shot ---------- */
+// chips that flip what the photo already shows (they drive the "live" list the motion check uses) ...
+const FX_LIVE={fan:"ceiling_fan",fire:"fireplace",water:"water",clouds:"sky",trees:"trees"};
+const SCENE_KEYS=["ocean","lake","boat","flag","fountain","city"];
+const FX_DEF={waves:{label:"Waves roll in",kind:"life",where:"ext"},boat:{label:"Boat moves",kind:"life",where:"ext"},flag:{label:"Flag waves",kind:"life",where:"ext"},fountain:{label:"Fountain flows",kind:"life",where:"ext"},
+  boat_pass:{label:"Boat glides by",kind:"add",where:"ext"},dog:{label:"Dog walks by",kind:"add",where:"ext"},people:{label:"People stroll",kind:"add",where:"ext"},birds:{label:"Birds fly over",kind:"add",where:"ext"}};
+const FX=()=>{ const L=IMPORT&&IMPORT.effects&&IMPORT.effects.list; if(!L) return FX_DEF; const o={}; for(const k in FX_DEF) if(L[k]) o[k]={...FX_DEF[k],...L[k]}; return o; };
+const sceneOf=(a,p)=>(p.kind||"int")==="ext"&&Array.isArray(a)?[...new Set(a.filter(x=>SCENE_KEYS.includes(x)))]:[];
+const fxClean=a=>Array.isArray(a)?[...new Set(a.filter(k=>k in FX_DEF))].slice(0,3):[];
+const fxAddedKey=a=>(a||[]).find(k=>FX_DEF[k]&&FX_DEF[k].kind==="add")||"";
+// what the agent picked for this shot, or (until they touch it) what the photo shows: the sea rolls in, the boat at the dock bobs
+function autoFx(p){ const sc=p.scene||[]; if((p.kind||"int")!=="ext") return [];
+  return ["ocean","boat","flag","fountain"].filter(k=>sc.includes(k)).map(k=>({ocean:"waves"}[k]||k)).slice(0,2); }
+const fxOf=p=>{ if(!p) return []; return Array.isArray(p.effects)?p.effects:autoFx(p); };
+// an added dog or boat never goes in an MLS video: the MLS shows the home as it is
+const fxSend=p=>fxOf(p).filter(k=>!(FX_DEF[k]&&FX_DEF[k].kind==="add"&&(S.o.target==="mls"||mls())));
+function fxPicker(p,base){
+  const mv=document.createElement("div"); mv.className="ph-moves";
+  const ext=(base.kind||"int")==="ext", WATER=["pool","water","hot_tub"], L=()=>base.live||[], F=fxOf(base), D=FX();
+  const liveOn=k=>k==="water"?L().some(x=>WATER.includes(x)):L().includes(FX_LIVE[k]);
+  const lifeKeys=ext?["water","waves","boat","clouds","trees","flag","fountain","fire"]:["fan","fire","water"];
+  const addKeys=ext&&!RBS?Object.keys(D).filter(k=>D[k].kind==="add"):[];
+  const lbl=k=>FX_LIVE[k]?{fan:"Fan spins",fire:"Fire flickers",water:"Water ripples",clouds:"Clouds drift",trees:"Trees sway"}[k]:(D[k]||FX_DEF[k]).label;
+  const btn=(k,on,add)=>`<button type="button" data-fx="${k}" class="${add?"add":""}" aria-pressed="${on}"${add&&S.o.target==="mls"?" disabled title=\"Not in MLS videos\"":""}>${add?"+ ":""}${lbl(k)}</button>`;
+  const amb=ambFor(base), ambSel=`<select class="ph-amb" aria-label="Ambient sound for this shot"><option value="">Sound: ${S.o.amb==="off"?"off":"auto ("+(AMB[amb]||"none")+")"}</option>${AMB_KEYS.map(k=>`<option value="${k}"${base.amb===k?" selected":""}>Sound: ${AMB[k]}</option>`).join("")}</select>`;
+  mv.innerHTML=`<span class="lbl">Effects (AI motion)</span>`+lifeKeys.map(k=>btn(k,FX_LIVE[k]?liveOn(k):F.includes(k),false)).join("")
+    +(addKeys.length?`<span class="fx-sub">Add life · social videos only</span>`+addKeys.map(k=>btn(k,F.includes(k),true)).join(""):"")
+    +(fxAddedKey(F)?`<span class="fx-note">Shows something the home doesn't have, so the shot is labeled \u201cDigitally enhanced\u201d and left out of MLS videos.</span>`:"")
+    +ambSel+`<button type="button" class="remake" data-fx="remake" hidden>Re-make this shot (1 AI credit)</button>`;
+  mv.querySelector(".ph-amb").onchange=e=>{ e.stopPropagation(); base.amb=e.target.value; if(p!==base) p.amb=base.amb; saveSession(); audioChanged(); };
+  mv.querySelectorAll("button[data-fx]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.fx;
+    if(k!=="remake"){
+      const on=b.getAttribute("aria-pressed")!=="true";
+      if(FX_LIVE[k]){ const key=FX_LIVE[k]; let Lv=L().filter(x=>k==="water"?!WATER.includes(x):x!==key);
+        if(on) Lv.push(k==="water"?(ext?(L().includes("hot_tub")?"hot_tub":"pool"):"hot_tub"):key); base.live=Lv; base.movers=""; base.userMoves=true; }
+      else { let E=[...fxOf(base)].filter(x=>x!==k); if(on){ if(FX_DEF[k].kind==="add") E=E.filter(x=>FX_DEF[x].kind!=="add"); E.push(k); } base.effects=fxClean(E); }
+      saveSession(); renderPhotos(); const nb=$("#photos").children[S.photos.indexOf(p)]; const rm=nb&&nb.querySelector(".remake"); if(rm) rm.hidden=false; return; }
+    if(building||busy) return; b.disabled=true; b.textContent="Re-making\u2026"; lock(true);
+    try{ const j=S.photos.indexOf(p); if(p!==base&&j>=0) S.photos[j]=base;
+      await makeClips(1,(d,n,note)=>activity("Re-making this shot\u2026",note?`Quality check: ${note}`:"Takes 1\u20135 minutes."),[base]);
+      renderReport(); build(); renderPhotos(); refresh(); await renderForTarget(false); }
+    finally{ lock(false); }
+  });
+  return mv;
+}
 
 /* ---------- photos UI ---------- */
 function renderPhotos(){
@@ -2464,32 +2609,14 @@ function renderPhotos(){
   const shotOf=p=>{ const s=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")); return s?SHOT_NAMES[s.move]:""; };
   S.photos.forEach((p,i)=>{
     const el=document.createElement("div"); el.className="ph"; el.draggable=true; const stg=vsIs(p);
-    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${stg?`<span class="ph-badge fx st">STAGED</span>`:p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}</div>
+    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${stg?`<span class="ph-badge fx st">STAGED</span>`:p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}${p.fxAdded?`<span class="ph-badge fxadd" style="top:56px">ENHANCED</span>`:""}</div>
       <div class="ph-body"><input type="text" id="cap-${p.id}" maxlength="40" placeholder="Room label" aria-label="Label for shot ${i+1}">
       <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed&&!stg?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
     el.querySelector("img").src=p.thumb; el.querySelector(".shot").textContent=shotOf(p); el.querySelector(".shot").hidden=!shotOf(p);
     const inp=el.querySelector("input"); inp.value=p.caption; inp.oninput=()=>{ p.caption=inp.value; p.userCap=!!inp.value.trim(); if(p.srcPhoto){ p.srcPhoto.caption=p.caption; p.srcPhoto.userCap=p.userCap; } refresh(); saveSession(); };   // the still photo under an AI clip keeps the same label
     // what really moves in this room: the client corrects the AI here (the label above is shown on the video)
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
-    if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
-      const mv=document.createElement("div"); mv.className="ph-moves";
-      const WATER=["pool","water","hot_tub"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
-      mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
-        +`<button type="button" class="remake" data-m="remake" hidden>Re-make this shot (1 AI credit)</button>`;
-      mv.querySelectorAll("button[data-m]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.m;
-        if(k!=="remake"){
-          let L=(base.live||[]).filter(x=>k==="water"?!WATER.includes(x):x!==k);
-          if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":"hot_tub"):k);
-          base.live=L; base.movers=""; base.userMoves=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
-          mv.querySelector(".remake").hidden=false; saveSession(); return; }
-        if(building||busy) return; b.disabled=true; b.textContent="Re-making\u2026"; lock(true);
-        try{ const j=S.photos.indexOf(p); if(p!==base&&j>=0) S.photos[j]=base;
-          await makeClips(1,(d,n,note)=>activity("Re-making this shot\u2026",note?`Quality check: ${note}`:"Takes 1\u20133 minutes."),[base]);
-          renderReport(); build(); renderPhotos(); refresh(); await renderForTarget(false); }
-        finally{ lock(false); }
-      });
-      el.querySelector(".ph-body").appendChild(mv);
-    }
+    if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips) el.querySelector(".ph-body").appendChild(fxPicker(p,base));
     if(stagingOn()&&!p.sample&&!(p.isVideo&&!p.aiClip)&&!p.vsClip&&(base.kind||"int")!=="ext"){
       const sb=document.createElement("button"); sb.type="button"; sb.className="ph-stage"+(stg?" on":"");
       const running=!!VS_RUN.get(vsKey({photo:base}));
@@ -3510,6 +3637,7 @@ function syncStyle(){
   $("#dur").value=S.o.dur; $("#durV").textContent=(+S.o.dur).toFixed(1)+"s";
   $("#accent").value=ACC(); $("#grade").value=S.o.grade||""; $("#frame").value=S.o.frame;
   $("#optStats").checked=S.o.stats; $("#optPrice").checked=S.o.price; $("#optSfx").checked=S.o.sfx; $("#optBars").checked=S.o.bars;
+  syncAudioUI();
   $("#count").value=String(S.o.count); $("#autoRender").checked=S.o.autoRender;
   $("#pickTrack").hidden=S.o.music!=="track"; $("#trackName").textContent=S.o.music==="track"?(S.trackName||"No file chosen"):"";
 }
@@ -3522,7 +3650,7 @@ function autoPaceCheck(){ if(S.o.pace!=="auto") return syncPaceHint(); const p=a
 const segBind=(id,key,cast=v=>v)=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o[key]=cast(b.dataset.v); syncStyle(); persist(); build(); renderPhotos(); refresh(); });
 segBind("fmtSeg","fmt"); segBind("fmtSeg2","fmt");
 ["paceSeg","paceSeg2"].forEach(id=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o.pace=b.dataset.v; S.o.dur=paceDur(S.o.tpl,effPace()); lastAutoPace=autoPace().pace; syncStyle(); persist(); build(); renderPhotos(); refresh(); })); segBind("clipSeg","clips",Number); segBind("motionSeg","motion"); segBind("fpsSeg","fps",Number);
-$$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music=b.dataset.v; syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
+$$("#musicSeg button").forEach(b=>b.onclick=()=>{ S.o.music=b.dataset.v; syncStyle(); audioChanged(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
 $("#pickTrack").onclick=()=>$("#trackFile").click();
 async function decodeTrack(blob){ const oac=new OfflineAudioContext(2,1,48000); return await oac.decodeAudioData(await blob.arrayBuffer()); }
 $("#trackFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
@@ -3534,7 +3662,25 @@ $("#accent").oninput=e=>{ S.o.accent=e.target.value; persist(); refresh(); };
 $("#accentReset").onclick=()=>{ S.o.accent=null; syncStyle(); persist(); refresh(); };
 $("#grade").onchange=e=>{ S.o.grade=e.target.value; persist(); refresh(); };
 $("#frame").onchange=e=>{ if(busy||building) return; S.o.frame=e.target.value; persist(); build(); refresh(); };
-[["optStats","stats"],["optPrice","price"],["optSfx","sfx"],["optBars","bars"]].forEach(([id,k])=>$("#"+id).onchange=e=>{ S.o[k]=e.target.checked; persist(); build(); refresh(); });
+[["optStats","stats"],["optPrice","price"],["optBars","bars"]].forEach(([id,k])=>$("#"+id).onchange=e=>{ S.o[k]=e.target.checked; persist(); build(); refresh(); });
+/* ---------- audio settings: every change is heard right away if the preview is playing ---------- */
+function syncAudioUI(){
+  const sel=$("#amb"); if(sel&&sel.options.length<3){ sel.innerHTML=`<option value="auto">Auto: matches each shot</option>`+AMB_KEYS.map(k=>`<option value="${k}">${AMB[k]} (whole video)</option>`).join("")+`<option value="off">Off</option>`; }
+  if(sel) sel.value=S.o.amb;
+  for(const [id,k] of [["volMusic","volMusic"],["volAmb","volAmb"],["volSfx","volSfx"]]){ $("#"+id).value=S.o[k]; $("#"+id+"V").textContent=S.o[k]+"%"; }
+  $("#optSfx").checked=S.o.sfx; $("#optClipSound").checked=S.o.clipSound; $("#optMute").checked=S.o.mute;
+  $("#volMusic").disabled=S.o.music==="off"; $("#volSfx").disabled=!S.o.sfx; $("#volAmb").disabled=S.o.amb==="off"&&!S.o.clipSound;
+  $("#audioBox").classList.toggle("muted",S.o.mute);
+}
+let audioRestartT=0;
+function audioChanged(){ persist(); syncAudioUI(); ambPrefetch(); clearTimeout(audioRestartT);
+  if(playing) audioRestartT=setTimeout(()=>{ if(!playing) return; if(stopAudio){ stopAudio(); stopAudio=null; } if(audioOn()){ try{ const ac=ensureAC(); stopAudio=buildAudio(ac,ac.destination,curT,false); }catch(e){} } },180); }
+for(const k of ["volMusic","volAmb","volSfx"]) $("#"+k).oninput=e=>{ S.o[k]=Math.round(+e.target.value); audioChanged(); };
+$("#amb").onchange=e=>{ S.o.amb=e.target.value; audioChanged(); renderPhotos(); };
+$("#optSfx").onchange=e=>{ S.o.sfx=e.target.checked; audioChanged(); };
+$("#optClipSound").onchange=e=>{ S.o.clipSound=e.target.checked; audioChanged(); };
+$("#optMute").onchange=e=>{ S.o.mute=e.target.checked; audioChanged(); if(S.o.mute&&playing&&stopAudio){ stopAudio(); stopAudio=null; } };
+$("#hearIt").onclick=async ()=>{ if(busy) return; if(playing) pause(); S.o.mute=false; syncAudioUI(); persist(); await Promise.race([Promise.all(ambPrefetch()),new Promise(r=>setTimeout(r,2500))]); curT=0; showAt(0); play(); };
 $("#count").onchange=e=>{ S.o.count=+e.target.value; persist(); updatePending(); syncCountNote(); syncClipNote(); };
 $("#autoRender").onchange=e=>{ S.o.autoRender=e.target.checked; persist(); };
 let fixing=false;
@@ -3582,7 +3728,7 @@ async function exportWebCodecs(onProg){ blackRun=0;
   const vcfg=await pickVideoCfg(fps); if(!vcfg||!window.Mp4Muxer) return null;
   let acfg=null, abuf=null;
   let audioFailed=false;
-  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ onProg(0,"Mixing the score…"); try{ abuf=await renderAudioOffline(); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
+  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ onProg(0,"Mixing the score…"); try{ await Promise.all(ambPrefetch()); abuf=await renderAudioOffline(); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
   const target=new Mp4Muxer.ArrayBufferTarget();
   const muxer=new Mp4Muxer.Muxer({target, video:{codec:vcfg.mux,width:W,height:H,frameRate:fps}, audio:acfg?{codec:acfg.mux,numberOfChannels:2,sampleRate:48000}:undefined, fastStart:"in-memory", firstTimestampBehavior:"offset"});
   let err=null;
@@ -3613,7 +3759,7 @@ async function exportRealtime(onProg){
   const types=[['video/mp4;codecs="avc1.640028,mp4a.40.2"',"mp4"],["video/mp4","mp4"],["video/webm;codecs=vp9,opus","webm"],["video/webm","webm"]].filter(([m])=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
   if(!types.length||!cv.captureStream) return null;
   const vs=cv.captureStream(S.o.fps); const tracks=[...vs.getVideoTracks()]; let stopA=null, dest=null;
-  if(audioOn()){ const ac=ensureAC(); dest=ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); }
+  if(audioOn()){ await Promise.all(ambPrefetch()); const ac=ensureAC(); dest=ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); }
   let rec=null, ext="mp4"; for(const [m,e] of types){ try{ rec=new MediaRecorder(new MediaStream(tracks),{mimeType:m,videoBitsPerSecond:14e6}); ext=e; break; }catch(err){} }
   if(!rec) return null;
   const chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); }; const done=new Promise(r=>rec.onstop=r);
@@ -3836,23 +3982,25 @@ async function doLabel(){
 3) Order them like a home tour film: strongest exterior hero first, then flow through living, kitchen, bedrooms and baths, best view or outdoor living near the end.
 4) For each photo, list which of these are clearly visible (only if you're sure): "ceiling_fan", "fireplace", "pool", "hot_tub", "faucet" (a kitchen or bathroom faucet clearly in view), "water" (lake, ocean, pond, fountain), "curtains", "trees" (trees or palms that are part of an outdoor scene), "sky".
 5) For each photo, write ONE short sentence (max 20 words) for a video animator saying exactly what visibly moves in real life and where it is, e.g. "The two white ceiling fans on the ceiling spin steadily." or "Flames flicker in the stone fireplace on the left." Only ceiling fans, fireplaces, pools, hot tubs and curtains (never faucets, sinks or running water); for outdoor photos also trees and clouds. Only list things you can clearly see in that photo; when unsure, leave it out. A ceiling light or lamp is not a ceiling fan, and a TV, heater, mirror reflection or rug is not a fireplace. Never mention trees seen through a window. Use "" if nothing moves.
-Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|"detail", ...],"live":[["ceiling_fan","fireplace"], ...],"movers":["sentence for photo 1", ...],"order":[photo numbers in recommended order]}`,{images:P.map(p=>p.aiBlob),modelTier:"default"});
+6) For each outdoor photo, list which of these are clearly in the scene (only if you're sure): "ocean" (sea or ocean with waves), "lake" (lake, river, bay or pond water), "boat" (a boat at a dock or on the water), "flag" (a flag on a pole), "fountain" (a running fountain), "city" (a city skyline). Indoor photos get [].
+Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|"detail", ...],"live":[["ceiling_fan","fireplace"], ...],"movers":["sentence for photo 1", ...],"scene":[["ocean","boat"], ...],"order":[photo numbers in recommended order]}`,{images:P.map(p=>p.aiBlob),modelTier:"default"});
     if(!r||typeof r!=="object"||Array.isArray(r)) throw {code:"invalid_json"};
     let used=0;
     if(Array.isArray(r.labels)) P.forEach((p,i)=>{ const l=aStr(r.labels[i],40); if(l){ if(!p.userCap) p.caption=l; used++; } });   // a label the agent typed stays
     if(Array.isArray(r.kinds)) P.forEach((p,i)=>{ const k=r.kinds[i]; if(["ext","int","detail"].includes(k)) p.kind=k; });
     if(Array.isArray(r.live)) P.forEach((p,i)=>{ const L=Array.isArray(r.live[i])?r.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; });
     if(Array.isArray(r.movers)) P.forEach((p,i)=>{ p.movers=cleanMovers(r.movers[i]); });
+    if(Array.isArray(r.scene)) P.forEach((p,i)=>{ p.scene=sceneOf(r.scene[i],p); });
     if(!used && !Array.isArray(r.order)) throw {code:"invalid_json"};
     if(Array.isArray(r.order)&&!BUILD_USER_ORDER){ const idx=r.order.map(n=>Math.round(+n)-1).filter((n,i,a)=>n>=0&&n<P.length&&a.indexOf(n)===i);
       if(idx.length){ const used=new Set(idx); const ordered=[...idx.map(i=>P[i]),...P.filter((_,i)=>!used.has(i))]; S.photos=[...ordered,...S.photos.slice(P.length)]; } }
     const restP=S.photos.filter(p=>!P.includes(p)&&!p.isVideo&&!p.sample);
     for(let k=0;k<restP.length;k+=max){ const B=restP.slice(k,k+max); st.textContent=`Labeling more photos: ${Math.min(k+max,restP.length)} of ${restP.length}\u2026`;
       try{ const r2=await SAMPLE.json(`These are ${B.length} more photos from the same ${S.d.type==="stay"?"vacation rental":"listing"}, numbered 1 to ${B.length}.
-For each: a 2-4 word Title Case label; "ext"|"int"|"detail"; which of "ceiling_fan","fireplace","pool","hot_tub","faucet","water","curtains","trees","sky" are clearly visible (trees/sky only for outdoor photos); and ONE short sentence (max 20 words) saying exactly what visibly moves and where (only fans, fireplaces, pools, hot tubs, curtains — never faucets or running water; and for outdoor photos trees and clouds; never trees seen through a window; "" if nothing). Only list what you can clearly see; when unsure, leave it out. A light fixture is not a ceiling fan; a TV, heater or reflection is not a fireplace.
-Reply with only JSON: {"labels":[...],"kinds":[...],"live":[[...], ...],"movers":[...]}`,{images:B.map(p=>p.aiBlob),modelTier:"default"});
+For each: a 2-4 word Title Case label; "ext"|"int"|"detail"; which of "ceiling_fan","fireplace","pool","hot_tub","faucet","water","curtains","trees","sky" are clearly visible (trees/sky only for outdoor photos); ONE short sentence (max 20 words) saying exactly what visibly moves and where (only fans, fireplaces, pools, hot tubs, curtains — never faucets or running water; and for outdoor photos trees and clouds; never trees seen through a window; "" if nothing); and for outdoor photos which of "ocean","lake","boat","flag","fountain","city" are clearly in the scene ([] otherwise). Only list what you can clearly see; when unsure, leave it out. A light fixture is not a ceiling fan; a TV, heater or reflection is not a fireplace.
+Reply with only JSON: {"labels":[...],"kinds":[...],"live":[[...], ...],"movers":[...],"scene":[[...], ...]}`,{images:B.map(p=>p.aiBlob),modelTier:"default"});
         if(r2&&typeof r2==="object"){ B.forEach((p,i)=>{ const l=aStr(r2.labels?.[i],40); if(l&&!p.userCap) p.caption=l; const kd=r2.kinds?.[i]; if(["ext","int","detail"].includes(kd)) p.kind=kd;
-          const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ break; } }
+          const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); p.scene=sceneOf(r2.scene?.[i],p); }); } }catch(e){ break; } }
     build(); renderPhotos(); refresh(); st.className="status ok"; st.textContent="Labeled, classified and ordered into a tour. Tweak anything you like.";
     busyBtn(btn,false,"Label & order with AI"); return true;
   }catch(e){ st.className="status bad"; st.textContent=aiErr(e); }
@@ -3982,7 +4130,7 @@ async function camDrift(vp){
 async function clipOne(p,onState,retry,modelOverride){
   const headers={"content-type":"application/json"}; if(IMPORT.keyRequired) headers["x-access-key"]=$("#accessKey").value.trim();
   const seg=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")), move=seg&&["rpan","rtilt","rdiag","truck","arc","tilt","glide","macro"].includes(seg.move)?seg.move:"rpan";
-  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:p.live||[],movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p)})});
+  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:p.live||[],movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p),effects:RBS?[]:fxSend(p),sound:!!(S.o.clipSound&&!S.o.mute&&!RBS)})});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||"The AI video service couldn't start.");
   const t0=Date.now(), usedModel=modelOverride??(S.o.aiModel||"");
   for(;;){
@@ -4003,7 +4151,21 @@ async function clipOne(p,onState,retry,modelOverride){
     throw new Error("The AI clip came back black, so this shot uses a camera move instead.");
   }
   if(vp.camLocked){ const dr=await camDrift(vp); vp.aiDrift=dr; if(dr>=.035){ vp.camLocked=false; vp.aiCamMoved=true; } }
+  const sent=RBS?[]:fxSend(p); vp.fx=sent; vp.fxAdded=!!fxAddedKey(sent); vp.amb=p.amb||"";
+  if(S.o.clipSound&&!S.o.mute&&!RBS) clipSoundLater(j.id,vp,headers);
   return vp;
+}
+// the clip's own sound arrives a minute or so after the clip: fetch it in the background and drop it into the mix
+async function clipSoundLater(id,vp,headers){
+  const t0=Date.now();
+  while(Date.now()-t0<4*60e3){
+    await new Promise(res=>setTimeout(res,5000));
+    const s=await fetch(`/api/clips/${id}`,{headers}).then(r=>r.json()).catch(()=>null);
+    if(!s||!s.sound||s.sound==="failed") return;
+    if(s.sound!=="done") continue;
+    const r=await fetch(`/api/clips/${id}/sound`,{headers}).catch(()=>null); if(!r||!r.ok) return;
+    vp.soundBlob=await r.blob(); await decodeClipSound(vp); saveSession(); if(vp.sound) audioChanged(); return;
+  }
 }
 function renderReport(){
   const fb=$("#fixBox"); if(fb) fb.hidden=!S.photos.some(p=>p.aiClip);
@@ -4096,6 +4258,33 @@ Reply with only JSON: {"items":[{"thing":"ceiling fan","box":[0.4,0.05,0.62,0.2]
   for(const it of items){ const m=await boxMotion(vp,it.box).catch(()=>null); scores.push(m); const moving=m==null?it.moving===true:m>=BOX_MOVING; if(!moving) all=false; }
   return {moving:all, scores, items:items.map(it=>aStr(it.thing||"",30))};
 }
+// Flaw check: the original photo next to frames from the clip. Warped walls, things that melt, pop in or vanish,
+// a dog with five legs or a person cut in half: any of these and the clip doesn't go in the video.
+async function clipFlaws(vp,src){
+  if(!SAMPLE||!vp||!vp.video||!src) return null;
+  const v=vp.video, d=v.duration, imgs=[];
+  try{ const o=src.fixed&&src.useFixed?src.fixed:src.orig; if(!o) return null; const c=document.createElement("canvas"); const k=Math.min(1,1024/Math.max(o.width,o.height)); c.width=Math.round(o.width*k); c.height=Math.round(o.height*k); c.getContext("2d").drawImage(o,0,0,c.width,c.height); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }catch(e){ return null; }
+  for(const t of [d*.25,d*.55,d*.92]){ await seekTo(v,Math.min(d-.05,t)); const c=snapVideo(v,1024,vp.crop); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }
+  await seekTo(v,vp.inPoint||0);
+  const fx=(vp.fx||[]).map(k=>(FX_DEF[k]&&FX_DEF[k].label)||k), added=fxAddedKey(vp.fx||[]);
+  let r; try{
+    r=await SAMPLE.json(`Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move and ${fx.length?"these effects were asked for: "+fx.join(", "):"only things already in the photo (fans, fire, water, trees, clouds) may move"}.
+You are the final quality check before this video goes to a paying client. Flag ONLY clear, visible problems:
+- "warp": walls, floors, windows, cabinets, furniture or the house itself bend, melt, stretch or change shape
+- "popin": an object, person or animal appears or disappears that is not one of the asked-for effects${added?"":" (nothing new should appear at all)"}
+- "cutoff": a person, animal or boat is cut off in a way that looks wrong (half a body hanging in mid-frame, a head missing), or has extra or missing legs, arms or faces
+- "garble": text, signs or numbers in the photo turn to gibberish
+- "other": anything else a buyer would notice as fake or broken
+Small changes from the camera moving or normal motion blur are NOT problems.
+Also say whether the asked-for effects are visible ("shown": true or false; true if none were asked for).
+Reply with only JSON: {"problems":[{"type":"warp|popin|cutoff|garble|other","where":"short description"}],"shown":true}`,{images:imgs,modelTier:"default"});
+  }catch(e){ return null; }
+  if(!r||typeof r!=="object") return null;
+  const probs=(Array.isArray(r.problems)?r.problems:[]).filter(x=>x&&["warp","popin","cutoff","garble","other"].includes(x.type)).slice(0,4).map(x=>({type:x.type,where:aStr(x.where||"",60)}));
+  return {ok:!probs.length, problems:probs, shown:r.shown!==false};
+}
+const FLAW_WORD={warp:"warping",popin:"something popping in",cutoff:"a cut-off subject",garble:"garbled text",other:"a visible glitch"};
+const flawText=f=>f&&f.problems&&f.problems.length?f.problems.map(x=>FLAW_WORD[x.type]+(x.where?` (${x.where})`:"")).join(", "):"";
 const clipLooksGood=async vp=>{ if(vp.camLocked&&vp.mustMove){ const a=await aiSaysMoving(vp); vp.aiCheck=a; if(a) return a.moving; } return vp.camLocked&&!vp.mustMove?true:await pixelGood(vp); };
 const pixelGood=async vp=>vp.camLocked?(await activityScore(vp).catch(()=>1))>=ACTIVITY_MIN:(await motionScore(vp).catch(()=>99))>=MOTION_MIN;
 const clipScore=async vp=>vp.aiCheck?(vp.aiCheck.moving?1e6:0):vp.camLocked?(await activityScore(vp).catch(()=>1))*1000:await motionScore(vp).catch(()=>99);
@@ -4131,12 +4320,16 @@ async function makeClips(n,onProg,only){
   const worker=async()=>{ while(queue.length){ const p=queue.shift();
     const name=p.caption||`Shot ${S.photos.indexOf(p)+1}`; let vp=null, why="", remade=false;
     try{ vp=await clipOne(p); }catch(e){ why=e.message; }
-    // quality check: a clip that barely moves (or failed) gets one automatic re-make with stronger instructions
-    let good=vp?await clipLooksGood(vp):false, score=vp?await clipScore(vp):0;
-    if((!vp||!good)&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>0:true)){
-      remade=true; onProg&&onProg(done,cands.length,`re-making \u201c${name}\u201d`);
-      try{ const v2=await clipOne(p,null,true); const g2=await clipLooksGood(v2), s2=await clipScore(v2); if(!vp||g2&&!good||s2>score){ vp=v2; score=s2; good=g2; why=""; } }catch(e){ if(!vp) why=e.message; }
+    // quality check: a clip that barely moves, shows a flaw (warping, pop-in, a cut-off dog) or failed gets one automatic re-make
+    let flaw=vp?await clipFlaws(vp,p):null, good=vp?(await clipLooksGood(vp))&&(!flaw||flaw.shown):false, score=vp?await clipScore(vp):0;
+    const flawed=f=>!!(f&&!f.ok);
+    if((!vp||!good||flawed(flaw))&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>0:true)){
+      remade=true; onProg&&onProg(done,cands.length,flawed(flaw)?`re-making \u201c${name}\u201d (${flawText(flaw)})`:`re-making \u201c${name}\u201d`);
+      try{ const v2=await clipOne(p,null,true); const f2=await clipFlaws(v2,p), g2=(await clipLooksGood(v2))&&(!f2||f2.shown), s2=await clipScore(v2);
+        if(!vp||flawed(flaw)&&!flawed(f2)||!flawed(f2)&&(g2&&!good||s2>score)){ vp=v2; score=s2; good=g2; flaw=f2; why=""; } }catch(e){ if(!vp) why=e.message; }
     }
+    // never ship a flawed clip: after the re-make, a clip that still has a flaw is dropped and the photo stays a still with a camera move
+    if(vp&&flawed(flaw)){ why=`The quality check found ${flawText(flaw)}, so this shot stays a photo with a camera move.`; vp=null; }
     const i=S.photos.indexOf(p);
     if(vp&&i>=0){ S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?"ok":"low",remade,locked:!!vp.mustMove}]); }
@@ -4257,8 +4450,8 @@ async function restoreSession(){
     if(Array.isArray(sess.items)&&sess.items.length){
       lock(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
-        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
-      if(out.length){ S.photos=out; build(); renderPhotos(); refresh(); queueDepth(); st.className="status ok"; st.textContent=`Restored your last session (${out.length} photos).`; }
+        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip,fx:fxClean(it.fx),fxAdded:!!it.fxAdded,amb:AMB_KEYS.includes(it.amb)?it.amb:"",soundBlob:it.sound instanceof Blob?it.sound:null}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),effects:Array.isArray(it.effects)?fxClean(it.effects):undefined,scene:Array.isArray(it.scene)?it.scene.filter(x=>SCENE_KEYS.includes(x)):[],amb:AMB_KEYS.includes(it.amb)?it.amb:"",caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
+      if(out.length){ S.photos=out; out.forEach(p=>{ if(p.soundBlob) decodeClipSound(p); }); build(); renderPhotos(); refresh(); queueDepth(); st.className="status ok"; st.textContent=`Restored your last session (${out.length} photos).`; }
       else st.textContent="";
       lock(false);
     }

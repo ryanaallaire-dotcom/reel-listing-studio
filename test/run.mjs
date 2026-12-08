@@ -577,6 +577,8 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   check("Effects: one added thing per shot (the dog), and the avoid list stops fighting it",
     /golden retriever/.test(fx2.prompt || "") && !/couple walks/.test(fx2.prompt || "") && /Clouds drift|clouds drift/.test(fx2.prompt || "") && /Apart from the dog, nothing new appears/.test(fx2.prompt || "")
     && !/\bpets\b/.test(fx2.negative_prompt || "") && /\bpeople\b/.test(fx2.negative_prompt || "") && /extra legs/.test(fx2.negative_prompt || "") && /cut off/.test(fx2.negative_prompt || ""), (fx2.negative_prompt || "").slice(0, 200));
+  check("Effects: fire, fan, water, clouds and trees stay on the standard model; boats, waves and added things use the effects model",
+    /v2\.5-turbo/.test(falCalls[2]?.path || "") && /v3\/pro/.test(falCalls[1]?.path || ""), `${falCalls[1]?.path} | ${falCalls[2]?.path}`);
   check("Effects: outdoor effects never run in a room; an indoor fire still flickers",
     !/golden retriever|waves roll/i.test(fx3.prompt || "") && /flames flicker/.test(fx3.prompt || "") && /\bpets\b/.test(fx3.negative_prompt || "") && !/fire, flames, fireplace/.test(fx3.negative_prompt || ""), (fx3.prompt || "").slice(0, 120));
   falCalls.length = 0;
