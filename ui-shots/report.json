@@ -1,0 +1,43 @@
+{
+  "state": {
+    "eff3": [
+      "dog"
+    ],
+    "auto1": [
+      "boat"
+    ],
+    "send3": [
+      "dog"
+    ],
+    "amb": [
+      "lake",
+      "fire",
+      "birds",
+      "room",
+      "room"
+    ],
+    "vol": [
+      80,
+      55,
+      70
+    ],
+    "mute": false,
+    "clipSound": true
+  },
+  "mlsSend": [],
+  "after": {
+    "volAmb": 30,
+    "mute": true,
+    "playing": false
+  },
+  "mix": {
+    "ok": true,
+    "dur": 30.1
+  },
+  "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
