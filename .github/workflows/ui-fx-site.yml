@@ -1,0 +1,30 @@
+name: ui-fx-site
+on:
+  push:
+    branches: [rls-effects-site-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Browser check of the new hero and effects section
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          UI_OUT: ${{ runner.temp }}/ui-out
+        run: node test/ui-fx-site.mjs
+      - name: Save the screenshots to a throwaway branch
+        continue-on-error: true
+        run: |
+          OUT="${{ runner.temp }}/ui-out"; mkdir -p "$OUT"; cd "$OUT"
+          git init -q; git checkout -q -b rls-effects-site-uitest-out
+          git -c user.name=ci -c user.email=ci@example.invalid add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "fx site check output" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rls-effects-site-uitest-out
