@@ -14,7 +14,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p out/files
-          while read n url; do
+          while read n url mode; do
             [ -z "$n" ] && continue
             curl -fsSL --retry 3 -o "out/files/$n" "$url" || echo "could not download $n"
           done < list.txt
