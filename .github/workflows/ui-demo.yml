@@ -1,0 +1,33 @@
+name: ui-demo
+on:
+  push:
+    branches: [rlsdemo-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: ffmpeg for a big test photo
+        continue-on-error: true
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Browser check of the free demo forms (desktop, phone, partner pages)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          UI_OUT: ${{ runner.temp }}/ui-out
+        run: node test/ui-demo.mjs
+      - name: Save the screenshots to a throwaway branch
+        continue-on-error: true
+        run: |
+          OUT="${{ runner.temp }}/ui-out"; mkdir -p "$OUT"; cd "$OUT"
+          git init -q; git checkout -q -b rlsdemo-uitest-out
+          git -c user.name=ci -c user.email=ci@example.invalid add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "demo form check output" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rlsdemo-uitest-out
