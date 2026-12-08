@@ -19,6 +19,16 @@ jobs:
             curl -fsSL --retry 3 -o "out/files/$n" "$url" || echo "could not download $n"
           done < list.txt
           ls -la out/files
+      - name: Shrink the clips marked small
+        continue-on-error: true
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          while read n url mode; do
+            [ "$mode" = "small" ] || continue
+            [ -f "out/files/$n" ] || continue
+            ffmpeg -v error -y -i "out/files/$n" -vf "scale=540:-2:flags=lanczos" -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -an "out/files/s-$n" && rm "out/files/$n"
+          done < list.txt
+          ls -la out/files
       - if: always()
         name: Save to a throwaway branch
         run: |
