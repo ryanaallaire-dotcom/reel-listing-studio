@@ -18,7 +18,7 @@ import { bizExampleUrl, bizExamplesPublic } from "./lib/biz-examples.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
-import { EFFECTS, AMBIENCE } from "./lib/effects.js";
+import { EFFECTS, AMBIENCE, AMBIENCE_SRC, AMBIENCE_BASE } from "./lib/effects.js";
 import { startClip, clipStatus, clipVideo, clipSound, clipsEnabled, clipModel, clipSource, premiumEnabled, clipSoundEnabled, effectModel } from "./lib/clips.js";
 import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
@@ -89,6 +89,29 @@ function bizExampleFile(industry, n, ext) {
     fs.renameSync(tmp, file); return file;
   })().finally(() => bizInflight.delete(file)));
   return bizInflight.get(file);
+}
+// ambient sound beds: same idea, fetched once from where they were made and kept with the example clips
+const AMB_DIR = path.join(BIZ_EX_DIR, "..", "amb");
+const ambInflight = new Map();
+function ambFile(key) {
+  if (!AMBIENCE_SRC[key]) return null; const url = (process.env.AMBIENCE_BASE || AMBIENCE_BASE) + AMBIENCE_SRC[key];
+  const file = path.join(AMB_DIR, `${key}-${crypto.createHash("sha1").update(url).digest("hex").slice(0, 10)}.mp3`);
+  if (fs.existsSync(file)) return Promise.resolve(file);
+  if (!ambInflight.has(file)) ambInflight.set(file, (async () => {
+    fs.mkdirSync(AMB_DIR, { recursive: true });
+    const tmp = `${file}.${crypto.randomBytes(4).toString("hex")}.part`;
+    const r = await fetchToFile(url, tmp, { timeout: 60000, maxBytes: 10e6 });
+    if (r.status >= 400 || !r.size) { fs.rmSync(tmp, { force: true }); throw Object.assign(new Error("That sound isn't available right now."), { status: 502 }); }
+    fs.renameSync(tmp, file); return file;
+  })().finally(() => ambInflight.delete(file)));
+  return ambInflight.get(file);
+}
+// on start, fetch every bed in the background (two at a time) so the first video made doesn't wait for them
+function warmAmbience() {
+  if (process.env.AMB_WARM === "0") return Promise.resolve();
+  const list = Object.keys(AMBIENCE_SRC).filter(k => !fs.existsSync(path.join(DIR, "public", "media", "amb", `${k}.mp3`)));
+  const work = async () => { for (let k; (k = list.shift());) { try { await ambFile(k); } catch (e) { console.error("ambience", k, e.message); } } };
+  return Promise.all([work(), work()]);
 }
 let bizWarm = null;   // first visit to the business page fetches the rest in the background, a few at a time
 function warmBizExamples() {
@@ -247,6 +270,11 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && (u.pathname === "/studio" || u.pathname === "/studio/")) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }); return res.end(withPixel(page()));
+    }
+    const amb = (req.method === "GET" || req.method === "HEAD") && /^\/media\/amb\/([a-z]{2,20})\.mp3$/.exec(u.pathname);
+    if (amb && AMBIENCE_SRC[amb[1]] && !fs.existsSync(path.join(DIR, "public", "media", "amb", `${amb[1]}.mp3`))) {
+      let file; try { file = await ambFile(amb[1]); } catch (e) { console.error("ambience", amb[1], e.message); return json(res, 502, { error: "That sound isn't available right now. Try again in a minute." }); }
+      return sendFileRange(req, res, file, "audio/mpeg", "public, max-age=86400");
     }
     if (req.method === "GET") {
       const pre = Object.keys(STATIC).find(p => u.pathname.startsWith(p));
@@ -580,5 +608,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else console.log(`OWNER_RESET: no account yet for ${em}. Sign up with that email instead.`); }
     console.log("Remove OWNER_RESET from Render's Environment once you've reset your password.");
   }
-  server.listen(PORT, () => console.log(`Reel Listing Studio on http://localhost:${PORT}  (page service: ${providerInfo() || "none — protected sites will ask for the Grabber"}; AI: ${aiEnabled() ? "on" : "off"}; AI motion: ${clipsEnabled() ? "on" : "off"}; 3D depth: ${fs.existsSync(DEPTH_MODEL) ? "on" : "off"})`));
+  server.listen(PORT, () => { setTimeout(() => warmAmbience().catch(() => {}), 3000); console.log(`Reel Listing Studio on http://localhost:${PORT}  (page service: ${providerInfo() || "none — protected sites will ask for the Grabber"}; AI: ${aiEnabled() ? "on" : "off"}; AI motion: ${clipsEnabled() ? "on" : "off"}; 3D depth: ${fs.existsSync(DEPTH_MODEL) ? "on" : "off"})`); });
 }

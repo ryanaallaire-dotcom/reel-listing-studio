@@ -224,6 +224,7 @@ const falmock = http.createServer(async (req, res) => {
   if (req.url === "/st/s1") return send({ status: "COMPLETED" });
   if (req.url === "/st/a1") return send({ status: "COMPLETED" });
   if (req.url === "/res/a1") return send({ audio: [{ url: `http://127.0.0.1:${FALM}/a.mp3` }] });
+  if (/^\/amb\/[0-9a-f]+\/[\w-]+\.mp3$/.test(req.url)) { res.writeHead(200, { "content-type": "audio/mpeg" }); return res.end(Buffer.alloc(9000, 5)); }
   if (req.url === "/a.mp3") { res.writeHead(200, { "content-type": "audio/mpeg" }); return res.end(Buffer.alloc(4000, 3)); }
   if (req.url === "/res/s1") return send({ images: [{ url: `http://127.0.0.1:${FALM}/s0.jpg` }, { url: `http://127.0.0.1:${FALM}/s1.jpg` }, { url: `http://127.0.0.1:${FALM}/s2.jpg` }] });
   if (/^\/s[0-2]\.jpg$/.test(req.url)) { res.writeHead(200, { "content-type": "image/jpeg" }); return res.end(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(6000, req.url.charCodeAt(2))])); }
@@ -233,7 +234,7 @@ const falmock = http.createServer(async (req, res) => {
 const ADMIN = "owner@test.com";
 function startServer(port, env, { keep = false } = {}) {
   const db = path.join(os.tmpdir(), `rls-test-${port}-${process.pid}.db`); if (!keep) for (const x of ["", "-wal", "-shm"]) fs.rmSync(db + x, { force: true });
-  const p = spawn(process.execPath, ["server.js"], { cwd: path.join(DIR, ".."), env: { ...process.env, PORT: String(port), DB_PATH: db, ADMIN_EMAILS: ADMIN, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn(process.execPath, ["server.js"], { cwd: path.join(DIR, ".."), env: { ...process.env, PORT: String(port), DB_PATH: db, ADMIN_EMAILS: ADMIN, AMB_WARM: "0", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   return new Promise((res, rej) => { p.stdout.on("data", d => { if (String(d).includes("Reel Listing Studio on")) res(p); }); p.stderr.on("data", d => process.stderr.write(d)); p.on("exit", c => rej(new Error("server exited " + c))); });
 }
 // signed-in sessions per server (cookie jar keyed by port)
@@ -395,12 +396,20 @@ const F = 18916; const sf = await startServer(F, {});
 sf.kill();
 
 // ===== server G: AI motion clips + 3D depth files =====
-const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", RESEND_BASE: `http://127.0.0.1:${RESM}`, LEAD_ALERT_FROM: "Reel Listing Studio <leads@reellistingstudio.com>", TRUST_PROXY: "1", CLIP_IMAGE_MODE: "url", FAL_KEY: "fal-test", FAL_QUEUE_BASE: `http://127.0.0.1:${FALM}`, CLIP_POLL_MS: "100", ALLOW_LOCAL_FETCH: "1", CLIPS_PER_HOUR: "3" });
+const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", RESEND_BASE: `http://127.0.0.1:${RESM}`, LEAD_ALERT_FROM: "Reel Listing Studio <leads@reellistingstudio.com>", TRUST_PROXY: "1", CLIP_IMAGE_MODE: "url", FAL_KEY: "fal-test", FAL_QUEUE_BASE: `http://127.0.0.1:${FALM}`, CLIP_POLL_MS: "100", ALLOW_LOCAL_FETCH: "1", CLIPS_PER_HOUR: "3", AMBIENCE_BASE: `http://127.0.0.1:${FALM}/amb/`, CLIP_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "rls-g-")) });
 {
   const h = await (await fetch(`http://127.0.0.1:${Gp}/api/health`)).json();
   check("Clips: health reports AI motion and 3D depth", h.clips === true && h.depth === true && /kling/.test(h.clipModel), JSON.stringify(h));
   check("Effects: health lists the effects, the ambience beds and clip sound", h.effects?.list?.dog?.kind === "add" && h.effects.list.waves?.where === "ext" && /v3\/pro/.test(h.effects.model) && h.ambience?.ocean === "Ocean waves" && h.clipSound === true, JSON.stringify(h.effects).slice(0, 160));
   const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
+  { // the sound beds aren't in the repo: the site fetches each once from where it was made, then serves its own copy
+    const a = await fetch(`http://127.0.0.1:${Gp}/media/amb/ocean.mp3`), ab = Buffer.from(await a.arrayBuffer());
+    const r = await fetch(`http://127.0.0.1:${Gp}/media/amb/ocean.mp3`, { headers: { range: "bytes=0-99" } });
+    const n = await fetch(`http://127.0.0.1:${Gp}/media/amb/nope.mp3`);
+    check("Ambience: a sound bed is fetched once, cached and served (ranges too); unknown names are refused",
+      a.status === 200 && /audio\/mpeg/.test(a.headers.get("content-type")) && ab.length === 9000 && r.status === 206 && (await r.arrayBuffer()).byteLength === 100 && n.status === 404,
+      `${a.status} ${ab.length} ${r.status} ${n.status}`);
+  }
   await signIn(Gp); await signIn(Gp, "agent@test.com", "u");
   const none = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
   check("Credits: AI motion needs credits, with a clear message", none.status === 402 && /out of AI credits/.test((await none.json()).error));
