@@ -555,8 +555,8 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const rp = await (await fetch(`http://127.0.0.1:${Gp}/r/gary`)).text(), bp = await (await fetch(`http://127.0.0.1:${Gp}/business/r/gary`)).text();
     const mp = await (await fetch(`http://127.0.0.1:${Gp}/`)).text(), mb = await (await fetch(`http://127.0.0.1:${Gp}/business`)).text();
     const demoPage = (h, max) => /Claim my FREE demo<\/button>/.test(h) && /id="phFile" accept="image\/\*" multiple hidden/.test(h) && new RegExp(`DemoPhotos\\(${max}\\)`).test(h) && /demo:true/.test(h) && /function DemoPhotos\(max\)/.test(h);
-    check("Demo: the listing page, and each partner's copy, show the Claim FREE demo form with 4 photos; the business page keeps its form for now", demoPage(rp, 4) && demoPage(mp, 4) && !/DemoPhotos/.test(bp + mb) && /"code":"gary"/.test(rp) && /"code":"gary"/.test(bp)
-      && !/Get my listing video|Send my listing</.test(rp));
+    check("Demo: both sales pages, and each partner's copy, show the Claim FREE demo form with photos (4 listing, 6 business)", demoPage(rp, 4) && demoPage(mp, 4) && demoPage(bp, 6) && demoPage(mb, 6) && /"code":"gary"/.test(rp) && /"code":"gary"/.test(bp)
+      && !/Get my listing video|Get my video ad|Send my listing<|Send my request</.test(rp + bp));
   }
   check("Credits: customers can't grant themselves credits", nonAdmin.status === 403);
   const r = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
