@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/media/rls-favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
 <title>Reel Listing Studio for Agents</title>
-<meta name="description" content="Send a listing link. Get a walkthrough video that looks shot on site, in vertical, widescreen and MLS-ready versions. Nothing charged until you approve.">
-<meta property="og:title" content="Your listing photos, filmed. In 24 hours.">
+<meta name="description" content="Your listing photos, brought to life: rippling water, flickering fireplaces, a boat on the bay and natural ambient sound. Then ads that reach people shopping for homes. Free demo.">
+<meta property="og:title" content="Your listing photos, alive. Motion, sound and ads that find buyers.">
 <meta property="og:description" content="Send a listing link. Get a walkthrough video that looks shot on site, in vertical, widescreen and MLS-ready versions. Nothing charged until you approve.">
 <meta property="og:image" content="/media/walk-still.jpg">
 <meta name="theme-color" content="#0C0A10">
@@ -118,6 +118,32 @@ figure{margin:0}
 .phone{position:relative;aspect-ratio:9/16;width:100%;max-width:340px;margin-inline:auto;border-radius:30px;overflow:hidden;background:#050407;border:7px solid #050407;box-shadow:0 0 0 1px rgba(244,240,249,.14),0 50px 90px -30px rgba(0,0,0,.8),0 30px 120px -40px rgba(139,44,245,.6)}
 .phone video,.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .phone .tag{position:absolute;top:14px;left:14px;z-index:2;background:var(--sig);color:#FFFFFF;font:700 11.5px var(--mono);letter-spacing:.1em;padding:4px 9px;border-radius:4px;text-transform:uppercase}
+
+/* effects: the motion + sound showcase */
+.snd{position:absolute;right:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;background:rgba(12,10,16,.82);color:#FFFFFF;font:700 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
+.snd svg{width:16px;height:16px;flex:none}
+.snd[aria-pressed="true"]{background:var(--sig)}
+.fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:44px}
+.fx-tile{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0}
+.fx-clip{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#09070C;box-shadow:0 0 0 1px rgba(244,240,249,.1),0 30px 60px -30px rgba(0,0,0,.8)}
+.fx-clip video,.fx-clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fx-clip .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(12,10,16,.88);color:var(--on-dark);font:700 11px var(--mono);letter-spacing:.08em;padding:5px 9px;border-radius:4px;text-transform:uppercase}
+.fx-clip .tag.add{background:var(--sun);color:var(--ink)}
+.fx-tile h3{font-size:20px}
+.fx-tile p{color:var(--dim);font-size:16px}
+.fx-note{margin-top:26px;font-size:14px;color:var(--dim2);max-width:80ch}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:64px}
+.vs > div{border-radius:12px;padding:28px;background:var(--ink2);box-shadow:inset 0 0 0 1px var(--rule-d)}
+.vs > div.us{background:linear-gradient(160deg,rgba(139,44,245,.28),rgba(139,44,245,.08));box-shadow:inset 0 0 0 2px var(--sig)}
+.vs h3{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:14px}
+.vs ul{margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.vs li{list-style:none;position:relative;padding-left:26px;color:var(--dim);font-size:16px}
+.vs li::before{content:"\2715";position:absolute;left:0;top:0;color:var(--dim2);font-weight:700}
+.vs .us li{color:var(--on-dark)}
+.vs .us li::before{content:"\2713";color:var(--sig-lit)}
+.vs-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:28px}
+@media (max-width:960px){ .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){ .fx-grid,.vs{grid-template-columns:minmax(0,1fr)} }
 
 /* listing-type marquee */
 .marq-clip{position:relative;z-index:2;overflow:hidden;padding-block:26px;margin-block:-26px;pointer-events:none}
@@ -516,18 +542,18 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
 <header class="top"><div class="wrap">
   <a class="logo" href="/" aria-label="Reel Listing Studio"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 12V6a3 3 0 0 1 3-3h6M24 3h6a3 3 0 0 1 3 3v6M33 24v6a3 3 0 0 1-3 3h-6M12 33H6a3 3 0 0 1-3-3v-6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="18" cy="18" r="6.5" fill="#8B2CF5"/></svg><span class="wm"><b>Reel</b><span>Listing Studio</span></span></a>
-  <nav class="hnav"><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/studio" class="signin">Sign in</a><a class="btn btn-primary btn-sm" href="#request">Claim FREE demo</a></nav>
+  <nav class="hnav"><a href="#effects">Effects</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/studio" class="signin">Sign in</a><a class="btn btn-primary btn-sm" href="#request">Claim FREE demo</a></nav>
 </div></header>
 
 <main>
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-copy">
-    <p class="kicker">For listing agents · Done for you · No videographer to book</p>
-    <h1>Your listing photos, <span class="it">filmed.</span></h1>
-    <p class="lede">Send us your listing link. Within 24 hours you get a walkthrough video that looks shot on site: fans turning, fireplaces flickering, water moving, the camera gliding through each room. The home itself never changes.</p>
+    <p class="kicker">For listing agents · Done for you · Motion, sound and ads</p>
+    <h1>Your listing photos, <span class="it">alive.</span></h1>
+    <p class="lede">Water ripples. Fireplaces flicker. A boat cruises past the dock, the dog trots across the lawn, and you hear the waves. Then we put your video in front of people actually shopping for homes, not a broad boost. The home itself never changes.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#request">Claim my FREE demo</a>
-      <a class="btn btn-ghost" href="#examples"><span class="pi" aria-hidden="true"></span>Watch real examples</a>
+      <a class="btn btn-ghost" href="#effects"><span class="pi" aria-hidden="true"></span>See the effects</a>
     </div>
     <p class="risk"><b>Your demo is free.</b> Send the listing link or 4 photos. No card needed.</p>
     <div class="stats">
@@ -541,8 +567,9 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <span class="c tl" aria-hidden="true"></span><span class="c tr" aria-hidden="true"></span><span class="c bl" aria-hidden="true"></span><span class="c br" aria-hidden="true"></span>
       <div class="vf-top" aria-hidden="true"><span class="rec"><i></i><span id="recLabel">REC</span></span><span class="tc" id="tc">00:00:00</span></div>
       <div class="phone">
-        <img id="still" src="/media/walk-still.jpg" alt="Listing photo of a living room, as a still photo" hidden>
-        <video id="filmed" src="/media/example-walkthrough-modern.mp4" poster="/media/walk-still.jpg" preload="metadata" muted loop playsinline autoplay aria-label="The same listing photos, turned into a walkthrough video"></video>
+        <img id="still" src="/media/fx-coastal-still.jpg" alt="Listing photo of a waterfront home, as a still photo" hidden>
+        <video id="filmed" src="/media/fx-coastal-reel.mp4" poster="/media/fx-coastal-still.jpg" preload="metadata" muted loop playsinline autoplay aria-label="The same listing photos, turned into a walkthrough video with moving water, a passing boat and ambient sound"></video>
+        <button type="button" class="snd" id="heroSnd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap for sound</span></button>
       </div>
       <div class="vf-bot" aria-hidden="true"><span id="vfMode">FROM LISTING PHOTOS</span><span>Sc 01 · Take 1</span></div>
     </div>
@@ -550,7 +577,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <button type="button" id="tPhoto" aria-pressed="false">Photo</button>
       <button type="button" id="tFilm" aria-pressed="true">Filmed</button>
     </div>
-    <p class="under-phone">Same listing. Same photos. Tap to flip.</p>
+    <p class="under-phone">Sample listing. Boat and dog digitally added. Tap to flip, tap for sound.</p>
   </div>
 </div></section>
 
@@ -558,6 +585,41 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   <span>Single-family homes</span><span>City high-rises</span><span>Luxury listings</span><span>Mountain cabins</span><span>Mid-priced homes</span><span>Vacant homes</span><span>Rentals</span><span>Airbnb</span><span>VRBO</span>
   <span>Single-family homes</span><span>City high-rises</span><span>Luxury listings</span><span>Mountain cabins</span><span>Mid-priced homes</span><span>Vacant homes</span><span>Rentals</span><span>Airbnb</span><span>VRBO</span>
 </div></div></div>
+
+<section id="effects"><div class="wrap">
+  <p class="kicker">The effects</p>
+  <h2 class="mt">Not a slideshow. <span class="it">A listing that moves, and sounds alive.</span></h2>
+  <p class="lede mt">Most listing videos slide across still photos. We put the motion into the photo itself, add the sound of the place, and then make sure the right people see it.</p>
+  <div class="fx-grid">
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-water.mp4" poster="/media/fx-water.jpg" muted loop playsinline preload="none" aria-label="Pool water rippling at sunset with ocean waves behind"></video><span class="tag">In your photo</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Water that moves</h3><p>Pools shimmer, bays ripple and waves roll in, so buyers feel the view instead of reading about it.</p></figcaption></figure>
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-boat.mp4" poster="/media/fx-boat.jpg" muted loop playsinline preload="none" aria-label="A motorboat cruising across the bay behind a waterfront home"></video><span class="tag add">Digitally enhanced</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Boats on the bay</h3><p>A boat cruises past the dock and the water comes to life. Waterfront listings finally look like waterfront living.</p></figcaption></figure>
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-dog.mp4" poster="/media/fx-dog.jpg" muted loop playsinline preload="none" aria-label="A golden retriever trotting across the back lawn"></video><span class="tag add">Digitally enhanced</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Life on the lawn</h3><p>The family dog trots across the yard. Buyers stop scrolling because they can picture living there.</p></figcaption></figure>
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-fire.mp4" poster="/media/fx-fire.jpg" muted loop playsinline preload="none" aria-label="A great room with the fireplace flickering and the ceiling fan turning"></video><span class="tag">In your photo</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Fire, fans and light</h3><p>Fireplaces flicker, ceiling fans turn and the light moves through the room, like the videographer was standing there.</p></figcaption></figure>
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-breeze.mp4" poster="/media/fx-breeze.jpg" muted loop playsinline preload="none" aria-label="Sheer curtains moving in the breeze beside open French doors"></video><span class="tag">In your photo</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Breeze and sky</h3><p>Curtains drift, palms sway and clouds roll by. Every room breathes.</p></figcaption></figure>
+    <figure class="fx-tile"><div class="fx-clip"><video data-src="/media/fx-dock.mp4" poster="/media/fx-dock.jpg" loop playsinline preload="none" muted aria-label="Golden hour on the dock, water lapping at the pilings"></video><span class="tag">Sound on</span><button type="button" class="snd" data-snd aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to hear it</span></button></div>
+      <figcaption><h3>Sound of the place</h3><p>Waves on the dock, gulls, a crackling fire, birdsong. Natural ambient sound matched to each shot, under your music.</p></figcaption></figure>
+  </div>
+  <p class="fx-note">Sample property, made for this demo. Added boats, dogs and people are for social posts only: you choose them, they're labeled Digitally enhanced, and they're kept out of your MLS video. Water, fire, fans, curtains and sky are already in your photos.</p>
+
+  <div class="vs">
+    <div><h3>The usual: boost the post</h3><ul>
+      <li>A slideshow of still photos with music</li>
+      <li>Shown to whoever the boost picks: friends, neighbors, people not moving</li>
+      <li>Likes from your sphere, then it disappears from the feed</li>
+    </ul></div>
+    <div class="us"><h3>Reel Listing Studio</h3><ul>
+      <li>Motion and sound inside your listing photos</li>
+      <li>Launched to local people shopping for homes, under Meta’s housing ad rules</li>
+      <li>Shown again to the people who watched your video and visited your listing</li>
+    </ul></div>
+  </div>
+  <div class="vs-cta"><a class="btn btn-primary" href="#request">Claim my FREE demo</a><a class="btn btn-ghost" href="#bonus">How the ad launch works</a></div>
+</div></section>
 
 <section class="proof"><div class="wrap">
   <div class="proof-body">
@@ -836,6 +898,7 @@ body.sticky-on .qa-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <li><b>Built from your video</b> with ad copy written for your listing</li>
       <li><b>Live within 24 hours</b> of you approving it</li>
       <li><b>Local buyers, not just followers</b>, set up under Meta’s housing ad rules</li>
+      <li><b>Shown again to the people who watched</b> your video and visited your listing, not a broad boost</li>
       <li><b>You see the results</b>: views, clicks and messages</li>
     </ul>
     <ol class="bonus-steps">
@@ -1024,10 +1087,43 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
   tF.addEventListener("click", function(){ mode(true); });
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) mode(false);
 
+  // Effects: hero sound button, tiles that play when on screen, tile sound
+  (function(){
+    function setSnd(btn, v, on){
+      v.muted = !on; btn.setAttribute("aria-pressed", String(on));
+      btn.querySelector("span").textContent = on ? "Sound on" : (btn.id === "heroSnd" ? "Tap for sound" : "Tap to hear it");
+      if(on){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
+    }
+    var hs = document.getElementById("heroSnd");
+    if(hs) hs.addEventListener("click", function(){
+      if(film.hidden) mode(true);
+      if(film.muted) document.querySelectorAll("[data-snd]").forEach(function(o){ var ov = o.parentNode.querySelector("video"); if(!ov.muted) setSnd(o, ov, false); });
+      setSnd(hs, film, film.muted);
+    });
+    var tiles = document.querySelectorAll(".fx-clip video");
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function load(v){ if(!v.getAttribute("src")) v.src = v.getAttribute("data-src"); }
+    if("IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+        var v = e.target;
+        if(e.isIntersecting){ load(v); if(!reduce){ var p = v.play(); if(p && p.catch) p.catch(function(){}); } }
+        else { v.pause(); if(!v.muted){ v.muted = true; var b = v.parentNode.querySelector("[data-snd]"); if(b) setSnd(b, v, false); } }
+      }); }, { rootMargin: "120px" });
+      tiles.forEach(function(v){ io.observe(v); });
+    } else { tiles.forEach(load); }
+    document.querySelectorAll("[data-snd]").forEach(function(b){
+      var v = b.parentNode.querySelector("video");
+      b.addEventListener("click", function(){ load(v); var on = v.muted;
+        if(on){ film.muted = true; if(hs) setSnd(hs, film, false);
+          document.querySelectorAll("[data-snd]").forEach(function(o){ var ov = o.parentNode.querySelector("video"); if(o !== b && !ov.muted) setSnd(o, ov, false); }); }
+        setSnd(b, v, on); });
+    });
+  })();
+
   // Only one video plays at a time (the hero loop keeps running).
   document.addEventListener("play", function(e){
-    if(e.target.tagName !== "VIDEO" || e.target.id === "filmed" || e.target.classList.contains("pv")) return;
-    document.querySelectorAll("video").forEach(function(v){ if(v !== e.target && v.id !== "filmed") v.pause(); });
+    if(e.target.tagName !== "VIDEO" || e.target.id === "filmed" || e.target.classList.contains("pv") || e.target.closest(".fx-clip")) return;
+    document.querySelectorAll("video").forEach(function(v){ if(v !== e.target && v.id !== "filmed" && !v.closest(".fx-clip")) v.pause(); });
   }, true);
 
   // Timecode
