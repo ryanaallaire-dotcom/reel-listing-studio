@@ -89,6 +89,7 @@ const clearCookies = () => cdp("Network.clearBrowserCookies");
 // ---------- Reel Listing Studio, desktop, main page ----------
 try {
   errors.length = 0; await clearCookies(); await desktop(); await go(BASE + "/");
+  await ev(`scrollTo(0,0); return 1;`); await sleep(400); await viewShot("sample-rls-desktop-top");
   const ctas = await ev(`return [...document.querySelectorAll('a[href="#request"].btn')].map(a=>a.textContent.trim());`);
   check("RLS desktop: the buttons say Claim FREE demo", ctas.length >= 4 && ctas.filter(t => /FREE demo/i.test(t)).length >= 4 && !ctas.some(t => /Get my listing video/.test(t)), JSON.stringify(ctas));
   await submit(); let s = await state();
@@ -121,6 +122,7 @@ try {
   check("RLS partner phone: no sideways scroll", s.sw <= s.iw, `${s.sw} > ${s.iw}`);
   const rib = await ev(`return { who: document.getElementById("ribbonWho").textContent, sticky: document.getElementById("stickyBtn").textContent, pc: document.getElementById("pcName").textContent };`);
   check("RLS partner phone: the partner shows, and the sticky button says Claim FREE demo", /Gary Test/.test(rib.who) && /Claim FREE demo\. Referred by Gary/.test(rib.sticky) && rib.pc === "Gary Test", JSON.stringify(rib));
+  await ev(`scrollTo(0,0); return 1;`); await sleep(400); await viewShot("sample-rls-phone-top");
   await shot("rls-phone-partner-form-empty", "#request");
   await fill({ fName: "Bo Phone", fPhone: "7155550122", fEmail: "bo@realty.test", fListing: "https://mls.test/listing/998877" });
   await submit(); await waitDone(); s = await state();
@@ -148,6 +150,7 @@ try {
 // ---------- Reel Business Studio, desktop, main page ----------
 try {
   errors.length = 0; await clearCookies(); await desktop(); await go(BASE + "/business");
+  await ev(`scrollTo(0,0); return 1;`); await sleep(400); await viewShot("sample-rbs-desktop-top");
   const ctas = await ev(`return [...document.querySelectorAll('a[href="#request"].btn')].filter(a=>!a.hasAttribute("data-pick")&&!a.hasAttribute("data-ask")).map(a=>a.textContent.trim());`);
   check("RBS desktop: the buttons say Claim FREE demo", ctas.length >= 3 && ctas.every(t => /FREE demo/i.test(t)), JSON.stringify(ctas));
   await fill({ fName: "Rosa Desk", fPhone: "7155550144", fEmail: "rosa@pizza.test", fBiz: "Rosa's Pizza" }); await submit();
@@ -169,6 +172,8 @@ try {
 // ---------- Reel Business Studio, phone, partner link, 6 photos ----------
 try {
   errors.length = 0; await clearCookies(); await phone(); await go(`${BASE}/business/r/${code}`);
+  await ev(`scrollTo(0,0); return 1;`); await sleep(400); await viewShot("sample-rbs-phone-top");
+  await ev(`scrollTo(0, document.querySelector(".hero").getBoundingClientRect().bottom + scrollY + 400); return 1;`); await sleep(700); await viewShot("sample-rbs-phone-sticky");
   let s = await state();
   check("RBS partner phone: no sideways scroll", s.sw <= s.iw, `${s.sw} > ${s.iw}`);
   await fill({ fName: "Sal Phone", fPhone: "7155550155", fEmail: "sal@salon.test" });
