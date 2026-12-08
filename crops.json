@@ -1,122 +1,26 @@
 [
  {
-  "name": "v1-04-rv-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a4/JXm0MmddVtGtw67efuLDy_f2d32ad9a4174ea1b0f848c9ea2b9a11.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-05-rv-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a5/Y_w72eFlfVgfy-ngJeT8v_224012c5ea9c4079aab8b836c57bf0aa.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-06-rv-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a4/KvepMERQWiHaxqqY67Yvn_05810c259e234096b7e0a6f44c272ab4.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-07-rv-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a4/t4jsBCqb8UZlN5C9S8a_n_9b2ba4f3f8a34fa4a8cde5b293c5e5b1.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-08-yacht-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a5/6zn6790gGbJmxZAoGYTp6_3ff56bed4e9c467d9f63ea9a1d65ed67.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-09-yacht-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a4/6UmnNWXEySk5mO-w4QcCu_ca0d2080444e43fdba4d900991299eef.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-10-yacht-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a5/JfRu66y0iICs2o4KVtcQE_15771eba45244be99183ee7994b4106d.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-11-yacht-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5a5/_aMsrSC1dmr62ilZvohKB_179305f2e3334ca185d5d83b042cd90b.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-16-moto-full",
+  "name": "v1-16-headlight",
   "url": "https://v3b.fal.media/files/b/0ab5a5af/9OWvZ4M5A7ZQOntHW2ySd_04b9d1ffa5d44b158b551edf181e2440.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
+  "x": 0.38,
+  "y": 0.33,
+  "w": 0.24,
+  "h": 0.13
  },
  {
-  "name": "v1-17-moto-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5ad/AQoScX-jW7Wqg4kTX_X6H_83a61b0f573c4df1a34b59fbbff6f9f0.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-18-moto-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5ae/VXgiM9cVNQdmjsLfnq6Xh_d6abdaca4620455382e5acbccc280b60.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-19-moto-full",
+  "name": "v1-19-tank-engine",
   "url": "https://v3b.fal.media/files/b/0ab5a5ae/7Xy1PdJ-p1sk92hjUy6kK_1f9a0f96917f4e4cb9351269d7300abf.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
+  "x": 0.36,
+  "y": 0.57,
+  "w": 0.3,
+  "h": 0.16
  },
  {
-  "name": "v1-20-aircraft-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5ad/0tU4KrGNs_66a4v0YUq0F_42bea3759679496499edf87feee31305.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-23-aircraft-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5ae/FVVRtuTgVmMj50mPdYXTR_3874f92e7125454faf628c40cb836288.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
- },
- {
-  "name": "v1-24-charter-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a5ae/iwFnKMD7kTp2JhENUoI0B_28f1b2827b8c4fdfbdd92f3cae040d5b.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1
+  "name": "v1-08-hull",
+  "url": "https://v3b.fal.media/files/b/0ab5a5a5/6zn6790gGbJmxZAoGYTp6_3ff56bed4e9c467d9f63ea9a1d65ed67.jpg",
+  "x": 0.15,
+  "y": 0.54,
+  "w": 0.3,
+  "h": 0.07
  }
 ]
