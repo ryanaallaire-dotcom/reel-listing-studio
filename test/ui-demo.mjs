@@ -98,7 +98,7 @@ try {
   await setFiles([junk]); await settle(); s = await state();
   check("RLS desktop: a photo Chrome can't open shows a clear note and isn't added", s.thumbs === 0 && s.noteBad && /isn't supported|didn't open/.test(s.note), s.note);
   await setFiles(haveBig ? [P(1), P(2), big] : [P(1), P(2), P(3)]); await settle(); s = await state();
-  check("RLS desktop: 3 photos show as thumbnails with a count", s.thumbs === 3 && /3 of 4 photos added/.test(s.note) && s.add && s.addText === "Add more", JSON.stringify(s));
+  check("RLS desktop: 3 photos show as thumbnails with a count, and the earlier note goes away", s.thumbs === 3 && s.err === "" && /3 of 4 photos added/.test(s.note) && s.add && s.addText === "Add more", JSON.stringify(s));
   await setFiles([P(4), P(5)]); await settle(); s = await state();
   check("RLS desktop: past 4 it keeps the first that fit, says so, and hides Add", s.thumbs === 4 && /Up to 4 photos/.test(s.note) && !s.add, JSON.stringify(s));
   await ev(`document.querySelector("#phThumbs .tb button").click(); return 1;`); s = await state();
@@ -155,6 +155,7 @@ try {
   check("RBS desktop: without a post link or photos it asks for one", /social media post, or a few photos/.test(s.err) && !s.done, s.err);
   await ev(`document.getElementById("fInd").value="restaurant"; return 1;`);
   await fill({ fWeb: "https://www.instagram.test/p/Cx123/" });
+  s = await state(); check("RBS desktop: typing the post link clears the note", s.err === "", s.err);
   await setFiles([P(7), P(8)]); await settle();
   await shot("rbs-desktop-form-filled", "#request");
   await submit(); await waitDone(); s = await state();

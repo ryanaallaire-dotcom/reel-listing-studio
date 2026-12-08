@@ -1047,6 +1047,10 @@ const REF=/*__REF__*/null;   // the partner who sent this visitor (set by the se
 
   // Form: a free demo request, with the listing link and/or up to 4 photos (credit goes to the partner whose link they came from)
   var form = document.getElementById("reqForm"), photos = DemoPhotos(4);
+  // once they add a link or a photo, the "add a link or photos" note goes away
+  function clearNeed(){ var e=document.getElementById("fErr"); if(!e.hidden && /photos/.test(e.textContent) && !/loading/.test(e.textContent)) e.hidden=true; document.getElementById("fListing").removeAttribute("aria-invalid"); }
+  document.getElementById("fListing").addEventListener("input",function(){ if(this.value.trim()) clearNeed(); });
+  document.getElementById("phThumbs").addEventListener("demo-photo",clearNeed);
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var need = ["fName","fPhone","fEmail"], ok = true;
@@ -1105,6 +1109,7 @@ function DemoPhotos(max){
       thumbs.appendChild(d);
     });
     add.hidden=list.length>=max;
+    if(list.length) thumbs.dispatchEvent(new Event("demo-photo"));
     add.textContent=list.length?"Add more":"Add photos";
     if(!note.classList.contains("bad")) note.textContent=list.length?list.length+" of "+max+" photos added.":idle;
   }

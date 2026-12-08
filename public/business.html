@@ -699,6 +699,10 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
 
   /* the free demo form goes to the same lead inbox as the agent page, marked as a business request; credit goes to the partner whose link they came from */
   var form=$("reqForm"), photos=DemoPhotos(6);
+  // once they add a link or a photo, the "add a link or photos" note goes away
+  function clearNeed(){ var e=document.getElementById("fErr"); if(!e.hidden && /photos/.test(e.textContent) && !/loading/.test(e.textContent)) e.hidden=true; document.getElementById("fWeb").removeAttribute("aria-invalid"); }
+  document.getElementById("fWeb").addEventListener("input",function(){ if(this.value.trim()) clearNeed(); });
+  document.getElementById("phThumbs").addEventListener("demo-photo",clearNeed);
   form.addEventListener("submit",function(e){
     e.preventDefault();
     var need=["fName","fPhone","fEmail"], ok=true;
@@ -753,6 +757,7 @@ function DemoPhotos(max){
       thumbs.appendChild(d);
     });
     add.hidden=list.length>=max;
+    if(list.length) thumbs.dispatchEvent(new Event("demo-photo"));
     add.textContent=list.length?"Add more":"Add photos";
     if(!note.classList.contains("bad")) note.textContent=list.length?list.length+" of "+max+" photos added.":idle;
   }
