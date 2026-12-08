@@ -1,0 +1,21 @@
+name: rbs-high-ticket-crops
+on:
+  push:
+    branches: [rlsb-crops]
+permissions:
+  contents: write
+jobs:
+  crops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node crops.mjs 2>&1 | tee log.txt
+      - if: always()
+        run: |
+          mkdir -p out && cp log.txt out/ || true
+          cd out && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "Crops [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/rlsb-crops-out
