@@ -15,6 +15,7 @@ page.on("console", m => { if (m.type() === "error") errs.push("console: " + m.te
 await page.goto(`http://127.0.0.1:${PORT}/studio`, { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__LR && __LR.IMPORT && __LR.IMPORT.clips, null, { timeout: 20000 }).catch(async e => { console.log("health", await page.evaluate(() => fetch("/api/health").then(r => r.text())), errs); throw e; });
 const fx = [1, 2, 3, 4, 5].map(i => path.join(DIR, "fixtures", `photo${i}.jpg`));
+await page.evaluate(() => { const c = document.querySelector("#rightsOk"); if (c) c.checked = true; });   // local test server, our own fixture photos
 await page.setInputFiles("#file", fx);
 await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length >= 5, null, { timeout: 30000 });
 await page.evaluate(() => { const { S, build, renderPhotos, refresh } = __LR; const P = S.photos.filter(p => !p.sample); S.photos = P;
