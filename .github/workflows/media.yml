@@ -1,0 +1,15 @@
+name: fx-media
+on: { push: { branches: [rls-fx-media-in] } }
+permissions: { contents: write }
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg imagemagick >/dev/null
+      - run: bash fetch.sh
+      - run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-fx-media-out
+          git rm -rq --cached . ; git add -f out ; git commit -qm media
+          git push -f origin rls-fx-media-out
