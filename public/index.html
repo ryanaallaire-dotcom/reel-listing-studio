@@ -2459,9 +2459,16 @@ const audioOn=()=>!S.o.mute&&(S.o.music==="score"||(S.o.music==="track"&&S.track
 const AMB_BUF=new Map();      // key -> AudioBuffer | Promise | null (failed)
 function ambLoad(key){
   if(AMB_BUF.has(key)){ const v=AMB_BUF.get(key); return v instanceof Promise?v:Promise.resolve(v); }
-  const pr=fetch(`/media/amb/${key}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new OfflineAudioContext(2,1,48000).decodeAudioData(b):null).catch(()=>null)
+  const pr=fetch(`/media/amb/${key}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new OfflineAudioContext(2,1,48000).decodeAudioData(b):null).then(gapless).catch(()=>null)
     .then(buf=>{ AMB_BUF.set(key,buf); return buf; });
   AMB_BUF.set(key,pr); return pr;
+}
+// some browsers keep the mp3 encoder's silent padding at the ends, which clicks or gaps on every loop: cut it off
+function gapless(buf){
+  if(!buf) return buf; const N=buf.length, C=buf.numberOfChannels, d=[...Array(C)].map((_,c)=>buf.getChannelData(c)), loud=i=>d.some(x=>Math.abs(x[i])>1e-4);
+  let a=0, b=N; while(a<Math.min(N,4096)&&!loud(a)) a++; while(b>Math.max(a,N-4096)&&!loud(b-1)) b--;
+  if(a===0&&b===N||b-a<buf.sampleRate) return buf;
+  const out=new AudioBuffer({length:b-a,numberOfChannels:C,sampleRate:buf.sampleRate}); for(let c=0;c<C;c++) out.copyToChannel(d[c].subarray(a,b),c); return out;
 }
 const ambReady=key=>{ const v=AMB_BUF.get(key); return v&&!(v instanceof Promise)?v:null; };
 // what a shot sounds like, from what it shows: the agent's pick for the shot, else the video's pick, else a match
