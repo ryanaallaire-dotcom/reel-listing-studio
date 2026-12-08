@@ -1,0 +1,61 @@
+{
+  "passed": 10,
+  "total": 11,
+  "results": [
+    {
+      "n": "desktop: hero reel loads and plays",
+      "ok": true,
+      "d": "{\"rs\":4,\"t\":4.070323,\"w\":720,\"h\":1280,\"sw\":1280,\"iw\":1280,\"h1\":\"Your listing photos, alive.\"}"
+    },
+    {
+      "n": "desktop: nothing sticks out sideways",
+      "ok": true,
+      "d": "{\"rs\":4,\"t\":4.070323,\"w\":720,\"h\":1280,\"sw\":1280,\"iw\":1280,\"h1\":\"Your listing photos, alive.\"}"
+    },
+    {
+      "n": "desktop: hero sound button turns sound on and off",
+      "ok": true,
+      "d": "{\"muted\":false,\"label\":\"Sound on\",\"after\":true}"
+    },
+    {
+      "n": "desktop: all six effect clips load",
+      "ok": true,
+      "d": "[{\"src\":\"fx-water.mp4\",\"rs\":4,\"w\":960,\"paused\":false},{\"src\":\"fx-boat.mp4\",\"rs\":4,\"w\":960,\"paused\":false},{\"src\":\"fx-dog.mp4\",\"rs\":4,\"w\":960,\"paused\":false},{\"src\":\"fx-fire.mp4\",\"rs\":4,\"w\":960,\"paused\":false},{\"src\":\"fx-breeze.mp4\",\"rs\":4,\"w\":960,\"paused\":false},{\"src\":\"fx-dock.mp4\",\"rs\":4,\"w\":960,\"paused\":false}]"
+    },
+    {
+      "n": "desktop: tile sound plays one at a time",
+      "ok": true,
+      "d": "{\"count\":6,\"muted\":[true,false,true,true,true,true],\"hero\":true}"
+    },
+    {
+      "n": "phone: hero reel loads and plays",
+      "ok": true,
+      "d": "{\"rs\":4,\"t\":4.124911,\"w\":720,\"h\":1280,\"sw\":390,\"iw\":390,\"h1\":\"Your listing photos, alive.\"}"
+    },
+    {
+      "n": "phone: nothing sticks out sideways",
+      "ok": true,
+      "d": "{\"rs\":4,\"t\":4.124911,\"w\":720,\"h\":1280,\"sw\":390,\"iw\":390,\"h1\":\"Your listing photos, alive.\"}"
+    },
+    {
+      "n": "phone: hero sound button turns sound on and off",
+      "ok": true,
+      "d": "{\"muted\":false,\"label\":\"Sound on\",\"after\":true}"
+    },
+    {
+      "n": "phone: all six effect clips load",
+      "ok": false,
+      "d": "[{\"src\":\"fx-water.mp4\",\"rs\":4,\"w\":960,\"paused\":true},{\"src\":\"fx-boat.mp4\",\"rs\":4,\"w\":960,\"paused\":true},{\"src\":\"\",\"rs\":0,\"w\":0,\"paused\":true},{\"src\":\"\",\"rs\":0,\"w\":0,\"paused\":true},{\"src\":\"\",\"rs\":0,\"w\":0,\"paused\":true},{\"src\":\"fx-dock.mp4\",\"rs\":4,\"w\":960,\"paused\":false}]"
+    },
+    {
+      "n": "phone: tile sound plays one at a time",
+      "ok": true,
+      "d": "{\"count\":6,\"muted\":[true,false,true,true,true,true],\"hero\":true}"
+    },
+    {
+      "n": "No page errors",
+      "ok": true,
+      "d": ""
+    }
+  ]
+}
