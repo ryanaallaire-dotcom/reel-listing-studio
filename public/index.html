@@ -149,7 +149,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .audio-box select{width:100%}
 .audio-box.muted .f:not(.mute-f){opacity:.45}
 .ph-badge.fxadd{background:#7c3aed;color:#fff}
-.ph-moves .remake{flex-basis:100%;border-radius:7px;color:var(--fg);border-color:var(--accent)}
+.ph-moves .remake{flex-basis:100%;border-radius:7px;color:var(--fg);border-color:var(--accent);white-space:normal}
 .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel-2) 50%,transparent)}
 .empty svg{width:64px;height:52px;color:var(--accent)}
 .empty h3{font-family:var(--f-display);font-size:18px;font-weight:650;margin:0}
@@ -2574,10 +2574,11 @@ function fxPicker(p,base){
   const mv=document.createElement("div"); mv.className="ph-moves";
   const ext=(base.kind||"int")==="ext", WATER=["pool","water","hot_tub"], L=()=>base.live||[], F=fxOf(base), D=FX();
   const liveOn=k=>k==="water"?L().some(x=>WATER.includes(x)):L().includes(FX_LIVE[k]);
-  const lifeKeys=ext?["water","waves","boat","clouds","trees","flag","fountain","fire"]:["fan","fire","water"];
+  const lifeKeys=ext?["water","waves","boat","clouds","trees","flag","fountain",...(L().includes("fireplace")?["fire"]:[])]:["fan","fire","water"];
   const addKeys=ext&&!RBS?Object.keys(D).filter(k=>D[k].kind==="add"):[];
   const lbl=k=>FX_LIVE[k]?{fan:"Fan spins",fire:"Fire flickers",water:"Water ripples",clouds:"Clouds drift",trees:"Trees sway"}[k]:(D[k]||FX_DEF[k]).label;
-  const btn=(k,on,add)=>`<button type="button" data-fx="${k}" class="${add?"add":""}" aria-pressed="${on}"${add&&S.o.target==="mls"?" disabled title=\"Not in MLS videos\"":""}>${add?"+ ":""}${lbl(k)}</button>`;
+  const chip={fan:"Fan",fire:"Fire",water:"Ripples",clouds:"Clouds",trees:"Trees",waves:"Waves",boat:"Boat",flag:"Flag",fountain:"Fountain",boat_pass:"Boat by",dog:"Dog",people:"People",birds:"Birds"};
+  const btn=(k,on,add)=>`<button type="button" data-fx="${k}" class="${add?"add":""}" aria-pressed="${on}" title="${add&&S.o.target==="mls"?"Not in MLS videos":lbl(k)}"${add&&S.o.target==="mls"?" disabled":""}>${add?"+ ":""}${chip[k]||lbl(k)}</button>`;
   const amb=ambFor(base), ambSel=`<select class="ph-amb" aria-label="Ambient sound for this shot"><option value="">Sound: ${S.o.amb==="off"?"off":"auto ("+(AMB[amb]||"none")+")"}</option>${AMB_KEYS.map(k=>`<option value="${k}"${base.amb===k?" selected":""}>Sound: ${AMB[k]}</option>`).join("")}</select>`;
   mv.innerHTML=`<span class="lbl">Effects (AI motion)</span>`+lifeKeys.map(k=>btn(k,FX_LIVE[k]?liveOn(k):F.includes(k),false)).join("")
     +(addKeys.length?`<span class="fx-sub">Add life · social videos only</span>`+addKeys.map(k=>btn(k,F.includes(k),true)).join(""):"")
