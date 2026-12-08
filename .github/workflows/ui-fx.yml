@@ -1,5 +1,6 @@
 name: ui-fx
 on: { push: { branches: [rls-fx-uitest] } }
+permissions: { contents: write }
 jobs:
   ui:
     runs-on: ubuntu-latest
@@ -10,6 +11,9 @@ jobs:
       - run: npm ci
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node test/ui-fx.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ui-shots, path: ui-shots }
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-fx-uitest-shots
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin rls-fx-uitest-shots
