@@ -1,0 +1,166 @@
+{
+  "passed": 32,
+  "total": 32,
+  "results": [
+    {
+      "name": "Setup: a test partner exists with a link",
+      "ok": true,
+      "detail": "66dsus"
+    },
+    {
+      "name": "RLS desktop: the buttons say Claim FREE demo",
+      "ok": true,
+      "detail": "[\"Claim FREE demo\",\"Claim my FREE demo\",\"Claim my FREE demo\",\"Claim my FREE demo\",\"Claim it\",\"Choose Listing Reel\",\"Choose Social Pack\",\"Choose Full Launch\",\"Start with a FREE demo\",\"Claim my FREE demo\",\"Claim a FREE demo of my listing\"]"
+    },
+    {
+      "name": "RLS desktop: empty form asks for name, mobile and email",
+      "ok": true,
+      "detail": "Add your name, mobile number and email so we can send your demo."
+    },
+    {
+      "name": "RLS desktop: without a link or photos it asks for one",
+      "ok": true,
+      "detail": "Add the MLS or listing link, or up to 4 photos of the listing."
+    },
+    {
+      "name": "RLS desktop: a photo Chrome can't open shows a clear note and isn't added",
+      "ok": true,
+      "detail": "IMG_0001.heic: that photo format isn't supported. Send it as a JPG or PNG."
+    },
+    {
+      "name": "RLS desktop: 3 photos show as thumbnails with a count, and the earlier note goes away",
+      "ok": true,
+      "detail": "{\"thumbs\":3,\"add\":true,\"addText\":\"Add more\",\"note\":\"3 of 4 photos added.\",\"noteBad\":false,\"err\":\"\",\"done\":false,\"doneText\":\"We’ll make your demo from your listing and text you when it’s ready. Questions? Text (715) 222-6776.\",\"btn\":\"Claim my FREE demo\",\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "RLS desktop: past 4 it keeps the first that fit, says so, and hides Add",
+      "ok": true,
+      "detail": "{\"thumbs\":4,\"add\":false,\"addText\":\"Add more\",\"note\":\"Up to 4 photos. Only the first one was added.\",\"noteBad\":true,\"err\":\"\",\"done\":false,\"doneText\":\"We’ll make your demo from your listing and text you when it’s ready. Questions? Text (715) 222-6776.\",\"btn\":\"Claim my FREE demo\",\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "RLS desktop: a photo can be removed, and Add comes back",
+      "ok": true,
+      "detail": "{\"thumbs\":3,\"add\":true,\"addText\":\"Add more\",\"note\":\"Up to 4 photos. Only the first one was added.\",\"noteBad\":true,\"err\":\"\",\"done\":false,\"doneText\":\"We’ll make your demo from your listing and text you when it’s ready. Questions? Text (715) 222-6776.\",\"btn\":\"Claim my FREE demo\",\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "RLS desktop: link + 4 photos goes through and shows the thank-you",
+      "ok": true,
+      "detail": "{\"thumbs\":4,\"add\":false,\"addText\":\"Add more\",\"note\":\"4 of 4 photos added.\",\"noteBad\":false,\"err\":\"\",\"done\":true,\"doneText\":\"We’ll make your demo from your listing and text you when it’s ready. Questions? Text (715) 222-6776.\",\"btn\":\"Sending your photos…\",\"sw\":1280,\"iw\":1280}"
+    },
+    {
+      "name": "RLS desktop: the lead reaches the CRM as a free demo with the link and 4 photos that open",
+      "ok": true,
+      "detail": "{\"first_name\":\"Lia\",\"last_name\":\"Desk\",\"full_name\":\"Lia Desk\",\"email\":\"lia@realty.test\",\"phone\":\"7155550111\",\"brand\":\"Reel Listing Studio\",\"industry\":\"Real estate\",\"business_name\":\"\",\"website\":\"\",\"listing\":\"https://www.zillow.test/homedetails/12-Lake-St\",\"package\":\"\",\"notes\":\"\",\"coupon\":\"\",\"offer\":\"\",\"utm_source\":\"\",\"utm_campaign\":\"\",\"partner\":\"\",\"tags\":\"rls-lead,free-demo\",\"source\":\"reellistingstudio.com\",\"submitted_at\":\"2026-12-08T16:13:17.836Z\",\"demo\":\"yes\",\"demo_link\":\"https://www.zillow.tes"
+    },
+    {
+      "name": "RLS desktop: a big phone photo arrives shrunk to 1600 px",
+      "ok": true,
+      "detail": "[{\"status\":200,\"type\":\"image/jpeg\",\"size\":{\"h\":1067,\"w\":1600}},{\"status\":200,\"type\":\"image/jpeg\",\"size\":{\"h\":1200,\"w\":1600}},{\"status\":200,\"type\":\"image/jpeg\",\"size\":{\"h\":1067,\"w\":1600}},{\"status\":200,\"type\":\"image/jpeg\",\"size\":{\"h\":1067,\"w\":1600}}]"
+    },
+    {
+      "name": "RLS desktop: no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RLS partner phone: no sideways scroll",
+      "ok": true,
+      "detail": "390 > 390"
+    },
+    {
+      "name": "RLS partner phone: the partner shows, and the sticky button says Claim FREE demo",
+      "ok": true,
+      "detail": "{\"who\":\"Referred by Gary Test.\",\"sticky\":\"Claim FREE demo. Referred by Gary.\",\"pc\":\"Gary Test\"}"
+    },
+    {
+      "name": "RLS partner phone: link only goes through, thank-you names the partner",
+      "ok": true,
+      "detail": "Gary will text you when your demo is ready. Questions? Text (704) 555-0100."
+    },
+    {
+      "name": "RLS partner phone: the lead is credited to the partner",
+      "ok": true,
+      "detail": "{\"first_name\":\"Bo\",\"last_name\":\"Phone\",\"full_name\":\"Bo Phone\",\"email\":\"bo@realty.test\",\"phone\":\"7155550122\",\"brand\":\"Reel Listing Studio\",\"industry\":\"Real estate\",\"business_name\":\"\",\"website\":\"\",\"listing\":\"https://mls.test/listing/998877\",\"package\":\"\",\"notes\":\"\",\"coupon\":\"\",\"offer\":\"\",\"utm_source\":\"\",\"utm_campaign\":\"\",\"partner\":\"Gary Test\",\"tags\":\"rls-lead,free-demo\",\"source\":\"reellistingstudio.co"
+    },
+    {
+      "name": "RLS partner phone: no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RLS partner phone: 4 photos fit in one row of thumbnails, no sideways scroll",
+      "ok": true,
+      "detail": "{\"thumbs\":4,\"add\":false,\"addText\":\"Add more\",\"note\":\"4 of 4 photos added.\",\"noteBad\":false,\"err\":\"\",\"done\":false,\"doneText\":\"Gary will text you when your demo is ready. Questions? Text (704) 555-0100.\",\"btn\":\"Claim my FREE demo\",\"sw\":390,\"iw\":390}"
+    },
+    {
+      "name": "RLS partner phone: photos only goes through, credited, 4 photos",
+      "ok": true,
+      "detail": "{\"first_name\":\"Cy\",\"last_name\":\"Photos\",\"full_name\":\"Cy Photos\",\"email\":\"cy@realty.test\",\"phone\":\"7155550133\",\"brand\":\"Reel Listing Studio\",\"industry\":\"Real estate\",\"business_name\":\"\",\"website\":\"\",\"listing\":\"\",\"package\":\"\",\"notes\":\"\",\"coupon\":\"\",\"offer\":\"\",\"utm_source\":\"\",\"utm_campaign\":\"\",\"partner\""
+    },
+    {
+      "name": "RLS partner phone (photos): no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RBS desktop: the buttons say Claim FREE demo",
+      "ok": true,
+      "detail": "[\"Claim FREE demo\",\"Claim my FREE demo →\",\"Claim my FREE demo →\",\"Claim my FREE demo\",\"Claim a FREE demo for my business\"]"
+    },
+    {
+      "name": "RBS desktop: without a post link or photos it asks for one",
+      "ok": true,
+      "detail": "Add a link to a social media post, or a few photos you want in your video."
+    },
+    {
+      "name": "RBS desktop: typing the post link clears the note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RBS desktop: post link + 2 photos goes through",
+      "ok": true,
+      "detail": "{\"thumbs\":2,\"add\":true,\"addText\":\"Add more\",\"note\":\"2 of 6 photos added.\",\"noteBad\":false,\"err\":\"\",\"done\":true,\"doneText\":\"We'll make your demo and text you when it's ready. Questions? Text (715) 222-6776.\",\"btn\":\"Sending your photos…\",\"sw\":1319,\"iw\":1280}"
+    },
+    {
+      "name": "RBS desktop: the CRM gets the business demo with post link, industry and 2 photos that open",
+      "ok": true,
+      "detail": "{\"first_name\":\"Rosa\",\"last_name\":\"Desk\",\"full_name\":\"Rosa Desk\",\"email\":\"rosa@pizza.test\",\"phone\":\"7155550144\",\"brand\":\"Reel Business Studio\",\"industry\":\"Restaurant\",\"business_name\":\"Rosa's Pizza\",\"website\":\"https://www.instagram.test/p/Cx123/\",\"listing\":\"\",\"package\":\"Business video · Restaurant\",\"notes\":\"\",\"coupon\":\"\",\"offer\":\"\",\"utm_source\":\"\",\"utm_campaign\":\"\",\"partner\":\"\",\"tags\":\"rbs-lead,industry-restaurant,free-demo\",\"source\":\"reellistingstudio.com\",\"submitted_at\":\"2026-12-08T16:13:25.075Z"
+    },
+    {
+      "name": "RBS desktop: no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RBS partner phone: no sideways scroll",
+      "ok": true,
+      "detail": "402 > 402"
+    },
+    {
+      "name": "RBS partner phone: up to 6 photos, the 7th is turned away with a note",
+      "ok": true,
+      "detail": "{\"thumbs\":6,\"add\":false,\"addText\":\"Add more\",\"note\":\"Up to 6 photos. The first 6 were added.\",\"noteBad\":true,\"err\":\"\",\"done\":false,\"doneText\":\"Gary will text you when your demo is ready. Questions? Text (704) 555-0100.\",\"btn\":\"Claim my FREE demo\",\"sw\":402,\"iw\":402}"
+    },
+    {
+      "name": "RBS partner phone: photos only goes through, credited to the partner, 6 photos",
+      "ok": true,
+      "detail": "{\"first_name\":\"Sal\",\"last_name\":\"Phone\",\"full_name\":\"Sal Phone\",\"email\":\"sal@salon.test\",\"phone\":\"7155550155\",\"brand\":\"Reel Business Studio\",\"industry\":\"Restaurant\",\"business_name\":\"\",\"website\":\"\",\"listing\":\"\",\"package\":\"Business video · Restaurant\",\"notes\":\"\",\"coupon\":\"\",\"offer\":\"\",\"utm_source\":\"\","
+    },
+    {
+      "name": "RBS partner phone: sticky button says Claim FREE demo with the partner",
+      "ok": true,
+      "detail": "Claim FREE demo. Referred by Gary."
+    },
+    {
+      "name": "RBS partner phone: no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Leads list: demo requests show with photos and the partner",
+      "ok": true,
+      "detail": "[{\"id\":3,\"created\":1796746402015,\"name\":\"Cy Photos\",\"email\":\"cy@realty.test\",\"phone\":\"7155550133\",\"listing\":\"\",\"package\":\"\",\"notes\":\"\",\"utm_source\":null,\"utm_campaign\":null,\"coupon\":null,\"offer\":null,\"brand\":\"rls\",\"demo\":true,\"partner\":\"Gary Test\",\"partner_email\":\"gary@test.invalid\",\"photos\":[\"/lead-photo/j3arpi1K3DzyDUDoWvT_3wnF.jpg\",\"/lead-photo/fgnu6bLf9lZHYs7ErEDB-c3z.jpg\",\"/lead-photo/Ao9Vz4J"
+    }
+  ]
+}
