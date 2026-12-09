@@ -48,6 +48,21 @@ await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length ===
 await page.waitForTimeout(2500);   // session save
 const firstIds = await page.evaluate(() => __LR.S.photos.map(p => p.origBlob ? p.origBlob.size : 0));
 
+// 3b. Alan's case: a session saved by the old Studio (no listing recorded, or the new link recorded), new link already in the box
+{
+  await page.evaluate(async () => { const L = __LR, s = await L.IDB.get(L.SESS_KEY); delete s.src; s.url = "zillow.com/homedetails/999-thomas/9"; await L.IDB.set(L.SESS_KEY, s);
+    const d = JSON.parse(localStorage.getItem(L.DRAFT_KEY)); d.d.url = "https://www.zillow.com/homedetails/999-Thomas/9"; localStorage.setItem(L.DRAFT_KEY, JSON.stringify(d)); });
+  await page.reload({ waitUntil: "networkidle" }); await ready();
+  await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 3, null, { timeout: 30000 }).catch(() => {});
+  await page.evaluate(() => { const u = document.querySelector("#url"); if (!u.value) { u.value = "https://www.zillow.com/homedetails/999-Thomas/9"; u.dispatchEvent(new Event("input", { bubbles: true })); } document.querySelector("#rightsOk").checked = true; __LR.S.o.autoRender = false; __LR.S.o.clips = 0; });
+  await page.click("#go"); await page.waitForTimeout(800);
+  const a = await page.evaluate(() => ({ ask: !document.querySelector("#srcAsk").hidden, text: document.querySelector("#srcText").textContent, url: document.querySelector("#url").value, own: __LR.S.photos.filter(p => !p.sample).length }));
+  check("Old-format session + new link: asks before reusing the old photos", a.ask && a.own === 3, a);
+  await page.locator("#srcAsk").scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await shot("03b-old-session-asks.png");
+  // put the test back on its original link for the steps below
+  await page.evaluate(() => { const u = document.querySelector("#url"); u.value = "https://www.zillow.com/homedetails/123-Peachtree-Atlanta/1"; u.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.click("#srcKeep"); await page.waitForFunction(() => !document.querySelector("#go").disabled, null, { timeout: 60000 }).catch(() => {}); await page.waitForTimeout(2500);
+}
 // 4. reload: last visit's photos come back with the notice
 await page.reload({ waitUntil: "networkidle" }); await ready();
 await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 3, null, { timeout: 30000 }).catch(() => {});
