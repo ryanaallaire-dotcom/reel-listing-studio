@@ -67,7 +67,7 @@ const firstIds = await page.evaluate(() => __LR.S.photos.map(p => p.origBlob ? p
 await page.reload({ waitUntil: "networkidle" }); await ready();
 await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 3, null, { timeout: 30000 }).catch(() => {});
 const rest = await page.evaluate(() => ({ n: __LR.S.photos.filter(p => !p.sample).length, note: !document.querySelector("#lastNote").hidden, text: document.querySelector("#lastText").textContent, src: __LR.S.srcUrl }));
-check("Last visit: old photos restored and the notice says so", rest.n === 3 && rest.note && /3 photos/.test(rest.text) && /Peachtree/.test(rest.text), rest);
+check("Last visit: old photos restored and the notice says so", rest.n === 3 && rest.note && /3 photos/.test(rest.text) && /Peachtree/.test(rest.text) && /peachtree/.test(rest.src), rest);
 await page.screenshot({ path: path.join(OUT, "03-last-visit-notice.png"), clip: await page.evaluate(() => { const r = document.querySelector("#lastNote").getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 80 + scrollY), width: 900, height: 260 }; }) }).catch(e => errs.push("shot03 " + e.message));
 
 // 5. new listing link + Make my video: asks instead of reusing the old photos
