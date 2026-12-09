@@ -39,7 +39,7 @@ check("Photo count: in step 1 right under the photos, before step 2, up to 40", 
 // 3. build "Atlanta" from 3 photos with its link, so the session saves it
 await page.evaluate(() => { document.querySelector("#rightsOk").checked = true; const S = __LR.S; S.o.autoRender = false; S.o.clips = 0;
   const u = document.querySelector("#url"); u.value = "https://www.zillow.com/homedetails/123-Peachtree-Atlanta/1"; u.dispatchEvent(new Event("input", { bubbles: true }));
-  S.d.address = "123 Peachtree St"; S.d.agent = "Alan Goldberg"; S.d.phone = "(404) 555-0100"; __LR.fillFields(); });
+  S.sampleDetails = false; S.d.address = "123 Peachtree St"; S.d.agent = "Alan Goldberg"; S.d.phone = "(404) 555-0100"; __LR.fillFields(); document.querySelector("[data-k=agent]").dispatchEvent(new Event("input", { bubbles: true })); });
 await page.setInputFiles("#autoFile", [fx(1), fx(2), fx(3)]);
 await page.waitForFunction(() => __LR.PENDING.length === 3, null, { timeout: 10000 });
 await page.screenshot({ path: path.join(OUT, "02-step1-queued-with-count.png"), clip: await page.evaluate(() => { const r = document.querySelector("#autoDrop").getBoundingClientRect(), r2 = document.querySelector("#countRow").getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 20 + scrollY), width: 900, height: Math.min(900, r2.bottom - r.top + 60) }; }) }).catch(e => errs.push("shot02 " + e.message));
@@ -52,7 +52,7 @@ const firstIds = await page.evaluate(() => __LR.S.photos.map(p => p.origBlob ? p
 await page.reload({ waitUntil: "networkidle" }); await ready();
 await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 3, null, { timeout: 30000 }).catch(() => {});
 const rest = await page.evaluate(() => ({ n: __LR.S.photos.filter(p => !p.sample).length, note: !document.querySelector("#lastNote").hidden, text: document.querySelector("#lastText").textContent, src: __LR.S.srcUrl }));
-check("Last visit: old photos restored and the notice says so", rest.n === 3 && rest.note && /3 photos/.test(rest.text), rest);
+check("Last visit: old photos restored and the notice says so", rest.n === 3 && rest.note && /3 photos/.test(rest.text) && /Peachtree/.test(rest.text), rest);
 await page.screenshot({ path: path.join(OUT, "03-last-visit-notice.png"), clip: await page.evaluate(() => { const r = document.querySelector("#lastNote").getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 80 + scrollY), width: 900, height: 260 }; }) }).catch(e => errs.push("shot03 " + e.message));
 
 // 5. new listing link + Make my video: asks instead of reusing the old photos
@@ -60,7 +60,7 @@ await page.evaluate(() => { const u = document.querySelector("#url"); u.value = 
 await page.click("#go"); await page.waitForTimeout(800);
 const ask = await page.evaluate(() => ({ ask: !document.querySelector("#srcAsk").hidden, text: document.querySelector("#srcText").textContent, newBtn: document.querySelector("#srcNew").textContent, pipe: !document.querySelector("#pipe").hidden && !!document.querySelector("#pipe li.on, #pipe li.done") }));
 check("New link with old photos loaded: asks which to use, builds nothing", ask.ask && !ask.pipe, ask);
-await page.screenshot({ path: path.join(OUT, "04-which-photos-question.png"), clip: await page.evaluate(() => { const r = document.querySelector("#srcAsk").getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 40 + scrollY), width: 900, height: 220 }; }) }).catch(e => errs.push("shot04 " + e.message));
+await page.locator("#srcAsk").scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: path.join(OUT, "04-which-photos-question.png") }).catch(e => errs.push("shot04 " + e.message));
 
 // 6. Start a new listing: old photos gone, agent kept, house details cleared
 await page.evaluate(() => __LR.startNewListing(false)); await page.waitForTimeout(800);
