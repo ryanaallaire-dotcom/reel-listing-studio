@@ -1,0 +1,31 @@
+name: rbs-high-ticket-shots
+on:
+  push:
+    branches: [rlsb-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Today's live business page, for comparison
+        continue-on-error: true
+        run: git fetch -q --depth=1 origin main && git show FETCH_HEAD:public/business.html > main-business.html && wc -c main-business.html
+      - name: Screenshots and checks
+        continue-on-error: true
+        timeout-minutes: 18
+        run: node shots.mjs 2>&1 | tee shots-out-log.txt
+        env: { UI_OUT: shots-out }
+      - if: always()
+        name: Save the screenshots to a throwaway branch
+        continue-on-error: true
+        run: |
+          mkdir -p shots-out && cp shots-out-log.txt shots-out/log.txt 2>/dev/null || true
+          mkdir /tmp/o && cp -r shots-out/. /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "Screenshot output [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/rlsb-shots-out
