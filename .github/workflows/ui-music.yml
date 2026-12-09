@@ -1,0 +1,19 @@
+name: ui-music
+on: { push: { branches: [rls-music-uitest] } }
+permissions: { contents: write }
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node test/ui-music.mjs
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-music-uitest-shots
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin rls-music-uitest-shots
