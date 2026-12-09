@@ -1016,7 +1016,7 @@ function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveT
   const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
-  await IDB.set(SESS_KEY,{v:1,url:typeof S.srcUrl==="string"?S.srcUrl:null,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
+  await IDB.set(SESS_KEY,{v:1,src:typeof S.srcUrl==="string"?S.srcUrl:"",items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
 },1200); }
 
 /* ---------- sample photos (drawn, so the page works before upload) ---------- */
@@ -4301,7 +4301,7 @@ $("#go").onclick=()=>{
 const normUrl=v=>String(v||"").trim().toLowerCase().replace(/^<|>$/g,"").replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/[#].*$/,"").replace(/\/+$/,"");
 function askSource(link){
   const n=S.photos.filter(p=>!p.sample).length, box=$("#srcAsk");
-  $("#srcText").textContent=`The ${n} shot${n===1?"":"s"} loaded now came from a different listing than the link above${S.prevVisit?" (your last visit)":""}. Which should this video use?`;
+  $("#srcText").textContent=S.srcUrl===""?`The ${n} shot${n===1?"":"s"} loaded now are from your last visit, and may be from a different listing than the link above. Which should this video use?`:`The ${n} shot${n===1?"":"s"} loaded now came from a different listing than the link above${S.prevVisit?" (your last visit)":""}. Which should this video use?`;
   $("#srcNew").textContent=IMPORT?"Use this link's photos":"Clear the old shots";
   box.hidden=false; box.scrollIntoView({behavior:"smooth",block:"center"});
   const st=$("#goStatus"); st.className="status"; st.textContent="";
@@ -4339,7 +4339,7 @@ async function restoreSession(){
         try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       // the user may have started a new listing while this was loading: never put the old photos over it
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
-      else if(out.length){ S.photos=out; S.srcUrl=typeof sess.url==="string"?sess.url:normUrl(S.d.url); S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
+      else if(out.length){ S.photos=out; S.srcUrl=typeof sess.src==="string"?sess.src:""; /* "" = unknown listing: any link in the box asks before these shots are reused */ S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
       else st.textContent="";
       lock(false);
     }
@@ -4440,7 +4440,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
