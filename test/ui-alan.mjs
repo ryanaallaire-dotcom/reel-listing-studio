@@ -135,7 +135,7 @@ check("Done text: all three says all three", /3 videos/.test(dt.all[1]), dt.all)
   await p2.goto(URL0, { waitUntil: "networkidle" }); await p2.waitForTimeout(2500);
   const fresh = await p2.evaluate(() => ({ o: __LR.S.o.brandEvery, box: document.querySelector("#brandEvery").checked }));
   check("Every-shot branding: off for a new visitor", fresh.o === false && fresh.box === false, fresh);
-  await p2.evaluate(() => { const k = __LR.DRAFT_KEY, d = JSON.parse(localStorage.getItem(k)); d.o.brandEvery = true; delete d.o.v11; localStorage.setItem(k, JSON.stringify(d)); });
+  await p2.evaluate(() => { const k = __LR.DRAFT_KEY, d = JSON.parse(localStorage.getItem(k) || "null") || { d: { ...__LR.S.d }, o: { ...__LR.S.o }, sample: true }; d.o.brandEvery = true; delete d.o.v11; localStorage.setItem(k, JSON.stringify(d)); });
   await p2.reload({ waitUntil: "networkidle" }); await p2.waitForTimeout(2500);
   const old = await p2.evaluate(() => ({ o: __LR.S.o.brandEvery, box: document.querySelector("#brandEvery").checked }));
   check("Every-shot branding: someone's old saved 'on' becomes off once", old.o === false && old.box === false, old);
