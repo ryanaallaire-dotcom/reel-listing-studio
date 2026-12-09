@@ -1,6 +1,3 @@
 [
- {"name":"c15-toys-3-v6","url":"https://v3b.fal.media/files/b/0ab5aa50/nkEA-8gS6-JwHiFnC-hP0_Ki2F8dOG.mp4","dense":true,"keep":true},
- {"name":"c16-moto-0-v6","url":"https://v3b.fal.media/files/b/0ab5aa4f/2HLmOs3zAQYIZYPOGnm-5_x2wmgBhL.mp4","dense":true,"keep":true},
- {"name":"c01-exotic-1-v4","url":"https://v3b.fal.media/files/b/0ab5aa30/M8bpb06YcsyR0U2LOa9ut_0xesOoR4.mp4","ts":[0,0.2,0.4,0.6,0.8,1.0],"keep":true},
- {"name":"c34-orig","url":"https://v3b.fal.media/files/b/0ab5a9ec/EX29SkButxq9IrELNgUNh_pMFEUupd.mp4","ts":[0,0.05,0.1,0.15,0.2,0.3],"crop":"600:800:30:1100","W":300,"keep":true}
+ {"name":"k16-moto-0","img":"https://v3b.fal.media/files/b/0ab5aa23/GjFw_8xznCZkNN38hTe39_8ed4890c27b0498cb19432a8cc68a8a1.jpg","kb":{"dur":5,"z":1.12,"cx":0.5,"cy":0.42},"dense":true}
 ]
