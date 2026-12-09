@@ -1,0 +1,95 @@
+PASS  Every high-ticket example photo and clip is served by the site (80 files)  (exotic/0.jpg=265KB exotic/0.mp4=2609KB exotic/1.jpg=957KB exotic/1.mp4=4561KB exotic/2.jpg=296KB exotic/2.mp4=2612KB)
+PASS  desktop: the high-ticket row shows as the first section after the hero  ({"order":["top","hero","marq","high-ticket","client","why"],"before":["hero"],"next":"client","gap":70})
+PASS  desktop: the row has its 10 categories in order, each with a walk-through line  (["Exterior · cockpit · wheels · the reveal","Campsite · living area · galley · bedroom","At anchor · salon · helm · aft deck","Trail · lake · snow · showroom","Showroom · engine · cockpit · open road","Ramp · glass cockpit · cabin · sunset","Tarmac · cabin · window seat · night","Watch · diamond · movement · boutique","Exterior · great room · kitchen · pool","Deck · fireplace · hot tub · suite"])
+PASS  desktop: every card is tagged From 4 photos  (["From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos"])
+PASS  desktop: nothing new sticks out sideways (the tilted marquee band already does on today's page)  ({"over":39,"new":[],"marquee":18})
+INFO  desktop: sideways overflow today on main {"over":39,"body":"clip/visible"}, with the row {"over":39,"wide":["marq DIV.marq 1319","marq DIV.marq-track 6889","marq SPAN. 1637","marq SPAN. 1933","marq SPAN. 2404","marq SPAN. 2825","marq SPAN. 3035","marq SPAN. 3342","marq SPAN. 3659","marq SPAN. 3967","marq SPAN. 4396","marq SPAN. 4784","marq SPAN. 5184","marq SPAN. 5480","marq SPAN. 5951","marq SPAN. 6372","marq SPAN. 6582","marq SPAN. 6889"]}
+PASS  desktop: no broken pictures
+PASS  desktop: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits  ({"tagFits":true,"bad":[],"w":236})
+PASS  desktop: the examples gallery below still has the 10 local businesses and none of the high-ticket ones  (["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"])
+PASS  desktop: the clips on screen in the row load and play  ({"vis":[0,1,2,3],"playing":[0,1,4,3,2]})
+PASS  desktop: the arrows page through the row (back starts off, more stops at the end)  ({"a0":{"prev":true,"next":false,"shown":true},"a1":{"prev":false,"next":true,"atEnd":true},"lefts":[1006,1375]})
+PASS  desktop: all 10 high-ticket clips loaded and played as the row scrolled  ([0,1,2,3,4,5,6,7,8,9])
+--- readability desktop high-ticket row: 65 lines; 0 below minimum, 0 under 12px
+PASS  desktop: the row's text is readable (contrast minimum, nothing under 12px)
+--- readability desktop whole page: 319 lines; 0 below minimum, 6 under 12px
+   12.73:1 9.5px/700 span "Business Studio"
+   5:1 11.5px/700 span.tag.real "REAL CLIENT"
+   19.32:1 11px/700 span "01"
+   19.32:1 11px/700 span "02"
+   19.32:1 11px/700 span "03"
+   19.32:1 11px/700 span "04"
+PASS  desktop: the rest of the page is still readable
+PASS  desktop: tapping the first card plays the exotic-car walk-through  ({"open":true,"title":"Exotic & Luxury Cars","src":"/api/biz/example/exotic/0.mp4?v=3","t":1.8806,"cap":"Just landed on our floor"})
+PASS  desktop: the story runs all 4 captions and ends on the sample dealer's card  ({"caps":["Just landed on our floor","Step into the cockpit","Every detail, up close","Yours to drive home"],"endc":{"on":true,"text":"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week"}})
+PASS  desktop: the player's button picks Exotic & Luxury Cars on the form  ({"open":false,"ind":"exotic","y":718})
+PASS  desktop: the form lists Local business and High-ticket sales, then Something else  ({"groups":[{"label":"Local business","n":10,"names":["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"]},{"label":"High-ticket sales","n":10,"names":["Exotic & Luxury Cars","RVs & Motorcoaches","Yachts & Boats","Toys & Powersports","Motorcycles","Aircraft Sales","Private Jet Charter","Watches & Jewelry","Custom Homes & Remodels","Luxury Vacation Rentals"]}],"last":"other"})
+PASS  desktop: the row's button goes to the request form  ({"href":"#request","top":0,"text":"Film my next unit →"})
+PASS  desktop: High-ticket in the top menu jumps to the row  ({"vis":true,"hash":"#high-ticket","y":1040,"top":0})
+PASS  desktop: no script errors on /business
+PASS  desktop: nothing failed to load on /business
+PASS  laptop: the high-ticket row shows as the first section after the hero  ({"order":["top","hero","marq","high-ticket","client","why"],"before":["hero"],"next":"client","gap":63})
+PASS  laptop: the row has its 10 categories in order, each with a walk-through line  (["Exterior · cockpit · wheels · the reveal","Campsite · living area · galley · bedroom","At anchor · salon · helm · aft deck","Trail · lake · snow · showroom","Showroom · engine · cockpit · open road","Ramp · glass cockpit · cabin · sunset","Tarmac · cabin · window seat · night","Watch · diamond · movement · boutique","Exterior · great room · kitchen · pool","Deck · fireplace · hot tub · suite"])
+PASS  laptop: every card is tagged From 4 photos  (["From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos"])
+PASS  laptop: nothing new sticks out sideways (the tilted marquee band already does on today's page)  ({"over":31,"new":[],"marquee":19})
+INFO  laptop: sideways overflow today on main {"over":31,"body":"clip/visible"}, with the row {"over":31,"wide":["marq DIV.marq 1055","marq DIV.marq-track 5548","marq SPAN. 1027","marq SPAN. 1346","marq SPAN. 1583","marq SPAN. 1960","marq SPAN. 2297","marq SPAN. 2465","marq SPAN. 2711","marq SPAN. 2964","marq SPAN. 3211","marq SPAN. 3554","marq SPAN. 3864","marq SPAN. 4184","marq SPAN. 4420","marq SPAN. 4797","marq SPAN. 5134","marq SPAN. 5302","marq SPAN. 5548"]}
+PASS  laptop: no broken pictures
+PASS  laptop: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits  ({"tagFits":true,"bad":[],"w":257})
+PASS  laptop: the examples gallery below still has the 10 local businesses and none of the high-ticket ones  (["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"])
+PASS  laptop: the clips on screen in the row load and play  ({"vis":[0,1,2],"playing":[1,3,2,0]})
+PASS  laptop: the arrows page through the row (back starts off, more stops at the end)  ({"a0":{"prev":true,"next":false,"shown":true},"a1":{"prev":false,"next":true,"atEnd":true},"lefts":[819,1639,1767]})
+PASS  laptop: all 10 high-ticket clips loaded and played as the row scrolled  ([0,1,2,3,4,5,6,7,8,9])
+--- readability laptop high-ticket row: 65 lines; 0 below minimum, 0 under 12px
+PASS  laptop: the row's text is readable (contrast minimum, nothing under 12px)
+--- readability laptop whole page: 315 lines; 0 below minimum, 6 under 12px
+   12.73:1 9.5px/700 span "Business Studio"
+   5:1 11.5px/700 span.tag.real "REAL CLIENT"
+   19.32:1 11px/700 span "01"
+   19.32:1 11px/700 span "02"
+   19.32:1 11px/700 span "03"
+   19.32:1 11px/700 span "04"
+PASS  laptop: the rest of the page is still readable
+PASS  laptop: tapping the first card plays the exotic-car walk-through  ({"open":true,"title":"Exotic & Luxury Cars","src":"/api/biz/example/exotic/0.mp4?v=3","t":2.0656,"cap":"Just landed on our floor"})
+PASS  laptop: the story runs all 4 captions and ends on the sample dealer's card  ({"caps":["Just landed on our floor","Step into the cockpit","Every detail, up close","Yours to drive home"],"endc":{"on":true,"text":"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week"}})
+PASS  laptop: the player's button picks Exotic & Luxury Cars on the form  ({"open":false,"ind":"exotic","y":76})
+PASS  laptop: the form lists Local business and High-ticket sales, then Something else  ({"groups":[{"label":"Local business","n":10,"names":["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"]},{"label":"High-ticket sales","n":10,"names":["Exotic & Luxury Cars","RVs & Motorcoaches","Yachts & Boats","Toys & Powersports","Motorcycles","Aircraft Sales","Private Jet Charter","Watches & Jewelry","Custom Homes & Remodels","Luxury Vacation Rentals"]}],"last":"other"})
+PASS  laptop: the row's button goes to the request form  ({"href":"#request","top":0,"text":"Film my next unit →"})
+PASS  laptop: no script errors on /business
+PASS  laptop: nothing failed to load on /business
+PASS  phone: the high-ticket row shows as the first section after the hero  ({"order":["top","hero","marq","high-ticket","client","why"],"before":["hero"],"next":"client","gap":56})
+PASS  phone: the row has its 10 categories in order, each with a walk-through line  (["Exterior · cockpit · wheels · the reveal","Campsite · living area · galley · bedroom","At anchor · salon · helm · aft deck","Trail · lake · snow · showroom","Showroom · engine · cockpit · open road","Ramp · glass cockpit · cabin · sunset","Tarmac · cabin · window seat · night","Watch · diamond · movement · boutique","Exterior · great room · kitchen · pool","Deck · fireplace · hot tub · suite"])
+PASS  phone: every card is tagged From 4 photos  (["From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos","From 4 photos"])
+PASS  phone: nothing new sticks out sideways (the tilted marquee band already does on today's page)  ({"over":0,"new":[],"marquee":0})
+INFO  phone: sideways overflow today on main {"over":0,"body":"clip/visible"}, with the row {"over":0,"wide":[]}
+PASS  phone: no broken pictures
+PASS  phone: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits  ({"tagFits":true,"bad":[],"w":217})
+PASS  phone: the examples gallery below still has the 10 local businesses and none of the high-ticket ones  (["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"])
+PASS  phone: the clips on screen in the row load and play  ({"vis":[0],"playing":[1,0]})
+PASS  phone: arrows are hidden, the row swipes
+INFO  phone swipe: [{"i":1,"ok":true,"sl":229,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":1.72,"err":null,"playing":10},{"i":2,"ok":true,"sl":458,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.39,"err":null,"playing":10},{"i":3,"ok":true,"sl":687,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.36,"err":null,"playing":10},{"i":4,"ok":true,"sl":916,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.44,"err":null,"playing":10},{"i":5,"ok":true,"sl":1145,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.44,"err":null,"playing":10},{"i":6,"ok":true,"sl":1374,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.46,"err":null,"playing":10},{"i":7,"ok":true,"sl":1603,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.46,"err":null,"playing":10},{"i":8,"ok":true,"sl":1832,"left":20,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.37,"err":null,"playing":10},{"i":9,"ok":true,"sl":1928,"left":153,"top":210,"src":true,"rs":4,"ns":1,"paused":false,"t":0.45,"err":null,"playing":10}]
+PASS  phone: all 10 high-ticket clips loaded and played as the row scrolled  ([0,1,2,3,4,5,6,7,8,9])
+--- readability phone high-ticket row: 64 lines; 0 below minimum, 0 under 12px
+PASS  phone: the row's text is readable (contrast minimum, nothing under 12px)
+--- readability phone whole page: 314 lines; 0 below minimum, 6 under 12px
+   12.73:1 8.5px/700 span "Business Studio"
+   5:1 11.5px/700 span.tag.real "REAL CLIENT"
+   19.32:1 10px/700 span "01"
+   19.32:1 10px/700 span "02"
+   19.32:1 10px/700 span "03"
+   19.32:1 10px/700 span "04"
+PASS  phone: the rest of the page is still readable
+PASS  phone: tapping the first card plays the exotic-car walk-through  ({"open":true,"title":"Exotic & Luxury Cars","src":"/api/biz/example/exotic/0.mp4?v=3","t":2.0506,"cap":"Just landed on our floor"})
+PASS  phone: the story runs all 4 captions and ends on the sample dealer's card  ({"caps":["Just landed on our floor","Step into the cockpit","Every detail, up close","Yours to drive home"],"endc":{"on":true,"text":"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week"}})
+PASS  phone: the player's button picks Exotic & Luxury Cars on the form  ({"open":false,"ind":"exotic","y":210})
+PASS  phone: the form lists Local business and High-ticket sales, then Something else  ({"groups":[{"label":"Local business","n":10,"names":["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"]},{"label":"High-ticket sales","n":10,"names":["Exotic & Luxury Cars","RVs & Motorcoaches","Yachts & Boats","Toys & Powersports","Motorcycles","Aircraft Sales","Private Jet Charter","Watches & Jewelry","Custom Homes & Remodels","Luxury Vacation Rentals"]}],"last":"other"})
+PASS  phone: the row's button goes to the request form  ({"href":"#request","top":0,"text":"Film my next unit →"})
+PASS  phone: no script errors on /business
+PASS  phone: nothing failed to load on /business
+PASS  A partner's /business/r/ link shows the same row  (10)
+PASS  Studio desktop: the industry picker has Local business and High-ticket sales  ({"rbs":true,"groups":[{"label":"Local business","names":["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"]},{"label":"High-ticket sales","names":["Exotic & Luxury Cars","RVs & Motorcoaches","Yachts & Boats","Toys & Powersports","Motorcycles","Aircraft Sales","Private Jet Charter","Watches & Jewelry","Custom Homes & Remodels","Luxury Vacation Rentals"]}],"n":20})
+PASS  Studio desktop: Load the example builds the exotic-car walk-through in the studio  ({"cls":"status ok","text":"Example loaded with a sample business. Press play on the preview, change the name and offer to yours, then press Make my video.","ind":"exotic"})
+PASS  Studio desktop: no script errors
+PASS  Studio phone: the industry picker has Local business and High-ticket sales  ({"rbs":true,"groups":[{"label":"Local business","names":["Restaurant","Bakery & Cafe","Barbershop","Hair Salon","Nail Studio","Roofing & Home Services","Auto Detailing","Landscaping & Lawn","Gym & Fitness","Med Spa & Wellness"]},{"label":"High-ticket sales","names":["Exotic & Luxury Cars","RVs & Motorcoaches","Yachts & Boats","Toys & Powersports","Motorcycles","Aircraft Sales","Private Jet Charter","Watches & Jewelry","Custom Homes & Remodels","Luxury Vacation Rentals"]}],"n":20})
+PASS  Studio phone: no script errors
+
+65/65 passed

@@ -1,0 +1,330 @@
+{
+ "results": [
+  {
+   "name": "Every high-ticket example photo and clip is served by the site (80 files)",
+   "ok": true,
+   "detail": "exotic/0.jpg=265KB exotic/0.mp4=2609KB exotic/1.jpg=957KB exotic/1.mp4=4561KB exotic/2.jpg=296KB exotic/2.mp4=2612KB"
+  },
+  {
+   "name": "desktop: the high-ticket row shows as the first section after the hero",
+   "ok": true,
+   "detail": "{\"order\":[\"top\",\"hero\",\"marq\",\"high-ticket\",\"client\",\"why\"],\"before\":[\"hero\"],\"next\":\"client\",\"gap\":70}"
+  },
+  {
+   "name": "desktop: the row has its 10 categories in order, each with a walk-through line",
+   "ok": true,
+   "detail": "[\"Exterior · cockpit · wheels · the reveal\",\"Campsite · living area · galley · bedroom\",\"At anchor · salon · helm · aft deck\",\"Trail · lake · snow · showroom\",\"Showroom · engine · cockpit · open road\",\"Ramp · glass cockpit · cabin · sunset\",\"Tarmac · cabin · window seat · night\",\"Watch · diamond · movement · boutique\",\"Exterior · great room · kitchen · pool\",\"Deck · fireplace · hot tub · suite\"]"
+  },
+  {
+   "name": "desktop: every card is tagged From 4 photos",
+   "ok": true,
+   "detail": "[\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\"]"
+  },
+  {
+   "name": "desktop: nothing new sticks out sideways (the tilted marquee band already does on today's page)",
+   "ok": true,
+   "detail": "{\"over\":39,\"new\":[],\"marquee\":18}"
+  },
+  {
+   "name": "desktop: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits",
+   "ok": true,
+   "detail": "{\"tagFits\":true,\"bad\":[],\"w\":236}"
+  },
+  {
+   "name": "desktop: the examples gallery below still has the 10 local businesses and none of the high-ticket ones",
+   "ok": true,
+   "detail": "[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]"
+  },
+  {
+   "name": "desktop: the clips on screen in the row load and play",
+   "ok": true,
+   "detail": "{\"vis\":[0,1,2,3],\"playing\":[0,1,4,3,2]}"
+  },
+  {
+   "name": "desktop: the arrows page through the row (back starts off, more stops at the end)",
+   "ok": true,
+   "detail": "{\"a0\":{\"prev\":true,\"next\":false,\"shown\":true},\"a1\":{\"prev\":false,\"next\":true,\"atEnd\":true},\"lefts\":[1006,1375]}"
+  },
+  {
+   "name": "desktop: all 10 high-ticket clips loaded and played as the row scrolled",
+   "ok": true,
+   "detail": "[0,1,2,3,4,5,6,7,8,9]"
+  },
+  {
+   "name": "desktop: the row's text is readable (contrast minimum, nothing under 12px)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: the rest of the page is still readable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: tapping the first card plays the exotic-car walk-through",
+   "ok": true,
+   "detail": "{\"open\":true,\"title\":\"Exotic & Luxury Cars\",\"src\":\"/api/biz/example/exotic/0.mp4?v=3\",\"t\":1.8806,\"cap\":\"Just landed on our floor\"}"
+  },
+  {
+   "name": "desktop: the story runs all 4 captions and ends on the sample dealer's card",
+   "ok": true,
+   "detail": "{\"caps\":[\"Just landed on our floor\",\"Step into the cockpit\",\"Every detail, up close\",\"Yours to drive home\"],\"endc\":{\"on\":true,\"text\":\"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week\"}}"
+  },
+  {
+   "name": "desktop: the player's button picks Exotic & Luxury Cars on the form",
+   "ok": true,
+   "detail": "{\"open\":false,\"ind\":\"exotic\",\"y\":718}"
+  },
+  {
+   "name": "desktop: the form lists Local business and High-ticket sales, then Something else",
+   "ok": true,
+   "detail": "{\"groups\":[{\"label\":\"Local business\",\"n\":10,\"names\":[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]},{\"label\":\"High-ticket sales\",\"n\":10,\"names\":[\"Exotic & Luxury Cars\",\"RVs & Motorcoaches\",\"Yachts & Boats\",\"Toys & Powersports\",\"Motorcycles\",\"Aircraft Sales\",\"Private Jet Charter\",\"Watches & Jewelry\",\"Custom Homes & Remodels\",\"Luxury Vacation Rentals\"]}],\"last\":\"other\"}"
+  },
+  {
+   "name": "desktop: the row's button goes to the request form",
+   "ok": true,
+   "detail": "{\"href\":\"#request\",\"top\":0,\"text\":\"Film my next unit →\"}"
+  },
+  {
+   "name": "desktop: High-ticket in the top menu jumps to the row",
+   "ok": true,
+   "detail": "{\"vis\":true,\"hash\":\"#high-ticket\",\"y\":1040,\"top\":0}"
+  },
+  {
+   "name": "desktop: no script errors on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: nothing failed to load on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "laptop: the high-ticket row shows as the first section after the hero",
+   "ok": true,
+   "detail": "{\"order\":[\"top\",\"hero\",\"marq\",\"high-ticket\",\"client\",\"why\"],\"before\":[\"hero\"],\"next\":\"client\",\"gap\":63}"
+  },
+  {
+   "name": "laptop: the row has its 10 categories in order, each with a walk-through line",
+   "ok": true,
+   "detail": "[\"Exterior · cockpit · wheels · the reveal\",\"Campsite · living area · galley · bedroom\",\"At anchor · salon · helm · aft deck\",\"Trail · lake · snow · showroom\",\"Showroom · engine · cockpit · open road\",\"Ramp · glass cockpit · cabin · sunset\",\"Tarmac · cabin · window seat · night\",\"Watch · diamond · movement · boutique\",\"Exterior · great room · kitchen · pool\",\"Deck · fireplace · hot tub · suite\"]"
+  },
+  {
+   "name": "laptop: every card is tagged From 4 photos",
+   "ok": true,
+   "detail": "[\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\"]"
+  },
+  {
+   "name": "laptop: nothing new sticks out sideways (the tilted marquee band already does on today's page)",
+   "ok": true,
+   "detail": "{\"over\":31,\"new\":[],\"marquee\":19}"
+  },
+  {
+   "name": "laptop: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "laptop: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits",
+   "ok": true,
+   "detail": "{\"tagFits\":true,\"bad\":[],\"w\":257}"
+  },
+  {
+   "name": "laptop: the examples gallery below still has the 10 local businesses and none of the high-ticket ones",
+   "ok": true,
+   "detail": "[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]"
+  },
+  {
+   "name": "laptop: the clips on screen in the row load and play",
+   "ok": true,
+   "detail": "{\"vis\":[0,1,2],\"playing\":[1,3,2,0]}"
+  },
+  {
+   "name": "laptop: the arrows page through the row (back starts off, more stops at the end)",
+   "ok": true,
+   "detail": "{\"a0\":{\"prev\":true,\"next\":false,\"shown\":true},\"a1\":{\"prev\":false,\"next\":true,\"atEnd\":true},\"lefts\":[819,1639,1767]}"
+  },
+  {
+   "name": "laptop: all 10 high-ticket clips loaded and played as the row scrolled",
+   "ok": true,
+   "detail": "[0,1,2,3,4,5,6,7,8,9]"
+  },
+  {
+   "name": "laptop: the row's text is readable (contrast minimum, nothing under 12px)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "laptop: the rest of the page is still readable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "laptop: tapping the first card plays the exotic-car walk-through",
+   "ok": true,
+   "detail": "{\"open\":true,\"title\":\"Exotic & Luxury Cars\",\"src\":\"/api/biz/example/exotic/0.mp4?v=3\",\"t\":2.0656,\"cap\":\"Just landed on our floor\"}"
+  },
+  {
+   "name": "laptop: the story runs all 4 captions and ends on the sample dealer's card",
+   "ok": true,
+   "detail": "{\"caps\":[\"Just landed on our floor\",\"Step into the cockpit\",\"Every detail, up close\",\"Yours to drive home\"],\"endc\":{\"on\":true,\"text\":\"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week\"}}"
+  },
+  {
+   "name": "laptop: the player's button picks Exotic & Luxury Cars on the form",
+   "ok": true,
+   "detail": "{\"open\":false,\"ind\":\"exotic\",\"y\":76}"
+  },
+  {
+   "name": "laptop: the form lists Local business and High-ticket sales, then Something else",
+   "ok": true,
+   "detail": "{\"groups\":[{\"label\":\"Local business\",\"n\":10,\"names\":[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]},{\"label\":\"High-ticket sales\",\"n\":10,\"names\":[\"Exotic & Luxury Cars\",\"RVs & Motorcoaches\",\"Yachts & Boats\",\"Toys & Powersports\",\"Motorcycles\",\"Aircraft Sales\",\"Private Jet Charter\",\"Watches & Jewelry\",\"Custom Homes & Remodels\",\"Luxury Vacation Rentals\"]}],\"last\":\"other\"}"
+  },
+  {
+   "name": "laptop: the row's button goes to the request form",
+   "ok": true,
+   "detail": "{\"href\":\"#request\",\"top\":0,\"text\":\"Film my next unit →\"}"
+  },
+  {
+   "name": "laptop: no script errors on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "laptop: nothing failed to load on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: the high-ticket row shows as the first section after the hero",
+   "ok": true,
+   "detail": "{\"order\":[\"top\",\"hero\",\"marq\",\"high-ticket\",\"client\",\"why\"],\"before\":[\"hero\"],\"next\":\"client\",\"gap\":56}"
+  },
+  {
+   "name": "phone: the row has its 10 categories in order, each with a walk-through line",
+   "ok": true,
+   "detail": "[\"Exterior · cockpit · wheels · the reveal\",\"Campsite · living area · galley · bedroom\",\"At anchor · salon · helm · aft deck\",\"Trail · lake · snow · showroom\",\"Showroom · engine · cockpit · open road\",\"Ramp · glass cockpit · cabin · sunset\",\"Tarmac · cabin · window seat · night\",\"Watch · diamond · movement · boutique\",\"Exterior · great room · kitchen · pool\",\"Deck · fireplace · hot tub · suite\"]"
+  },
+  {
+   "name": "phone: every card is tagged From 4 photos",
+   "ok": true,
+   "detail": "[\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\",\"From 4 photos\"]"
+  },
+  {
+   "name": "phone: nothing new sticks out sideways (the tilted marquee band already does on today's page)",
+   "ok": true,
+   "detail": "{\"over\":0,\"new\":[],\"marquee\":0}"
+  },
+  {
+   "name": "phone: no broken pictures",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: each high-ticket title fits its band in 2 lines or fewer, and the corner tag fits",
+   "ok": true,
+   "detail": "{\"tagFits\":true,\"bad\":[],\"w\":217}"
+  },
+  {
+   "name": "phone: the examples gallery below still has the 10 local businesses and none of the high-ticket ones",
+   "ok": true,
+   "detail": "[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]"
+  },
+  {
+   "name": "phone: the clips on screen in the row load and play",
+   "ok": true,
+   "detail": "{\"vis\":[0],\"playing\":[1,0]}"
+  },
+  {
+   "name": "phone: arrows are hidden, the row swipes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: all 10 high-ticket clips loaded and played as the row scrolled",
+   "ok": true,
+   "detail": "[0,1,2,3,4,5,6,7,8,9]"
+  },
+  {
+   "name": "phone: the row's text is readable (contrast minimum, nothing under 12px)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: the rest of the page is still readable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: tapping the first card plays the exotic-car walk-through",
+   "ok": true,
+   "detail": "{\"open\":true,\"title\":\"Exotic & Luxury Cars\",\"src\":\"/api/biz/example/exotic/0.mp4?v=3\",\"t\":2.0506,\"cap\":\"Just landed on our floor\"}"
+  },
+  {
+   "name": "phone: the story runs all 4 captions and ends on the sample dealer's card",
+   "ok": true,
+   "detail": "{\"caps\":[\"Just landed on our floor\",\"Step into the cockpit\",\"Every detail, up close\",\"Yours to drive home\"],\"endc\":{\"on\":true,\"text\":\"BOOK A PRIVATE SHOWING APEX & ALDER MOTORCARS Hand-picked exotics, ready now (612) 555-0138 By appointment, 7 days a week\"}}"
+  },
+  {
+   "name": "phone: the player's button picks Exotic & Luxury Cars on the form",
+   "ok": true,
+   "detail": "{\"open\":false,\"ind\":\"exotic\",\"y\":210}"
+  },
+  {
+   "name": "phone: the form lists Local business and High-ticket sales, then Something else",
+   "ok": true,
+   "detail": "{\"groups\":[{\"label\":\"Local business\",\"n\":10,\"names\":[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]},{\"label\":\"High-ticket sales\",\"n\":10,\"names\":[\"Exotic & Luxury Cars\",\"RVs & Motorcoaches\",\"Yachts & Boats\",\"Toys & Powersports\",\"Motorcycles\",\"Aircraft Sales\",\"Private Jet Charter\",\"Watches & Jewelry\",\"Custom Homes & Remodels\",\"Luxury Vacation Rentals\"]}],\"last\":\"other\"}"
+  },
+  {
+   "name": "phone: the row's button goes to the request form",
+   "ok": true,
+   "detail": "{\"href\":\"#request\",\"top\":0,\"text\":\"Film my next unit →\"}"
+  },
+  {
+   "name": "phone: no script errors on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: nothing failed to load on /business",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A partner's /business/r/ link shows the same row",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "Studio desktop: the industry picker has Local business and High-ticket sales",
+   "ok": true,
+   "detail": "{\"rbs\":true,\"groups\":[{\"label\":\"Local business\",\"names\":[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]},{\"label\":\"High-ticket sales\",\"names\":[\"Exotic & Luxury Cars\",\"RVs & Motorcoaches\",\"Yachts & Boats\",\"Toys & Powersports\",\"Motorcycles\",\"Aircraft Sales\",\"Private Jet Charter\",\"Watches & Jewelry\",\"Custom Homes & Remodels\",\"Luxury Vacation Rentals\"]}],\"n\":20}"
+  },
+  {
+   "name": "Studio desktop: Load the example builds the exotic-car walk-through in the studio",
+   "ok": true,
+   "detail": "{\"cls\":\"status ok\",\"text\":\"Example loaded with a sample business. Press play on the preview, change the name and offer to yours, then press Make my video.\",\"ind\":\"exotic\"}"
+  },
+  {
+   "name": "Studio desktop: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Studio phone: the industry picker has Local business and High-ticket sales",
+   "ok": true,
+   "detail": "{\"rbs\":true,\"groups\":[{\"label\":\"Local business\",\"names\":[\"Restaurant\",\"Bakery & Cafe\",\"Barbershop\",\"Hair Salon\",\"Nail Studio\",\"Roofing & Home Services\",\"Auto Detailing\",\"Landscaping & Lawn\",\"Gym & Fitness\",\"Med Spa & Wellness\"]},{\"label\":\"High-ticket sales\",\"names\":[\"Exotic & Luxury Cars\",\"RVs & Motorcoaches\",\"Yachts & Boats\",\"Toys & Powersports\",\"Motorcycles\",\"Aircraft Sales\",\"Private Jet Charter\",\"Watches & Jewelry\",\"Custom Homes & Remodels\",\"Luxury Vacation Rentals\"]}],\"n\":20}"
+  },
+  {
+   "name": "Studio phone: no script errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "failed": 0
+}
