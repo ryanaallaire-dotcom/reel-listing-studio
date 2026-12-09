@@ -29,7 +29,7 @@ const page = await ctx.newPage(); await stub(page);
 page.on("pageerror", e => errs.push("pageerror: " + e.message));
 page.on("console", m => { if (m.type() === "error" && !/favicon|ERR_|404|502|Failed to load resource/.test(m.text())) errs.push("console: " + m.text()); });
 const URL0 = `http://127.0.0.1:${PORT}/studio`;
-const ready = async (p = page) => { await p.waitForFunction(() => window.__LR && !document.body.classList.contains("booting"), null, { timeout: 30000 }); await p.waitForTimeout(1500); };
+const ready = async (p = page) => { await p.waitForFunction(() => window.__LR && !document.body.classList.contains("booting"), null, { timeout: 30000 }); await p.waitForTimeout(1500); await p.evaluate(() => { const f = document.querySelector("#fineTune"); if (f) f.open = true; }); await p.waitForTimeout(200); };   // Music sits under Fine-tune
 const shot = async (name, p = page) => p.screenshot({ path: path.join(OUT, name) }).catch(e => errs.push(name + " " + e.message));
 const shotEl = async (name, sel, p = page) => { await p.locator(sel).scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(OUT, name), clip: await p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: Math.max(0, r.left - 12), y: Math.max(0, r.top - 70 + scrollY), width: Math.min(innerWidth, r.width + 24), height: r.height + 90 }; }, sel), fullPage: true }).catch(e => errs.push(name + " " + e.message)); };
@@ -131,6 +131,19 @@ await page.locator('#musicSeg button[data-v="score"]').click(); await page.waitF
 const sc = await page.evaluate(() => ({ hidden: document.querySelector("#musicLib").hidden, music: __LR.S.o.music }));
 check("Original score: the library hides again", sc.hidden && sc.music === "score", sc);
 
+// 10. Agency tools: the Launch Plan tab has the music how-to and launch plan, and its button opens the New music scripts
+for (const [p, tag] of [[page, "desktop"], [ph, "phone"]]) {
+  await p.evaluate(() => __LR.openTools()); await p.waitForTimeout(500);
+  await p.locator('#toolsSeg button[data-v="plan"]').click(); await p.waitForTimeout(300);
+  const nc = await p.evaluate(() => { const c = document.querySelector("#newsMusic"), r = c.getBoundingClientRect(); return { shown: !!c && r.height > 50 && !c.closest("[hidden]"), text: c.textContent.replace(/\s+/g, " ").trim(), fits: r.right <= innerWidth + 1 }; });
+  check(`Agency tools (${tag}): Launch Plan shows the music how-to, the branding change and the week's plan`, nc.shown && nc.fits && /Music library/.test(nc.text) && /Logo and contact on every shot/.test(nc.text) && /Day 4/.test(nc.text), nc.text.slice(0, 160));
+  await p.locator("#newsMusic").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.locator("#newsMusic").screenshot({ path: path.join(OUT, `08-${tag}-agency-tools-music.png`) }).catch(e => errs.push("news shot " + e.message));
+  await p.locator("#newsScripts").click(); await p.waitForTimeout(900);
+  const sp = await p.evaluate(() => ({ scripts: !document.querySelector("#toolsScripts").hidden, has: /New music: announce/.test(document.querySelector("#toolsScripts").textContent), email: /Now you can pick the music/.test(document.querySelector("#toolsScripts").textContent) }));
+  check(`Agency tools (${tag}): the button opens the New music text, email and post`, sp.scripts && sp.has && sp.email, sp);
+  await p.screenshot({ path: path.join(OUT, `09-${tag}-new-music-scripts.png`) }).catch(e => errs.push("scripts shot " + e.message));
+}
 note("Songs requested from the server", [...new Set(hits)]);
 check("No page errors", errs.length === 0, errs);
 fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ passed: R.filter(r => r.ok && !r.info).length, total: R.filter(r => !r.info).length, results: R, errs }, null, 2));

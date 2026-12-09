@@ -14,6 +14,7 @@ jobs:
       - if: always()
         run: |
           git config user.name ci; git config user.email ci@example.invalid
+          mkdir -p ui-shots; touch ui-shots/.keep
           git checkout --orphan rls-music-uitest-shots
           git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
           git push -f origin rls-music-uitest-shots
