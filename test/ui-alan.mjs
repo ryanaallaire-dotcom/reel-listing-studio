@@ -128,6 +128,31 @@ const dt = await page.evaluate(() => { const S = __LR.S, out = {}; for (const [t
 check("Done text: social says social only", /9:16/.test(dt.social[0]) && !/MLS|YouTube/.test(dt.social[0]) && !/MLS|YouTube/.test(dt.social[1]), dt);
 check("Done text: all three says all three", /3 videos/.test(dt.all[1]), dt.all);
 
+// 8b. logo and contact on every shot: off by default, old saved "on" moves to off once, a new tick is kept
+{
+  const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p2 = await ctx2.newPage();
+  p2.on("pageerror", e => errs.push("p2 pageerror: " + e.message));
+  await p2.goto(URL0, { waitUntil: "networkidle" }); await p2.waitForTimeout(2500);
+  const fresh = await p2.evaluate(() => ({ o: __LR.S.o.brandEvery, box: document.querySelector("#brandEvery").checked }));
+  check("Every-shot branding: off for a new visitor", fresh.o === false && fresh.box === false, fresh);
+  await p2.evaluate(() => { const k = __LR.DRAFT_KEY, d = JSON.parse(localStorage.getItem(k)); d.o.brandEvery = true; delete d.o.v11; localStorage.setItem(k, JSON.stringify(d)); });
+  await p2.reload({ waitUntil: "networkidle" }); await p2.waitForTimeout(2500);
+  const old = await p2.evaluate(() => ({ o: __LR.S.o.brandEvery, box: document.querySelector("#brandEvery").checked }));
+  check("Every-shot branding: someone's old saved 'on' becomes off once", old.o === false && old.box === false, old);
+  await p2.evaluate(() => { const b = document.querySelector("#brandEvery"); b.checked = true; b.dispatchEvent(new Event("change", { bubbles: true })); });
+  await p2.reload({ waitUntil: "networkidle" }); await p2.waitForTimeout(2500);
+  const kept = await p2.evaluate(() => ({ o: __LR.S.o.brandEvery, box: document.querySelector("#brandEvery").checked }));
+  check("Every-shot branding: ticking the box after the change is kept", kept.o === true && kept.box === true, kept);
+  await ctx2.close();
+}
+// photo frames with it off: nothing on the shot, branding still on the opening and the end card
+for (const tpl of ["walk", "luxe"]) {
+  const info = await page.evaluate(tpl => { const S = __LR.S; S.o.brandEvery = false; S.o.brand = "branded"; S.o.fmt = "9:16"; S.o.tpl = tpl; __LR.build(); const seg = __LR.SEGS[0], out = __LR.SEGS.at(-1); return { intro: seg.dur, outroAt: out.start, outro: out.dur }; }, tpl);
+  for (const [t, nm] of [[info.intro + 1.5, "shot"], [info.intro - 1, "title"], [info.outroAt + info.outro * .7, "endcard"]]) {
+    const u = await page.evaluate(t => { __LR.renderFrame(t, 1 / 120); return document.querySelector("#cv").toDataURL("image/jpeg", .85); }, t);
+    fs.writeFileSync(path.join(OUT, `13-off-${tpl}-${nm}.jpg`), Buffer.from(u.split(",")[1], "base64"));
+  }
+}
 // 9. phone layout: the panel is back in the page flow
 const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 ph.on("pageerror", e => errs.push("phone pageerror: " + e.message));
