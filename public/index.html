@@ -2425,7 +2425,7 @@ function buildAudio(ac,dest,fromT,offline){
   const drop=SEGS[1]?SEGS[1].start:end;
   if(S.o.music==="lib" && S.lib && S.libId===S.o.libSong){
     // library song: copies laid end to end with a 3 s crossfade, so any video length is covered; the master fade ends it
-    const buf=S.lib, L=Math.max(10,buf.duration-.6), xf=Math.min(3,L/4), step=L-xf, v=.85, T=x=>Math.max(now,at(x));
+    const buf=S.lib, L=Math.max(.5,buf.duration-.6), xf=Math.min(3,L/4), step=L-xf, v=.85, T=x=>Math.max(now,at(x));
     for(let k=0;k*step<end;k++){ const s0=k*step, e0=s0+L; if(e0<=fromT) continue;
       const st=Math.max(fromT,s0), src=ac.createBufferSource(), g=ac.createGain(); src.buffer=buf; src.connect(g); g.connect(master);
       if(k>0&&st<s0+xf){ g.gain.setValueAtTime(v*Math.max(.001,(st-s0)/xf),T(st)); g.gain.linearRampToValueAtTime(v,T(s0+xf)); } else g.gain.setValueAtTime(v,T(st));
@@ -2434,7 +2434,7 @@ function buildAudio(ac,dest,fromT,offline){
   } else if(S.o.music==="track" && S.track){
     const src=ac.createBufferSource(); src.buffer=S.track; const g=ac.createGain(); g.gain.value=.92; src.connect(g); g.connect(master);
     src.start(now,Math.min(fromT,Math.max(0,S.track.duration-.05))); src.stop(at(end)+.1); nodes.push(src);
-  } else if(S.o.music==="score"){
+  } else if(S.o.music==="score"||libFallback){
     const SC=SCORE[tpl];
     for(let b=0;b*bar<end;b++){
       const t0=b*bar, ch=SC.chords[b%4], root=ch[0], voice=ch.slice(1), T0=at(t0);
@@ -2476,7 +2476,7 @@ function buildAudio(ac,dest,fromT,offline){
 }
 let AC=null;
 function ensureAC(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000}); if(AC.state==="suspended") AC.resume(); return AC; }
-const audioOn=()=>S.o.music==="score"||(S.o.music==="lib"&&S.lib&&S.libId===S.o.libSong)||(S.o.music==="track"&&S.track)||S.o.sfx;
+const audioOn=()=>S.o.music==="score"||libFallback||(S.o.music==="lib"&&S.lib&&S.libId===S.o.libSong)||(S.o.music==="track"&&S.track)||S.o.sfx;
 
 /* ---------- editor lock ---------- */
 let lockCount=0;
@@ -3598,7 +3598,7 @@ $$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music
   if(S.o.music==="lib"){ if(!songOf(S.o.libSong)) S.o.libSong=MUSIC_FOR_STYLE[S.o.tpl]||"bright"; libMood=songOf(S.o.libSong)[1]; loadLib(); } else stopLibPreview();
   syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
 /* ---------- music library: pick a song, hear it first, then it plays under the video ---------- */
-var libJob=null, libMood="upbeat", libPrev=null, libPrevId="";   // var: syncStyle may run before this line
+var libJob=null, libMood="upbeat", libPrev=null, libPrevId="", libFallback=false;   // var: syncStyle may run before this line
 function loadLib(){ const id=S.o.libSong; if(!songOf(id)) return Promise.resolve(null);
   if(S.lib&&S.libId===id) return Promise.resolve(S.lib);
   if(libJob&&libJob.id===id) return libJob.p;
@@ -3693,7 +3693,7 @@ async function exportWebCodecs(onProg){ blackRun=0;
   const vcfg=await pickVideoCfg(fps); if(!vcfg||!window.Mp4Muxer) return null;
   let acfg=null, abuf=null;
   let audioFailed=false;
-  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ onProg(0,"Mixing the score…"); try{ abuf=await renderAudioOffline(); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
+  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ onProg(0,S.o.music==="lib"&&!libFallback?"Mixing your song…":"Mixing the score…"); try{ abuf=await renderAudioOffline(); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
   const target=new Mp4Muxer.ArrayBufferTarget();
   const muxer=new Mp4Muxer.Muxer({target, video:{codec:vcfg.mux,width:W,height:H,frameRate:fps}, audio:acfg?{codec:acfg.mux,numberOfChannels:2,sampleRate:48000}:undefined, fastStart:"in-memory", firstTimestampBehavior:"offset"});
   let err=null;
@@ -3760,7 +3760,8 @@ async function renderVideo(){
   try{ await document.fonts.ready; }catch(e){}
   const onProg=(f,msg)=>{ $("#barFill").style.width=(f*100).toFixed(1)+"%"; if(msg) st.textContent=msg; if(renderProgress) renderProgress(f);
     if(!building) activity(`Rendering your video \u00b7 ${Math.round(f*100)}%\u2026`,"Keep this tab open until it finishes."); };
-  if(S.o.music==="lib"){ onProg(0,"Loading your song\u2026"); try{ await loadLib(); }catch(e){} }
+  libFallback=false;
+  if(S.o.music==="lib"){ onProg(0,"Loading your song\u2026"); try{ await loadLib(); }catch(e){} libFallback=!(S.lib&&S.libId===S.o.libSong); }   // a song that won't load: use the original score rather than a silent video
   stopLibPreview();
   let res=null, why="";
   // Safari and some phones can encode video but not audio: record in real time there so the music isn't lost
@@ -3768,6 +3769,7 @@ async function renderVideo(){
   for(const fn of order){ try{ res=await fn(onProg); }catch(e){ console.warn(fn.name,"failed",e); why=String(e&&e.message||e); res=null;
       if(why==="black-frames"){ fallbackTo2D(); onProg(0,"Your graphics card stopped drawing frames. Re-rendering with the backup method\u2026"); try{ res=await fn(onProg); }catch(e2){ why=String(e2&&e2.message||e2); res=null; } } }
     if(res) break; }
+  const usedScore=libFallback; libFallback=false;
   busy=false; renderScale=PREVIEW_SCALE; lock(false); $("#render").disabled=false; $("#renderBoth").disabled=bothRunning; $("#play").disabled=false; $("#bar").hidden=true;
   if(!res){ st.className="status bad"; st.textContent="This browser can't export video"+(why?` (${why.slice(0,80)})`:"")+". Use current Chrome or Edge on a computer, and keep the tab in front."; refresh(); return false; }
   if(!res.blob||res.blob.size<1000){ st.className="status bad"; st.textContent="The export came out empty. Keep this tab in front while it renders and try again."; refresh(); return false; }
@@ -3780,6 +3782,7 @@ async function renderVideo(){
     : res.note==="opus" ? "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."
     : res.audioFailed ? "Done, without audio: the score couldn't be mixed in this browser. Try Chrome or Edge on a computer."
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
+    : usedScore ? "Done. Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."
     : doneText();
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
   return true;
@@ -4513,7 +4516,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={loadLib,pickSong,MUSIC_LIB,get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={loadLib,pickSong,MUSIC_LIB,get lastBlob(){ return lastBlob; },get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
