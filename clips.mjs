@@ -4,12 +4,23 @@ const rep=[];
 const stack = (ks, out) => execFileSync("ffmpeg",["-loglevel","error","-y",...ks.flatMap(k=>["-i",`f${k}.png`]),"-filter_complex",`hstack=inputs=${ks.length}`,"-q:v","3",out]);
 for (const c of list) {
   try {
+    if (c.kb) {   // in-house camera push on a still photo: upscaled first so the move is smooth, no AI redraw
+      const r = await fetch(c.img); fs.writeFileSync("in.jpg", Buffer.from(await r.arrayBuffer()));
+      const q = JSON.parse(execFileSync("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","json","in.jpg"]).toString()).streams[0];
+      const OW=1072, OH=Math.round(OW*q.height/q.width/2)*2, N=Math.round((c.kb.dur||5)*24), Z=c.kb.z||1.1, cx=c.kb.cx??0.5, cy=c.kb.cy??0.5;
+      const e=`(0.5-0.5*cos(PI*on/${N-1}))`;
+      const vf=`scale=${OW*4}:${OH*4}:flags=lanczos,zoompan=z='1+${Z-1}*${e}':x='(iw-iw/zoom)*${cx}':y='(ih-ih/zoom)*${cy}':d=${N}:s=${OW}x${OH}:fps=24,format=yuv420p`;
+      execFileSync("ffmpeg",["-loglevel","error","-y","-i","in.jpg","-vf",vf,"-frames:v",String(N),"-an","-c:v","libx264","-crf","16","-preset","slow","-movflags","+faststart",`out/${c.name}.mp4`]);
+      execFileSync("ffmpeg",["-loglevel","error","-y","-i",`out/${c.name}.mp4`,"-frames:v","1","-q:v","2",`out/${c.name}-poster.jpg`]);
+      fs.copyFileSync(`out/${c.name}.mp4`,"in.mp4");
+    } else {
     const r = await fetch(c.url); const b = Buffer.from(await r.arrayBuffer()); fs.writeFileSync("in.mp4", b);
     if (c.trim) {   // cut the clip, keep full quality, save the cut file and its first frame
       const a=["-loglevel","error","-y","-ss",String(c.trim.ss||0),"-i","in.mp4"]; if (c.trim.to) a.push("-t",String(c.trim.to-(c.trim.ss||0)));
       execFileSync("ffmpeg",[...a,"-an","-c:v","libx264","-crf","16","-preset","slow","-pix_fmt","yuv420p","-movflags","+faststart",`out/${c.name}.mp4`]);
       execFileSync("ffmpeg",["-loglevel","error","-y","-i",`out/${c.name}.mp4`,"-frames:v","1","-q:v","2",`out/${c.name}-poster.jpg`]);
       fs.copyFileSync(`out/${c.name}.mp4`,"in.mp4");
+    }
     }
     const p = JSON.parse(execFileSync("ffprobe",["-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames,r_frame_rate,duration","-show_entries","format=duration","-of","json","in.mp4"]).toString());
     const s=p.streams[0]; const dur=+p.format.duration;
