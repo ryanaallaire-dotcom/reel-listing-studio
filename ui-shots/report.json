@@ -1,0 +1,97 @@
+{
+  "passed": 18,
+  "total": 18,
+  "results": [
+    {
+      "name": "Right panel: taller than the screen, so it has its own scroll",
+      "ok": true,
+      "detail": "{\"sh\":1232,\"ch\":868,\"pos\":\"sticky\",\"ov\":\"auto\"}"
+    },
+    {
+      "name": "Right panel: the wheel scrolls it while the left side stays at the top",
+      "ok": true,
+      "detail": "{\"top\":364,\"winY\":0,\"renderVisible\":true}"
+    },
+    {
+      "name": "Photo count: in step 1 right under the photos, before step 2, up to 40",
+      "ok": true,
+      "detail": "{\"afterDrop\":true,\"beforeStep2\":true,\"gap\":32,\"opts\":[\"8\",\"10\",\"12\",\"15\",\"20\",\"24\",\"30\",\"36\",\"40\"]}"
+    },
+    {
+      "name": "Old-format session + new link: asks before reusing the old photos",
+      "ok": true,
+      "detail": "{\"ask\":true,\"text\":\"The 3 shots loaded now are from your last visit, and may be from a different listing than the link above. Which should this video use?\",\"url\":\"https://www.zillow.com/homedetails/999-Thomas/9\",\"own\":3}"
+    },
+    {
+      "name": "Last visit: old photos restored and the notice says so",
+      "ok": true,
+      "detail": "{\"n\":3,\"note\":true,\"text\":\"Your last listing's 3 photos are still loaded (123 Peachtree St). Making a video for a different home? Start a new listing first, so none of these old photos end up in it.\",\"src\":\"zillow.com/homedetails/123-peachtree-atlanta/1\"}"
+    },
+    {
+      "name": "New link with old photos loaded: asks which to use, builds nothing",
+      "ok": true,
+      "detail": "{\"ask\":true,\"text\":\"The 3 shots loaded now came from a different listing than the link above (your last visit). Which should this video use?\",\"newBtn\":\"Use this link's photos\",\"pipe\":false}"
+    },
+    {
+      "name": "Start a new listing: old photos cleared, agent kept, address cleared",
+      "ok": true,
+      "detail": "{\"own\":0,\"sample\":5,\"agent\":\"Alan Goldberg\",\"phone\":\"(404) 555-0100\",\"addr\":\"\",\"url\":\"\",\"note\":false}"
+    },
+    {
+      "name": "Thomas build: only the 4 new photos, none of the old 3",
+      "ok": true,
+      "detail": "{\"n\":4,\"sizes\":[78586,79135,79837,79918],\"src\":\"zillow.com/homedetails/456-lake-thomas/2\"}"
+    },
+    {
+      "name": "Same link again: no question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Title page: longer opening when it carries the agent",
+      "ok": true,
+      "detail": "{\"intro\":6.428571428571429,\"outroAt\":15.000000000000002,\"outro\":3.2142857142857144,\"total\":18.214285714285715}"
+    },
+    {
+      "name": "MLS title: no agent block",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Done text: social says social only",
+      "ok": true,
+      "detail": "{\"social\":[\"Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories.\",\"Your branded 9:16 video for Reels, TikTok, Shorts and Stories is ready below.\"],\"youtube\":[\"Done: your branded 16:9 video for YouTube, Facebook and your website.\",\"Your branded 16:9 video for YouTube, Facebook and your website is ready below.\"],\"mls\":[\"Done: your unbranded 16:9 video for the MLS.\",\"Your unbranded 16:9 video for the MLS is ready below.\"],\"all\":[\"Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories.\",\"Your 3 videos are ready below: social 9:16, YouTube 16:9 and unbranded MLS.\"]}"
+    },
+    {
+      "name": "Done text: all three says all three",
+      "ok": true,
+      "detail": "[\"Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories.\",\"Your 3 videos are ready below: social 9:16, YouTube 16:9 and unbranded MLS.\"]"
+    },
+    {
+      "name": "Every-shot branding: off for a new visitor",
+      "ok": true,
+      "detail": "{\"o\":false,\"box\":false}"
+    },
+    {
+      "name": "Every-shot branding: someone's old saved 'on' becomes off once",
+      "ok": true,
+      "detail": "{\"o\":false,\"box\":false}"
+    },
+    {
+      "name": "Every-shot branding: ticking the box after the change is kept",
+      "ok": true,
+      "detail": "{\"o\":true,\"box\":true}"
+    },
+    {
+      "name": "Phone: right panel not sticky, no sideways scroll",
+      "ok": true,
+      "detail": "{\"pos\":\"static\",\"ov\":\"visible\",\"sideways\":false}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "errs": []
+}
