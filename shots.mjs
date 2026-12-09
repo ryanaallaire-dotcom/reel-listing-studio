@@ -81,7 +81,11 @@ async function shotEl(name, sel, kind, maxH = 2600, from = null) {
     var b=el.getBoundingClientRect(), f=${from ? `document.querySelector(${JSON.stringify(from)}).getBoundingClientRect().top+scrollY` : "null"}; return {y:(f===null?b.top+scrollY:f), bottom:b.bottom+scrollY};`);
   if (!r) return false;
   const h = Math.min(r.bottom - r.y, maxH);
+  // the page's fixed film-grain overlay only covers the viewport, so a capture taller than the screen shows a seam
+  // where it stops; for the capture, stretch it over the whole page (same grain, no seam)
+  await ev(`var s=document.createElement("style"); s.id="__ss"; s.textContent="html{position:relative} body::after{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:"+document.documentElement.scrollHeight+"px!important}"; document.head.appendChild(s); await new Promise(r=>setTimeout(r,150)); return 1;`);
   const img = await cdp("Page.captureScreenshot", { format: "jpeg", quality: 78, captureBeyondViewport: true, clip: { x: 0, y: r.y, width: VP[kind].width, height: Math.max(40, h), scale: 1 } });
+  await ev(`var s=document.getElementById("__ss"); if(s) s.remove(); return 1;`);
   save(name, img.data); return true;
 }
 
