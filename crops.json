@@ -1,177 +1,47 @@
 [
  {
-  "name": "v4-00-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/pBnKvIELar-qsebD9Ia2l_047c0cd66bdd4283b73e89c2e3289b86.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-00-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/pBnKvIELar-qsebD9Ia2l_047c0cd66bdd4283b73e89c2e3289b86.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-00-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/pBnKvIELar-qsebD9Ia2l_047c0cd66bdd4283b73e89c2e3289b86.jpg",
-  "x": 0.28,
-  "y": 0.54,
-  "w": 0.44,
-  "h": 0.16,
+  "name": "v4-14-zz-tunnel",
+  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
+  "x": 0.7,
+  "y": 0.52,
+  "w": 0.3,
+  "h": 0.12,
   "out": 900
  },
  {
-  "name": "v4-02-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Trz7WmQttwXAK3LrzalXl_af59692eb3e14b6cb670e7df56819243.jpg",
+  "name": "v4-19-zz-engine",
+  "url": "https://v3b.fal.media/files/b/0ab5a9e3/5yp2SoSp7eOujYg1nCnk0_f8df00fa17434ec098cfbacf6ce5984d.jpg",
+  "x": 0.36,
+  "y": 0.62,
+  "w": 0.28,
+  "h": 0.14,
+  "out": 900
+ },
+ {
+  "name": "v4-16-full",
+  "url": "https://v3b.fal.media/files/b/0ab5a9e3/9foRCVOJe6hVBDRyezFsB_0f025fa04565437ab70f084327615483.jpg",
   "x": 0,
   "y": 0,
   "w": 1,
-  "h": 0.5
+  "h": 1,
+  "out": 600
  },
  {
-  "name": "v4-02-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Trz7WmQttwXAK3LrzalXl_af59692eb3e14b6cb670e7df56819243.jpg",
+  "name": "v4-14-full",
+  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
   "x": 0,
-  "y": 0.5,
+  "y": 0,
   "w": 1,
-  "h": 0.5
+  "h": 1,
+  "out": 600
  },
  {
-  "name": "v4-02-z",
+  "name": "v4-02-zz-tire",
   "url": "https://v3b.fal.media/files/b/0ab5a9e3/Trz7WmQttwXAK3LrzalXl_af59692eb3e14b6cb670e7df56819243.jpg",
-  "x": 0.05,
+  "x": 0.25,
   "y": 0.05,
-  "w": 0.7,
-  "h": 0.3,
-  "out": 900
- },
- {
-  "name": "v4-03-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Ao_3Tss1BdijO9tASCUya_e23aaa0952ae4a1386ecbd7e08af50de.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-03-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Ao_3Tss1BdijO9tASCUya_e23aaa0952ae4a1386ecbd7e08af50de.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-03-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Ao_3Tss1BdijO9tASCUya_e23aaa0952ae4a1386ecbd7e08af50de.jpg",
-  "x": 0.28,
-  "y": 0.53,
-  "w": 0.44,
-  "h": 0.16,
-  "out": 900
- },
- {
-  "name": "v4-12-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e2/5NKv-gA3NAvJ53AaWMCtn_44b985222ef4412fb70203ad634b436f.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-12-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e2/5NKv-gA3NAvJ53AaWMCtn_44b985222ef4412fb70203ad634b436f.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-12-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e2/5NKv-gA3NAvJ53AaWMCtn_44b985222ef4412fb70203ad634b436f.jpg",
-  "x": 0.4,
-  "y": 0.48,
-  "w": 0.55,
-  "h": 0.2,
-  "out": 900
- },
- {
-  "name": "v4-14-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-14-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-14-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
-  "x": 0.1,
-  "y": 0.48,
   "w": 0.5,
-  "h": 0.22,
-  "out": 900
- },
- {
-  "name": "v4-16-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/9foRCVOJe6hVBDRyezFsB_0f025fa04565437ab70f084327615483.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-16-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/9foRCVOJe6hVBDRyezFsB_0f025fa04565437ab70f084327615483.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-16-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/9foRCVOJe6hVBDRyezFsB_0f025fa04565437ab70f084327615483.jpg",
-  "x": 0.3,
-  "y": 0.28,
-  "w": 0.4,
-  "h": 0.22,
-  "out": 900
- },
- {
-  "name": "v4-19-a-top",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/5yp2SoSp7eOujYg1nCnk0_f8df00fa17434ec098cfbacf6ce5984d.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-19-b-bot",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/5yp2SoSp7eOujYg1nCnk0_f8df00fa17434ec098cfbacf6ce5984d.jpg",
-  "x": 0,
-  "y": 0.5,
-  "w": 1,
-  "h": 0.5
- },
- {
-  "name": "v4-19-z",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/5yp2SoSp7eOujYg1nCnk0_f8df00fa17434ec098cfbacf6ce5984d.jpg",
-  "x": 0.3,
-  "y": 0.5,
-  "w": 0.45,
-  "h": 0.25,
+  "h": 0.12,
   "out": 900
  }
 ]
