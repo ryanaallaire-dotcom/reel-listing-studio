@@ -81,6 +81,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .status.warn::before{content:"!";background:var(--warn)}
 .status.bad::before{content:"!";background:var(--bad)}
 .notice{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--fg);background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;padding:9px 12px;margin:0}
+.last-note>div{display:flex;flex-direction:column}
 .notice::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#120f18;background:var(--warn);margin-top:1px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);background:var(--warn-bg);border-radius:999px;padding:3px 6px 3px 11px}
 .small{font-size:13px;color:var(--muted);margin:0}
@@ -184,10 +185,10 @@ input[type=range]{accent-color:var(--brand);width:170px}
 input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);padding:3px;cursor:pointer}
 
 /* stage */
-.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px;min-width:0;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-gutter:stable;padding-right:2px}
 .monitor{background:#07060a;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .screen{position:relative;display:flex;justify-content:center;max-width:100%}
-.monitor canvas{display:block;max-width:100%;max-height:min(82vh,960px);width:auto;height:auto;border-radius:10px;background:#000}
+.monitor canvas{display:block;max-width:100%;max-height:min(70vh,900px);width:auto;height:auto;border-radius:10px;background:#000}
 .screen-tag{position:absolute;top:10px;left:10px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#120f18;background:var(--gold);border-radius:999px;padding:3px 10px;pointer-events:none}
 .screen-busy{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,13,20,.86);backdrop-filter:blur(6px);border:1px solid var(--line);font-size:13.5px;pointer-events:none}
 .screen-busy::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
@@ -219,7 +220,7 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
 .ai-off .ai-only{display:none!important}
 @media (max-width:1060px){
   .studio{grid-template-columns:minmax(0,1fr)}
-  .stage{position:static;order:-1}
+  .stage{position:static;order:-1;max-height:none;overflow:visible;padding-right:0}
   .monitor canvas{max-height:72vh}
 }
 @media (max-width:640px){
@@ -609,6 +610,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="step-h"><h2 id="h-auto">Make your video in 3 steps</h2></div>
       <p class="hint">Add the listing, choose where it's going, press <b>Make my video</b>. Picking shots, touch-ups, labels, camera moves, AI motion and rendering all happen for you.</p>
       <p class="notice" id="tabNotice" hidden></p>
+      <div class="notice last-note" id="lastNote" hidden><div><span id="lastText"></span><span class="row" style="gap:8px;margin-top:8px"><button class="btn sm primary" id="newListing" type="button">Start a new listing</button><button class="btn sm" id="keepListing" type="button">Keep working on it</button></span></div></div>
       <div class="stack">
         <h3 class="wz"><span>1</span><b id="rbsStep1">Add your listing</b> <small id="rbsStep1s">a link, or the photos</small></h3>
         <div class="rbs-box" id="rbsBox" hidden>
@@ -635,6 +637,10 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           </div>
         </div>
         <div class="pending" id="pendingNote" hidden><div class="status ok" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0"><span id="pendingText"></span><span class="row" style="gap:8px"><button class="btn sm" id="pendingLabels" type="button">Edit room labels</button><button class="btn sm" id="pendingClear" type="button">Clear</button></span></div><div class="pthumbs" id="pendingThumbs"></div></div>
+        <div class="opt-row lockable count-row" id="countRow">
+          <label class="f"><span>Photos in your video (8 to 40)</span><select id="count"><option value="8">Up to 8 photos</option><option value="10">Up to 10 photos</option><option value="12">Up to 12 photos (standard)</option><option value="15">Up to 15 photos</option><option value="20">Up to 20 photos</option><option value="24">Up to 24 photos</option><option value="30">Up to 30 photos</option><option value="36">Up to 36 photos</option><option value="40">Up to 40 photos</option></select></label>
+          <p class="small" id="countNote"></p>
+        </div>
         <details class="mini lockable"><summary>Zillow, Airbnb or VRBO link won't import? Use the free Chrome Grabber</summary>
         <div class="grab">
           <div class="grab-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11l9-5.5z"/></svg></div>
@@ -669,10 +675,6 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <div class="seg" role="group" aria-label="AI motion clips" id="clipSeg"><button data-v="0">Off</button><button data-v="99">Every shot (recommended)</button><button data-v="6">Top 6 only</button></div>
           </div>
         </div>
-        <div class="opt-row lockable count-row" id="countRow">
-          <label class="f"><span>Photos in your video</span><select id="count"><option value="8">Up to 8 photos</option><option value="10">Up to 10 photos</option><option value="12">Up to 12 photos (standard)</option><option value="15">Up to 15 photos</option><option value="20">Up to 20 photos</option><option value="24">Up to 24 photos</option><option value="30">Up to 30 photos</option><option value="36">Up to 36 photos</option><option value="40">Up to 40 photos</option></select></label>
-          <p class="small" id="countNote"></p>
-        </div>
         <div class="brand-mini lockable" id="brandMini">
           <label class="f"><span>Your name (shown on the video)</span><input type="text" data-k="agent" maxlength="60" placeholder="Agent or host name"></label>
           <label class="f"><span>Phone</span><input type="tel" data-k="phone" maxlength="30" placeholder="(555) 555-0123"></label>
@@ -700,6 +702,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <h3 class="wz"><span>3</span>Make it</h3>
         <label class="f lockable" id="modelRow" hidden style="margin-top:10px"><span>AI video model (owner test)</span><select id="aiModel"><option value="">Kling 2.5 Turbo Pro (default)</option><option value="kling26">Kling 2.6 Pro</option><option value="kling3">Kling 3.0 Pro</option><option value="hf3">Premium: Higgsfield Kling 3.0</option></select></label>
         <p class="small clips-only" id="clipNote" hidden></p>
+        <div class="notice last-note" id="srcAsk" hidden><div><span id="srcText"></span><span class="row" style="gap:8px;margin-top:8px"><button class="btn sm primary" id="srcNew" type="button"></button><button class="btn sm" id="srcKeep" type="button">Keep the current shots</button></span></div></div>
         <div class="row"><button class="btn primary big" id="go">Make my video</button><span class="status" id="goStatus" aria-live="polite"></span></div>
         <ol class="pipe" id="pipe" hidden>
           <li data-s="read">Reading listing<small></small></li>
@@ -1013,7 +1016,7 @@ function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveT
   const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
-  await IDB.set(SESS_KEY,{v:1,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
+  await IDB.set(SESS_KEY,{v:1,url:typeof S.srcUrl==="string"?S.srcUrl:null,items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
 },1200); }
 
 /* ---------- sample photos (drawn, so the page works before upload) ---------- */
@@ -1819,6 +1822,28 @@ function headItem(d=220){ if(!S.head||mls()) return null; const r=d*u/2;
     ctx.beginPath(); ctx.arc(cx,cy,rr+5*u,0,7); ctx.fillStyle=ACC(); ctx.fill(); ctx.beginPath(); ctx.arc(cx,cy,rr,0,7); ctx.clip();
     ctx.drawImage(S.head,cx-rr,cy-rr,rr*2,rr*2); ctx.restore(); }};
 }
+// the listing status ("Just Sold", "Just Listed") as a solid label that reads at phone size
+function statusItem(text,size=40){ if(!text) return null; text=clip(String(text).toUpperCase(),30); let s=size*u; font(700,s,BODY); setLS(4*u); let tw=ctx.measureText(text).width; setLS(0);
+  const lim=W-2*pad; if(tw+s*1.6>lim){ s*=lim/(tw+s*1.6); font(700,s,BODY); setLS(4*u); tw=ctx.measureText(text).width; setLS(0); }
+  const h=s*1.7, bw=tw+s*1.6;
+  return {h, draw(y,a,ao){ if(a<=0||ao<=0) return; ctx.save(); ctx.globalAlpha*=Math.min(1,a*1.4)*ao; const x=T().align==="center"?W/2-bw/2:pad, dy=(1-a)*24*u;
+    ctx.shadowColor="rgba(0,0,0,.3)"; ctx.shadowBlur=22*u; ctx.fillStyle=ACC(); ctx.beginPath(); ctx.roundRect(x,y+dy,bw,h,h/2); ctx.fill(); ctx.shadowBlur=0;
+    font(700,s,BODY); setLS(4*u); ctx.fillStyle="#111"; ctx.textBaseline="middle"; ctx.textAlign="center"; ctx.fillText(text,x+bw/2+2*u,y+dy+h*.54); ctx.restore(); setLS(0); }};
+}
+// the company logo on a white card, for the title page and the end card (never on the MLS version)
+function logoItem(maxH=96){ if(!S.logo||mls()) return null; const maxW=Math.min(W,H)*.42, r=Math.min(maxW/S.logo.width,maxH*u/S.logo.height), lw=S.logo.width*r, lh=S.logo.height*r, pd=14*u;
+  return {h:lh+pd*2, draw(y,a,ao){ if(a<=0||ao<=0) return; ctx.save(); ctx.globalAlpha*=Math.min(1,a*1.4)*ao; const bw=lw+pd*2, x=T().align==="center"?W/2-bw/2:pad, dy=(1-a)*20*u;
+    ctx.shadowColor="rgba(0,0,0,.28)"; ctx.shadowBlur=20*u; ctx.fillStyle="rgba(255,255,255,.96)"; ctx.beginPath(); ctx.roundRect(x,y+dy,bw,lh+pd*2,12*u); ctx.fill(); ctx.shadowBlur=0;
+    ctx.drawImage(S.logo,x+pd,y+dy+pd,lw,lh); ctx.restore(); }};
+}
+// the agent on the title page: headshot, name, then phone and brokerage, under the link
+const titleAgent=()=>!RBS&&!mls()&&!!(S.head||S.d.agent||S.d.phone);
+function agentItems(){ if(!titleAgent()) return []; const d=S.d, land=W>H, it=[]; const hd=headItem(land?118:168);
+  if(hd) it.push(hd,gap(land?12:16));
+  if(d.agent) it.push(textItem({text:d.agent,size:land?34:44,w:600,lh:1.05,maxLines:1,fx:"fade"}),gap(8));
+  const sub=[d.phone,d.brokerage].filter(Boolean).join("  \u00b7  "); if(sub) it.push(textItem({text:sub,size:land?24:29,w:500,color:"rgba(255,255,255,.9)",maxLines:1,fx:"fade"}));
+  return it;
+}
 function layout(items,local,anchor,start=.35,stagger=.15,outAt=null){
   items=items.filter(Boolean); const total=items.reduce((s,i)=>s+i.h,0);
   let y = anchor==="bottom" ? H-pad*(W>H?1.1:1.75)-total : (H-total)/2;
@@ -1860,7 +1885,7 @@ function build(fitPace){
   const nextTrans=()=>{ const [ty,d]=t.walk?tlist[Math.floor(rnd()*tlist.length)]:tlist[ti++%tlist.length]; if(ty===2) dirFlip*=-1; return {type:ty,d,dir:dirFlip}; };
   const push=(o)=>{ o.start=at; o.seed=segs.length*1.37+.5; segs.push(o); at+=o.dur; };
   // an AI clip can't be held longer than it runs, or it freezes on its last frame
-  { let introDur=Math.round(t.introB*pc.introMul)*beat; if(P[0]&&P[0].isVideo){ const avail=Math.max(.8,P[0].duration-P[0].inPoint-.05); introDur=Math.min(introDur,Math.max(beat*2,Math.floor(avail/beat)*beat)); }
+  { let introDur=Math.round((t.introB+(titleAgent()?3:0))*pc.introMul)*beat; if(P[0]&&P[0].isVideo){ const avail=Math.max(.8,P[0].duration-P[0].inPoint-.05); introDur=Math.min(introDur,Math.max(beat*2,Math.floor(avail/beat)*beat)); }
     push({type:"intro",dur:introDur,img:P[0],tIn:null}); }
   const rest=P.length>1?P.slice(1):[P[0]];
   const statAt=Math.min(2,rest.length);
@@ -2075,13 +2100,13 @@ function draw2D(t,A,lA,B,lB,m0){
 
 /* ---------- overlays ---------- */
 function overlayShade(seg,alpha){
-  if(S.o.tpl==="walk"){ if(seg.type==="intro") shade(H*.55,H,0,.62,alpha); return; }
+  if(S.o.tpl==="walk"){ if(seg.type==="intro"){ if(titleAgent()||(S.logo&&!mls()&&!RBS)) shade(H*(W>H?.12:.3),H,0,.78,alpha); else shade(H*.55,H,0,.62,alpha); } return; }
   if(seg.type==="intro"){ shade(H*.32,H,0,.84,alpha); shade(0,H*.2,.4,0,alpha); }
   else if(seg.type==="photo"){ if(seg.fit) shade(0,H*.12,.25,0,alpha); else { shade(H*.66,H,0,.55,alpha); shade(0,H*.16,.38,0,alpha); } }
 }
 function brandOverlay(seg,local,alpha){
   if(mls()||!S.o.brandEvery||alpha<=0) return;
-  if(seg.type!=="photo"&&!(seg.type==="intro"&&local>seg.dur*.55)) return;
+  if(seg.type!=="photo"&&!(RBS&&seg.type==="intro"&&local>seg.dur*.55)) return;
   const d=S.d, a=alpha*(seg.type==="intro"?clamp((local-seg.dur*.55)/.6):1); if(a<=0) return;
   ctx.save(); ctx.globalAlpha=a;
   const m=Math.round(Math.min(W,H)*.035);
@@ -2109,27 +2134,34 @@ function bug(alpha){
 function introText(local,outAt){
   const d=D(), t=T(), tpl=S.o.tpl, price=S.o.price?priceText():"", it=[], status=d.status||"";
   if(tpl==="walk"){
-    it.push(textItem({text:status,size:25,w:500,ls:11,upper:true,fx:"track",nowrap:true}), gap(18));
-    it.push(textItem({text:d.address||d.headline,size:74,w:600,lh:1.04,maxLines:2}), gap(14));
+    // the opening title page: logo, status and address come up together, the agent sits centred under the link
+    const land=W>H, lg=RBS?null:logoItem(land?70:96);
+    if(lg) it.push(lg, gap(land?16:22));
+    if(status) it.push(RBS?textItem({text:status,size:25,w:500,ls:11,upper:true,fx:"track",nowrap:true}):statusItem(status,land?34:42), gap(land?14:20));
+    it.push(textItem({text:d.address||d.headline,size:land?64:74,w:600,lh:1.04,maxLines:2}), gap(14));
     const sub=[d.type==="stay"?"":d.city, price].filter(Boolean).join("   ·   "); if(sub) it.push(textItem({text:sub,size:29,w:500,ls:4,upper:true,color:"rgba(255,255,255,.92)",fx:"track"}));
     if(openHouseOn()) it.push(gap(16), textItem({text:d.openHouse,size:27,w:500,ls:6,upper:true,fx:"track"}));
     if(d.web) it.push(gap(22), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+d.web,30));
-    layout(it,local,"bottom",.45,.12,outAt); return;
+    const ag=agentItems(); if(ag.length) it.push(gap(land?22:34),...ag);
+    layout(it,local,"bottom",.4,ag.length?.08:.12,outAt); return;
   }
   if(tpl==="luxe"){
-    it.push(textItem({text:status,size:28,w:400,ls:11,upper:true,flank:true,nowrap:true}), gap(30));
+    { const lg=RBS?null:logoItem(W>H?70:90); if(lg) it.push(lg, gap(24)); }
+    it.push(textItem({text:status,size:RBS?28:40,w:RBS?400:500,ls:11,upper:true,flank:true,nowrap:true}), gap(30));
     it.push(textItem({text:d.address||d.headline,size:94,w:500,fam:t.disp,lh:1.04}), gap(18));
     if(locLine()) it.push(textItem({text:locLine(),size:29,w:300,ls:8,upper:true,color:"rgba(255,255,255,.88)",fx:"track"}), gap(34));
     if(price){ it.push(ruleItem(120), gap(30), textItem({text:price,size:74,w:500,fam:t.disp,ital:true,color:ACC()})); }
     if(openHouseOn()) it.push(gap(22), textItem({text:d.openHouse,size:28,w:400,ls:7,upper:true,fx:"track"}));
   } else if(tpl==="bold"){
+    { const lg=RBS?null:logoItem(W>H?70:90); if(lg) it.push(lg, gap(22)); }
     it.push(badgeItem(status,48), gap(26));
     it.push(textItem({text:d.address||d.headline,size:128,fam:t.disp,upper:true,lh:.98,ls:1}), gap(16));
     if(locLine()) it.push(textItem({text:locLine(),size:36,w:600,ls:4,upper:true}), gap(24));
     if(price) it.push(textItem({text:price,size:108,fam:t.disp,color:ACC(),ls:1}));
     if(openHouseOn()) it.push(gap(18), badgeItem(d.openHouse,38,"#fff","#111"));
   } else {
-    it.push(pillItem(status), gap(28));
+    { const lg=RBS?null:logoItem(W>H?70:90); if(lg) it.push(lg, gap(22)); }
+    it.push(pillItem(status,RBS?30:40), gap(28));
     it.push(textItem({text:d.headline||d.address,size:88,w:600,fam:t.disp,lh:1.06}), gap(18));
     const sub=[d.type==="stay"?"":d.address,d.city].filter(Boolean).join(" · ");
     if(sub) it.push(textItem({text:sub,size:34,w:400,color:"rgba(255,255,255,.9)"}), gap(26));
@@ -2137,7 +2169,8 @@ function introText(local,outAt){
     if(openHouseOn()) it.push(gap(20), textItem({text:d.openHouse,size:32,w:500}));
   }
   if(d.web) it.push(gap(24), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+d.web,32));
-  layout(it,local,"bottom",.75,.16,outAt);
+  const ag=agentItems(); if(ag.length) it.push(gap(W>H?20:30),...ag);
+  layout(it,local,"bottom",.6,ag.length?.09:.16,outAt);
 }
 const frameBottom=seg=>seg&&seg.fit&&seg.card?(seg.card[1]+seg.card[3])*H:0;
 function caption(text,local,inAt,outAt,seg){
@@ -2214,7 +2247,8 @@ function outro(local){
   const d=D(), t=T(), tpl=S.o.tpl, it=[];
   const cta=d.cta||(d.type==="stay"?"Book your stay":"Schedule a showing");
   const link=d.web||(d.url?d.url.replace(/^https?:\/\/(www\.)?/,"").split(/[/?#]/)[0]:"");
-  const hd=headItem(tpl==="bold"?180:210);
+  const hd=headItem(tpl==="bold"?180:210), lg=logoItem(W>H?72:90);
+  if(lg) it.push(lg,gap(W>H?24:36));
   if(tpl==="luxe"||tpl==="walk"){
     if(hd) it.push(hd,gap(40));
     it.push(textItem({text:cta,size:27,ls:10,upper:true,flank:true,nowrap:true}),gap(34));
@@ -2559,6 +2593,7 @@ async function addFiles(list){
   let bad=0;
   for(let i=0;i<items.length;i++){ st.textContent=`Adding ${i+1} of ${items.length}…`; try{ const r=await analyzeBlob(items[i]); S.raw.push(r); S.photos.push(await materialize(r,S.o.enh)); }catch(e){ bad++; } await yieldUI(); }
   build(); renderPhotos(); refresh(); queueDepth();
+  if(S.prevVisit&&!$("#lastNote").hidden){ st.className="status warn"; st.textContent="Added after your last listing's photos. If these are for a different home, press Start a new listing at the top of step 1 first."; return; }
   st.className=bad||capped?"status warn":"status"; st.textContent=(bad?`${bad} file${bad>1?"s":""} couldn't be read. iPhone HEIC photos need exporting as JPEG first. `:"")+(capped?`Only the first ${MAX_PHOTOS} of ${total} photos were added.`:"");
 }
 $("#pick").onclick=()=>{ if(rightsOk("add")) $("#file").click(); };
@@ -2619,7 +2654,7 @@ function renderPendingThumbs(th,zips,pics){
     th.appendChild(t); });
   if(zips){ const sp=document.createElement("span"); sp.textContent="Photos inside the ZIP appear once you press Make my video"; th.appendChild(sp); }
   const nImg=th.querySelectorAll(".pt").length;
-  if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`+(S.o.count<PHOTO_SIZES[PHOTO_SIZES.length-1]?` To use more, pick a bigger size under \u201cPhotos in your video\u201d in step 2.`:""); th.appendChild(w); }
+  if(nImg>S.o.count){ const w=document.createElement("div"); w.className="pthint"; w.style.color="var(--warn)"; w.textContent=`The video uses up to ${S.o.count} photos. You have ${nImg}: remove the ones you don't want with \u00d7, or we'll pick the best ${S.o.count}.`+(S.o.count<PHOTO_SIZES[PHOTO_SIZES.length-1]?` To use more, pick a bigger number in \u201cPhotos in your video\u201d right below.`:""); th.appendChild(w); }
   if(stagingOn()&&th.querySelector(".pt .stg")){ const h=document.createElement("div"); h.className="pthint"; h.textContent="Empty rooms? Tap Stage on a photo to furnish it with AI: 1 AI credit gives you 2 looks to choose from, and the video labels it \u201cVirtually staged\u201d."; th.appendChild(h); }
   if(th.querySelectorAll(".pt").length>1){ const h=document.createElement("div"); h.className="pthint"; h.textContent=USER_ORDER?"Your order will be kept: photo 1 opens the video. Drag to rearrange, \u00d7 removes one.":"Drag photos to set the order yourself (otherwise we pick the best tour order). \u00d7 removes one."; th.appendChild(h); }
 }
@@ -2647,7 +2682,7 @@ function updatePending(){
   if(!PENDING.length){ box.hidden=true; USER_ORDER=false; $("#go").classList.remove("pulse"); renderPhotos(); return; }
   const zips=PENDING.filter(f=>/\.zip$/i.test(f.name)||f.type==="application/zip").length, vids=PENDING.filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name)).length, pics=PENDING.length-zips-vids;
   const parts=[pics?`${pics} photo${pics>1?"s":""}`:"",vids?`${vids} video clip${vids>1?"s":""}`:"",zips?`${zips} ZIP${zips>1?"s":""}`:""].filter(Boolean).join(", ");
-  box.hidden=false; const useN=Math.min(pics,S.o.count)+vids;
+  box.hidden=false; hideLastNote(); const useN=Math.min(pics,S.o.count)+vids;
   $("#pendingText").textContent=pics>S.o.count?`${parts} added. Nothing has started yet: tap \u00d7 on the ones you don't want. Make my video uses ${useN} (the best ${S.o.count} photos${vids?" plus your clips":""}).`:`${parts} added. Nothing has started yet: tap \u00d7 to remove any, drag to reorder, then press Make my video.`;
   const th=$("#pendingThumbs"); if(th) renderPendingThumbs(th,zips,pics);
   $("#go").classList.add("pulse"); pendingSummary(); renderPhotos();
@@ -3672,9 +3707,20 @@ async function renderVideo(){
     : res.note==="opus" ? "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."
     : res.audioFailed ? "Done, without audio: the score couldn't be mixed in this browser. Try Chrome or Edge on a computer."
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
-    : "Done. Ready for Reels, TikTok, Facebook, YouTube Shorts and MLS.";
+    : doneText();
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
   return true;
+}
+function readyText(){
+  if(S.o.target==="all"&&!RBS) return "Your 3 videos are ready below: social 9:16, YouTube 16:9 and unbranded MLS.";
+  return doneText().replace(/^Done: your/,"Your").replace(/\.$/," is ready below.");
+}
+// says exactly which video was made, so a social-only order never reads as the full set
+function doneText(){
+  if(mls()) return "Done: your unbranded 16:9 video for the MLS.";
+  const who=RBS?"":" branded";
+  return ({"9:16":`Done: your${who} 9:16 video for Reels, TikTok, Shorts and Stories.`,"16:9":`Done: your${who} 16:9 video for YouTube, Facebook and your website.`,
+    "4:5":`Done: your${who} 4:5 video for Instagram and Facebook feeds.`,"1:1":`Done: your${who} square video for feeds and ads.`})[S.o.fmt]||"Done: your video is ready.";
 }
 const slugFor=fmt=>((S.d.address||S.d.headline||"listing").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"listing")+"-"+fmt.replace(":","x").replace("|mls","-mls-unbranded");
 const FMT_NAME={"9:16":"Phone · 9:16 (Reels, TikTok, Shorts)","16:9":"Computer · 16:9 (YouTube, MLS)","4:5":"Feed · 4:5","1:1":"Square · 1:1"};
@@ -4191,7 +4237,7 @@ async function autoBuild(files){
       if(capped){ st.className="status warn"; st.textContent=`That's ${total} photos; using the first ${MAX_PHOTOS}.`; }
       const {raw,bad}=await analyzeAll(items,(i,n)=>stage("read","on",`${i+1}/${n}`));
       if(!raw.length){ stage("read",""); st.className="status bad"; st.textContent=zipFail?zipMsg(zipFail):"None of those photos could be read. iPhone HEIC photos need exporting as JPEG first."; return; }
-      S.raw=raw; stage("read","done",`${raw.length} photos${gotListing?" + details":""}${bad?` (${bad} unreadable)`:""}`);
+      S.raw=raw; S.srcUrl=normUrl($("#url").value); S.prevVisit=false; hideLastNote(); $("#srcAsk").hidden=true; stage("read","done",`${raw.length} photos${gotListing?" + details":""}${bad?` (${bad} unreadable)`:""}`);
     } else if(S.raw.length){ stage("read","done",`${S.raw.length}`); }
     else if(S.photos.length){ stage("read","skip","sample"); stage("pick","skip"); stage("fix","skip"); }
     else { $("#pipe").hidden=true; st.className="status warn"; st.textContent=RBS?"Add photos of your business first, or load the example.":"Drop your listing photos first."; return; }
@@ -4234,7 +4280,7 @@ async function autoBuild(files){
       stage("render","on","0%"); if(S.o.target!=="all") renderProgress=f=>stage("render","on",Math.round(f*100)+"%");
       const ok=await renderForTarget(true); renderProgress=null;
       stage("render",ok?"done":"",ok?"ready":"");
-      st.className=ok&&!warn?"status ok":"status warn"; st.textContent=ok?("Done! Your video is ready below."+(warn?" Note: "+warn:"")):"The video couldn't render here. See the message by the preview.";
+      st.className=ok&&!warn?"status ok":"status warn"; st.textContent=ok?("Done! "+readyText()+(warn?" Note: "+warn:"")):"The video couldn't render here. See the message by the preview.";
       renderReport();
       if(ok) setTimeout(()=>$("#heroResults").scrollIntoView({behavior:"smooth",block:"center"}),150);
     } else { stage("render","skip"); st.className="status ok"; st.textContent="Shots are ready. Press play to preview, then Render video."; }
@@ -4248,8 +4294,36 @@ $("#go").onclick=()=>{
   if(PENDING.length){ const f=PENDING, keep=USER_ORDER; PENDING=[]; updatePending(); BUILD_USER_ORDER=keep; return autoBuild(f); }
   const link=($("#url").value||"").trim(), hasOwn=S.raw.length||S.photos.some(p=>!p.sample);
   if(IMPORT&&link&&!hasOwn) return importFromLink();
-  autoBuild(null);
+  if(!RBS&&link&&hasOwn&&typeof S.srcUrl==="string"&&normUrl(link)!==S.srcUrl) return askSource(link);
+  $("#srcAsk").hidden=true; autoBuild(null);
 };
+/* shots from another listing: the link box and the loaded shots don't match */
+const normUrl=v=>String(v||"").trim().toLowerCase().replace(/^<|>$/g,"").replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/[#].*$/,"").replace(/\/+$/,"");
+function askSource(link){
+  const n=S.photos.filter(p=>!p.sample).length, box=$("#srcAsk");
+  $("#srcText").textContent=`The ${n} shot${n===1?"":"s"} loaded now came from a different listing than the link above${S.prevVisit?" (your last visit)":""}. Which should this video use?`;
+  $("#srcNew").textContent=IMPORT?"Use this link's photos":"Clear the old shots";
+  box.hidden=false; box.scrollIntoView({behavior:"smooth",block:"center"});
+  const st=$("#goStatus"); st.className="status"; st.textContent="";
+}
+$("#srcKeep").onclick=()=>{ $("#srcAsk").hidden=true; S.srcUrl=normUrl($("#url").value); S.prevVisit=false; hideLastNote(); autoBuild(null); };
+$("#srcNew").onclick=async()=>{ $("#srcAsk").hidden=true; await startNewListing(true); if(IMPORT) importFromLink(); };
+function showLastNote(n){ if(RBS) return; const d=S.d, where=d.address||d.headline||"";
+  $("#lastText").textContent=`Your last listing's ${n} photo${n===1?" is":"s are"} still loaded${where?` (${where})`:""}. Making a video for a different home? Start a new listing first, so none of these old photos end up in it.`;
+  $("#lastNote").hidden=false; }
+function hideLastNote(){ const b=$("#lastNote"); if(b) b.hidden=true; }
+$("#keepListing").onclick=()=>{ hideLastNote(); S.prevVisit=false; };
+$("#newListing").onclick=()=>startNewListing(false);
+// clears the shots and the home's details; keeps the agent's name, phone, brokerage, headshot and logo
+async function startNewListing(keepUrl){
+  if(building||busy) return; if(playing) pause();
+  const url=keepUrl?($("#url").value||"").trim():"";
+  PENDING=[]; USER_ORDER=false; S.raw=[]; S.left=[]; S.srcUrl=undefined; S.prevVisit=false;
+  resetProperty(); S.d.url=url; S.d.web=""; $("#paste").value="";
+  S.photos=await makeSampleShots();
+  fillFields(); urlChanged(); persist(); updatePending(); build(); renderPhotos(); renderLeft(); curT=Math.min(2.2,TOTAL||2.2); refresh(); saveSession(); hideLastNote();
+  const st=$("#goStatus"); st.className="status ok"; st.textContent=keepUrl?"Cleared the old shots.":"Ready for a new listing: add its link or photos above. Your name, phone, headshot and logo are kept.";
+}
 
 /* ---------- refresh / tabs / leaving ---------- */
 async function restoreSession(){
@@ -4263,7 +4337,9 @@ async function restoreSession(){
       lock(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
         try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
-      if(out.length){ S.photos=out; build(); renderPhotos(); refresh(); queueDepth(); st.className="status ok"; st.textContent=`Restored your last session (${out.length} photos).`; }
+      // the user may have started a new listing while this was loading: never put the old photos over it
+      if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
+      else if(out.length){ S.photos=out; S.srcUrl=typeof sess.url==="string"?sess.url:normUrl(S.d.url); S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
       else st.textContent="";
       lock(false);
     }
@@ -4343,12 +4419,14 @@ function rbsAfterBoot(){
   let want=""; try{ want=new URLSearchParams(location.search).get("example")||""; }catch(e){}
   if(want&&Object.hasOwn(RBS.examples||{},want)) rbsExample(want,true);
 }
+async function makeSampleShots(){ if(RBS) return [];
+  const kinds=[["ext","Twilight Exterior","ext"],["liv","Sun-Filled Living Room","int"],["kit","Chef's Kitchen","int"],["bed","Primary Suite","int"],["deck","Lakeside Deck","ext"]], out=[];
+  for(const [k,c,kind] of kinds) out.push(await photoFromCanvas(scene(k),c,true,kind)); return out; }
 /* ---------- boot ---------- */
 async function boot(){
   glOK=glInit();
   fillFields(); syncStyle(); urlChanged();
-  const kinds=[["ext","Twilight Exterior","ext"],["liv","Sun-Filled Living Room","int"],["kit","Chef's Kitchen","int"],["bed","Primary Suite","int"],["deck","Lakeside Deck","ext"]];
-  if(RBS) rbsInit(); else for(const [k,c,kind] of kinds) S.photos.push(await photoFromCanvas(scene(k),c,true,kind));
+  if(RBS) rbsInit(); else S.photos.push(...await makeSampleShots());
   if(S.pasteDraft) $("#paste").value=S.pasteDraft;
   if(isTouch) $("#autoPickDir").hidden=true;   // folder picking isn't supported on phones
   build(); renderPhotos(); renderFrame(curT,1/120); syncTC();
@@ -4362,7 +4440,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
