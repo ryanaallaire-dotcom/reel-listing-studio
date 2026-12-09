@@ -456,6 +456,16 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   check("Business lock: new partners get the business studio only when the owner ticks the box", pBiz.results[0].ok && pPlain.results[0].ok && pl2.find(x => x.email === "bea@test.com")?.biz === true && pl2.find(x => x.email === "pat@test.com")?.biz === false);
   const bx1 = await fetch(`http://127.0.0.1:${Gp}/api/biz/example/restaurant/7.mp4`), bx2 = await fetch(`http://127.0.0.1:${Gp}/api/biz/example/nothing/0.mp4`), bx3 = await fetch(`http://127.0.0.1:${Gp}/api/biz/example/..%2f..%2fetc/0.jpg`);
   check("Business: example clips are served only by industry and shot number", bx1.status === 404 && bx2.status === 404 && bx3.status === 404, `${bx1.status} ${bx2.status} ${bx3.status}`);
+  const mu1 = await fetch(`http://127.0.0.1:${Gp}/api/music/nosuchsong.mp3`), mu2 = await fetch(`http://127.0.0.1:${Gp}/api/music/..%2fetc.mp3`), mu3 = await fetch(`http://127.0.0.1:${Gp}/api/music/bright.mp3`, { method: "POST" });
+  check("Music library: songs are served only by their own name", mu1.status === 404 && mu2.status === 404 && mu3.status !== 200, `${mu1.status} ${mu2.status} ${mu3.status}`);
+  {
+    const { MUSIC } = await import("../lib/music.js");
+    const ixm = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+    const libIds = [...(ixm.match(/const MUSIC_LIB=\[([\s\S]*?)\];/)?.[1] || "").matchAll(/\["([a-z]+)"/g)].map(m => m[1]);
+    const moods = new Set(MUSIC.map(m => m.mood));
+    check("Music library: 10 to 20 songs across upbeat, luxury, chill and cinematic, the same list in the studio and on the server", MUSIC.length >= 10 && MUSIC.length <= 20 && ["upbeat", "luxury", "chill", "cinematic"].every(m => moods.has(m)) && libIds.join() === MUSIC.map(m => m.id).join() && MUSIC.every(m => /^https:\/\/[a-z0-9]+\.fal\.media\/files\//.test(m.url)), `${libIds.join()} vs ${MUSIC.map(m => m.id).join()}`);
+    check("Music library: the studio offers it beside the score and your own track, and remembers the pick", /data-v="lib"[^>]*>Music library</.test(ixm) && /id="musicLib"/.test(ixm) && /libSong:v=>/.test(ixm) && /S\.o\.music==="lib"/.test(ixm));
+  }
   const lead = await fetch(`http://127.0.0.1:${Gp}/api/leads`, { method: "POST", headers: { "content-type": "application/json", cookie: rc }, body: JSON.stringify({ name: "Agent Amy", email: "amy@realty.test", phone: "555-201-3344", listing: "https://zillow.test/1", package: "Signature ($399)" }) });
   const lj = await lead.json();
   check("Leads: a request from a referred agent is credited to the partner", lead.status === 200 && lj.partner?.name === "Gary Test", JSON.stringify(lj));

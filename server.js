@@ -16,6 +16,7 @@ import { assertPublicUrl, plainFetch, fetchToFile } from "./lib/safe-fetch.js";
 import os from "node:os";
 import { INDUSTRIES } from "./lib/biz.js";
 import { bizExampleUrl, bizExamplesPublic } from "./lib/biz-examples.js";
+import { musicFile, warmMusic } from "./lib/music.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
@@ -203,6 +204,15 @@ export const server = http.createServer(async (req, res) => {
       if (!got) return json(res, 404, { error: "Not found." });
       let file; try { file = await got; } catch (e) { console.error("biz example", bex[1], bex[2], e.message); return json(res, 502, { error: "That example isn't available right now. Try again in a minute." }); }
       return sendFileRange(req, res, file, bex[3] === "mp4" ? "video/mp4" : "image/jpeg", "public, max-age=86400");
+    }
+    // Studio music library: each song fetched once from the AI service's storage, then served from this site
+    const mus = (req.method === "GET" || req.method === "HEAD") && /^\/api\/music\/([a-z]{2,20})\.mp3$/.exec(u.pathname);
+    if (mus) {
+      if (!allow(clientIp(req), leadHits, 2000)) return json(res, 429, { error: "Too many requests from here. Try again in a few minutes." });
+      const got = musicFile(mus[1]); if (!got) return json(res, 404, { error: "Not found." });
+      warmMusic();
+      let file; try { file = await got; } catch (e) { console.error("music", mus[1], e.message); return json(res, 502, { error: "That song isn't available right now. Try again in a minute." }); }
+      return sendFileRange(req, res, file, "audio/mpeg", "public, max-age=86400");
     }
     // agent sales page, with partner referral links: /r/ken-george or /agents?ref=ken-george
     // short partner links at the top level too: /aimptr works the same as /r/aimptr

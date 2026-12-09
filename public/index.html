@@ -156,6 +156,17 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .seg button{background:transparent;border:0;padding:7px 13px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;transition:background .15s,color .15s}
 .seg button:hover{color:var(--fg)}
 .seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+/* music library picker */
+.mlib{margin-top:10px;max-width:560px}
+.mlib .songs{display:grid;gap:6px;margin-top:8px}
+.mlib .song{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+.mlib .song[aria-current=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.mlib .mplay{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel-3);color:var(--fg);cursor:pointer;font-size:14px;line-height:1}
+.mlib .mplay[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.mlib .mpick{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--fg);cursor:pointer;padding:4px 0}
+.mlib .mpick b{display:block;font-size:14px}
+.mlib .mpick span{font-size:12.5px;color:var(--muted)}
+.mlib .mtick{font-size:12.5px;color:var(--brand-hover);font-weight:700;flex:none}
 .tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .tpl{text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .tpl:hover{border-color:var(--panel-3);transform:translateY(-1px)}
@@ -830,10 +841,14 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="opt-row">
         <div class="f"><span>Music</span>
           <div class="row" style="gap:8px">
-            <div class="seg" role="group" aria-label="Music" id="musicSeg"><button data-v="score">Original score</button><button data-v="track">My track</button><button data-v="off">Off</button></div>
+            <div class="seg" role="group" aria-label="Music" id="musicSeg"><button data-v="score">Original score</button><button data-v="lib">Music library</button><button data-v="track">My track</button><button data-v="off">Off</button></div>
             <button class="btn sm" id="pickTrack" hidden>Choose audio file</button>
             <input type="file" id="trackFile" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
             <span class="small" id="trackName"></span>
+          </div>
+          <div class="mlib" id="musicLib" hidden>
+            <div class="seg" role="group" aria-label="Song mood" id="moodSeg"></div>
+            <div class="songs" id="musicSongs"></div>
           </div>
         </div>
       </div>
@@ -923,6 +938,14 @@ const TPL={
   bold:{disp:'Anton, Impact, "Arial Narrow", sans-serif', accent:"#f4c542", bpm:120, introB:8, statsB:8, outroB:10, dur:2.0, trans:[[2,.45],[3,.5],[2,.45],[5,.36]], toStats:[3,.5], toOutro:[3,.55], move:1.5, grade:"punch", align:"left"},
   stay:{disp:'Fraunces, Georgia, serif', accent:"#e8825f", bpm:96, introB:9, statsB:8, outroB:10, dur:2.5, trans:[[4,1.1],[1,.95],[2,.6]], toStats:[1,.9], toOutro:[4,1.2], move:1.15, grade:"airy", align:"left"}
 };
+// Music library: ready-made songs (the server's lib/music.js has the same ids and serves /api/music/<id>.mp3)
+const MUSIC_LIB=[["bright","upbeat","Bright Open House","Feel-good pop"],["house","upbeat","Downtown Groove","Smooth deep house"],["porch","upbeat","Front Porch","Warm acoustic guitar"],
+  ["penthouse","luxury","Penthouse Lounge","Sleek lounge beat"],["estate","luxury","Grand Estate","Piano and strings"],["jazz","luxury","Evening Jazz","Smooth jazz"],
+  ["lofi","chill","Lo-fi Living","Relaxed lo-fi beat"],["coastal","chill","Coastal Breeze","Laid-back tropical"],["golden","chill","Golden Hour","Soft ambient"],
+  ["reveal","cinematic","The Reveal","Epic build"],["chapter","cinematic","New Chapter","Inspiring piano"],["modern","cinematic","Modern Lines","Minimal electronic"]];
+const MUSIC_MOODS={upbeat:"Upbeat",luxury:"Luxury",chill:"Chill",cinematic:"Cinematic"};
+const MUSIC_FOR_STYLE={walk:"bright",luxe:"estate",bold:"reveal",stay:"coastal"};   // first pick when someone opens the library
+const songOf=id=>MUSIC_LIB.find(m=>m[0]===id)||null;
 const GRADES={
   cine:{sat:1.0, con:.24, warm:.035, lift:[-.012,.012,.035], gain:[1.05,1.0,.94], bloom:.24, grain:.035, vig:.36},
   punch:{sat:1.14, con:.32, warm:.02, lift:[-.01,.008,.028], gain:[1.04,1.0,.96], bloom:.2, grain:.03, vig:.42},
@@ -979,9 +1002,9 @@ const PHOTO_SIZES=[8,10,12,15,20,24,30,36,40];
 
 /* ---------- state ---------- */
 const S={
-  photos:[], head:null, sampleDetails:!RBS, raw:[], left:[], track:null, trackName:"",
+  photos:[], head:null, sampleDetails:!RBS, raw:[], left:[], track:null, trackName:"", lib:null, libId:"", libErr:false,
   d:{...(RBS?BIZ_D:SAMPLE_D)},
-  o:{target:"social", brand:"branded", brandEvery:true, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, clips:99}
+  o:{target:"social", brand:"branded", brandEvery:true, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", libSong:"", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, clips:99}
 };
 try{
   const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
@@ -992,8 +1015,8 @@ try{
     S.o.autoRender=true; if(!saved.o||!saved.o.v9){ if(S.o.clips>0) S.o.clips=99; } if(!saved.o||!saved.o.target) applyTarget(S.o.brand==="mls"?"mls":S.o.fmt==="16:9"?"youtube":"social"); S.sampleDetails=!!saved.sample; if(typeof saved.paste==="string") S.pasteDraft=saved.paste.slice(0,40000); }
 }catch(e){}
 (function validateSaved(){
-  const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
-  const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","track","off"].includes(v), enh:v=>["off","natural","punchy"].includes(v),
+  const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",libSong:"",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
+  const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","lib","track","off"].includes(v), libSong:v=>v===""||!!songOf(v), enh:v=>["off","natural","punchy"].includes(v),
     grade:v=>v===""||v in GRADES, count:v=>PHOTO_SIZES.includes(v), dur:v=>typeof v==="number"&&v>=1.4&&v<=5, accent:v=>v===null||/^#[0-9a-f]{6}$/i.test(v),
     stats:v=>typeof v==="boolean", price:v=>typeof v==="boolean", autoRender:v=>typeof v==="boolean", bars:v=>typeof v==="boolean", sfx:v=>typeof v==="boolean"};
   for(const k in def){ if(!ok[k](S.o[k])) S.o[k]=def[k]; }
@@ -2400,7 +2423,15 @@ function buildAudio(ac,dest,fromT,offline){
     n.connect(hp); hp.connect(g); route(g,.7,.5); };
 
   const drop=SEGS[1]?SEGS[1].start:end;
-  if(S.o.music==="track" && S.track){
+  if(S.o.music==="lib" && S.lib && S.libId===S.o.libSong){
+    // library song: copies laid end to end with a 3 s crossfade, so any video length is covered; the master fade ends it
+    const buf=S.lib, L=Math.max(10,buf.duration-.6), xf=Math.min(3,L/4), step=L-xf, v=.85, T=x=>Math.max(now,at(x));
+    for(let k=0;k*step<end;k++){ const s0=k*step, e0=s0+L; if(e0<=fromT) continue;
+      const st=Math.max(fromT,s0), src=ac.createBufferSource(), g=ac.createGain(); src.buffer=buf; src.connect(g); g.connect(master);
+      if(k>0&&st<s0+xf){ g.gain.setValueAtTime(v*Math.max(.001,(st-s0)/xf),T(st)); g.gain.linearRampToValueAtTime(v,T(s0+xf)); } else g.gain.setValueAtTime(v,T(st));
+      if((k+1)*step<end&&e0-xf>st){ g.gain.setValueAtTime(v,T(e0-xf)); g.gain.linearRampToValueAtTime(.0001,T(e0)); }
+      src.start(T(st),st-s0); src.stop(T(Math.min(e0,end))+.1); nodes.push(src); }
+  } else if(S.o.music==="track" && S.track){
     const src=ac.createBufferSource(); src.buffer=S.track; const g=ac.createGain(); g.gain.value=.92; src.connect(g); g.connect(master);
     src.start(now,Math.min(fromT,Math.max(0,S.track.duration-.05))); src.stop(at(end)+.1); nodes.push(src);
   } else if(S.o.music==="score"){
@@ -2445,7 +2476,7 @@ function buildAudio(ac,dest,fromT,offline){
 }
 let AC=null;
 function ensureAC(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000}); if(AC.state==="suspended") AC.resume(); return AC; }
-const audioOn=()=>S.o.music==="score"||(S.o.music==="track"&&S.track)||S.o.sfx;
+const audioOn=()=>S.o.music==="score"||(S.o.music==="lib"&&S.lib&&S.libId===S.o.libSong)||(S.o.music==="track"&&S.track)||S.o.sfx;
 
 /* ---------- editor lock ---------- */
 let lockCount=0;
@@ -2480,7 +2511,7 @@ let playing=false, t0=0, raf=0, stopAudio=null, curT=2.2, busy=false;
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function syncTC(){ $("#tc").textContent=`${fmtT(curT)} / ${fmtT(TOTAL)}`; $("#scrub").max=TOTAL.toFixed(2); $("#scrub").value=curT; }
 function setPlayIcon(){ $("#playIcon").innerHTML=playing?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>':'<path d="M4 2.5v11l9-5.5z"/>'; $("#play").setAttribute("aria-label",playing?"Pause preview":"Play preview"); }
-function play(){ if(busy) return; if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo to preview."; return; } if(curT>=TOTAL-.05) curT=0; playing=true; t0=performance.now()-curT*1000;
+function play(){ if(busy) return; stopLibPreview(); if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo to preview."; return; } if(curT>=TOTAL-.05) curT=0; playing=true; t0=performance.now()-curT*1000;
   if(audioOn()){ try{ const ac=ensureAC(); stopAudio=buildAudio(ac,ac.destination,curT,false); }catch(e){ console.warn(e); } } setPlayIcon(); loop(); }
 function pause(){ playing=false; cancelAnimationFrame(raf); pauseClips(); if(stopAudio){stopAudio(); stopAudio=null;} setPlayIcon(); }
 function loop(){ if(!playing) return; curT=(performance.now()-t0)/1000; if(curT>=TOTAL){ curT=TOTAL; renderFrame(curT,1/120); syncTC(); pause(); return; } syncClipsLive(curT); renderFrame(curT,1/120); syncTC(); raf=requestAnimationFrame(loop); }
@@ -3552,6 +3583,7 @@ function syncStyle(){
   $("#optStats").checked=S.o.stats; $("#optPrice").checked=S.o.price; $("#optSfx").checked=S.o.sfx; $("#optBars").checked=S.o.bars;
   $("#count").value=String(S.o.count); $("#autoRender").checked=S.o.autoRender;
   $("#pickTrack").hidden=S.o.music!=="track"; $("#trackName").textContent=S.o.music==="track"?(S.trackName||"No file chosen"):"";
+  syncMusicLib();
 }
 $$("#tpls .tpl").forEach(b=>b.onclick=()=>setTpl(b.dataset.v));
 function tplDefaults(v){ if(v==="walk"){ S.o.stats=false; } }
@@ -3562,7 +3594,46 @@ function autoPaceCheck(){ if(S.o.pace!=="auto") return syncPaceHint(); const p=a
 const segBind=(id,key,cast=v=>v)=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o[key]=cast(b.dataset.v); syncStyle(); persist(); build(); renderPhotos(); refresh(); });
 segBind("fmtSeg","fmt"); segBind("fmtSeg2","fmt");
 ["paceSeg","paceSeg2"].forEach(id=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o.pace=b.dataset.v; S.o.dur=paceDur(S.o.tpl,effPace()); lastAutoPace=autoPace().pace; syncStyle(); persist(); build(); renderPhotos(); refresh(); })); segBind("clipSeg","clips",Number); segBind("motionSeg","motion"); segBind("fpsSeg","fps",Number);
-$$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music=b.dataset.v; syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
+$$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music=b.dataset.v;
+  if(S.o.music==="lib"){ if(!songOf(S.o.libSong)) S.o.libSong=MUSIC_FOR_STYLE[S.o.tpl]||"bright"; libMood=songOf(S.o.libSong)[1]; loadLib(); } else stopLibPreview();
+  syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
+/* ---------- music library: pick a song, hear it first, then it plays under the video ---------- */
+var libJob=null, libMood="upbeat", libPrev=null, libPrevId="";   // var: syncStyle may run before this line
+function loadLib(){ const id=S.o.libSong; if(!songOf(id)) return Promise.resolve(null);
+  if(S.lib&&S.libId===id) return Promise.resolve(S.lib);
+  if(libJob&&libJob.id===id) return libJob.p;
+  S.libErr=false;
+  const p=(async()=>{ const r=await fetch(`/api/music/${id}.mp3`); if(!r.ok) throw new Error("song "+r.status);
+    const buf=await decodeTrack(await r.blob()); if(S.o.libSong===id){ S.lib=buf; S.libId=id; } return buf; })();
+  libJob={id,p};
+  p.then(()=>{ if(playing&&S.o.music==="lib"&&S.o.libSong===id){ pause(); play(); } },e=>{ console.warn("music library",id,e); if(S.o.libSong===id) S.libErr=true; })
+   .finally(()=>{ if(libJob&&libJob.p===p) libJob=null; syncMusicLib(); });
+  syncMusicLib(); return p; }
+function stopLibPreview(){ if(libPrev){ try{ libPrev.pause(); }catch(e){} } if(libPrevId){ libPrevId=""; syncMusicLib(); } }
+function previewSong(id){
+  if(libPrevId===id){ stopLibPreview(); return; }
+  if(playing) pause();
+  if(!libPrev){ libPrev=new Audio(); libPrev.preload="none"; libPrev.onended=()=>{ libPrevId=""; syncMusicLib(); };
+    libPrev.onerror=()=>{ if(libPrevId){ libPrevId=""; syncMusicLib(false); $("#trackName").textContent="That song didn't play. Check your connection and try again."; } }; }
+  libPrevId=id; libPrev.src=`/api/music/${id}.mp3`; libPrev.volume=.9;
+  const pr=libPrev.play(); if(pr&&pr.catch) pr.catch(e=>{ if(libPrevId===id&&e&&e.name!=="AbortError"){ libPrevId=""; syncMusicLib(); } });
+  syncMusicLib(); }
+function pickSong(id){ if(!songOf(id)) return; if(playing) pause(); S.o.libSong=id; S.o.music="lib"; libMood=songOf(id)[1];
+  if(S.libId!==id){ S.lib=null; S.libId=""; } loadLib(); syncStyle(); persist(); }
+function syncMusicLib(status=true){ const box=$("#musicLib"); if(!box) return; const on=S.o.music==="lib"; box.hidden=!on; if(!on) return;
+  const ms=$("#moodSeg"); if(!ms.childElementCount){ ms.innerHTML=Object.entries(MUSIC_MOODS).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join("");
+    $$("#moodSeg button").forEach(b=>b.onclick=()=>{ libMood=b.dataset.v; syncMusicLib(); }); }
+  segSync("moodSeg",libMood);
+  const list=$("#musicSongs"), songs=MUSIC_LIB.filter(m=>m[1]===libMood);
+  if(list.dataset.mood!==libMood){ list.dataset.mood=libMood;
+    list.innerHTML=songs.map(([id,,t,d])=>`<div class="song" data-id="${id}"><button class="mplay" type="button" aria-label="Play ${t}" aria-pressed="false">\u25B6</button><button class="mpick" type="button"><b>${t}</b><span>${d}</span></button><span class="mtick"></span></div>`).join("");
+    list.querySelectorAll(".song").forEach(r=>{ const id=r.dataset.id; r.querySelector(".mplay").onclick=()=>previewSong(id); r.querySelector(".mpick").onclick=()=>pickSong(id); }); }
+  list.querySelectorAll(".song").forEach(r=>{ const id=r.dataset.id, t=songOf(id)[2], sel=id===S.o.libSong, pl=id===libPrevId, b=r.querySelector(".mplay");
+    r.setAttribute("aria-current",sel); b.setAttribute("aria-pressed",pl); b.textContent=pl?"\u275A\u275A":"\u25B6"; b.setAttribute("aria-label",(pl?"Stop ":"Play ")+t);
+    r.querySelector(".mtick").textContent=sel?(libJob&&libJob.id===id?"Loading\u2026":S.lib&&S.libId===id?"In your video \u2713":S.libErr?"Didn't load":""):"";
+    r.querySelector(".mpick").title=sel?"":"Use this song"; });
+  if(status){ const s=songOf(S.o.libSong); $("#trackName").textContent=!s?"Pick a song below":libJob?`Loading ${s[2]}\u2026`:S.libErr?`${s[2]} didn't load. Tap it again to retry.`:`${s[2]}: loops and fades out to fit your video. Tap \u25B6 to hear a song first.`; } }
+if(S.o.music==="lib"){ libMood=(songOf(S.o.libSong)||MUSIC_LIB[0])[1]; loadLib(); }
 $("#pickTrack").onclick=()=>$("#trackFile").click();
 async function decodeTrack(blob){ const oac=new OfflineAudioContext(2,1,48000); return await oac.decodeAudioData(await blob.arrayBuffer()); }
 $("#trackFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
@@ -3689,6 +3760,8 @@ async function renderVideo(){
   try{ await document.fonts.ready; }catch(e){}
   const onProg=(f,msg)=>{ $("#barFill").style.width=(f*100).toFixed(1)+"%"; if(msg) st.textContent=msg; if(renderProgress) renderProgress(f);
     if(!building) activity(`Rendering your video \u00b7 ${Math.round(f*100)}%\u2026`,"Keep this tab open until it finishes."); };
+  if(S.o.music==="lib"){ onProg(0,"Loading your song\u2026"); try{ await loadLib(); }catch(e){} }
+  stopLibPreview();
   let res=null, why="";
   // Safari and some phones can encode video but not audio: record in real time there so the music isn't lost
   const order = audioOn() && !(await pickAudioCfg()) ? [exportRealtime,exportWebCodecs] : [exportWebCodecs,exportRealtime];
@@ -4440,7 +4513,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={loadLib,pickSong,MUSIC_LIB,get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
