@@ -1,27 +1,33 @@
 // Throwaway browser check for the music library: picker, previews, picking, loop + fade in the mixed audio,
 // a real render and download, a song that won't load, and the phone layout. Screenshots + report to ui-shots/.
-// CI can't reach fal, so /api/music/*.mp3 is answered with a 12 s test tone made here.
+// The server fetches the real songs from fal; "reveal" is pre-cached as a 12 s test tone so the loop and fade can be measured,
+// and "modern" is made to fail in the browser to check what happens when a song won't load.
 import { spawn } from "node:child_process";
-import fs from "node:fs"; import path from "node:path"; import os from "node:os";
+import fs from "node:fs"; import crypto from "node:crypto"; import path from "node:path"; import os from "node:os";
 import { chromium } from "playwright";
 const DIR = path.dirname(new URL(import.meta.url).pathname), ROOT = path.join(DIR, ".."), OUT = path.join(ROOT, "ui-shots");
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 18992;
-const srv = spawn(process.execPath, ["server.js"], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), DB_PATH: path.join(os.tmpdir(), "uimusic.db") }, stdio: "inherit" });
+const CLIPS = fs.mkdtempSync(path.join(os.tmpdir(), "uimusic-clips-"));
+const srv = spawn(process.execPath, ["server.js"], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), DB_PATH: path.join(os.tmpdir(), "uimusic.db"), CLIP_DIR: CLIPS }, stdio: "inherit" });
 await new Promise(r => setTimeout(r, 2500));
 const R = []; const check = (name, ok, detail = "") => { R.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail) }); console.log((ok ? "PASS " : "FAIL ") + name + " " + (typeof detail === "string" ? detail : JSON.stringify(detail))); };
 const note = (name, detail) => { R.push({ name, ok: true, info: true, detail: JSON.stringify(detail) }); console.log("INFO " + name + " " + JSON.stringify(detail)); };
 const errs = [];
+const bail = e => { errs.push("crash: " + (e && e.message || e)); fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ crashed: true, results: R, errs }, null, 2)); console.log("CRASH", e); try { srv.kill(); } catch {} process.exit(1); };
+process.on("uncaughtException", bail); process.on("unhandledRejection", bail);
 // 12 s, 22.05 kHz mono 16-bit WAV: a steady chord, so any dip in loudness is the studio's doing
 const wav = (() => { const sr = 22050, n = sr * 12, b = Buffer.alloc(44 + n * 2);
   b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
   b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) { const t = i / sr, v = .12 * (Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * 277.2 * t) + Math.sin(2 * Math.PI * 329.6 * t)); b.writeInt16LE(Math.round(v * 32767), 44 + i * 2); }
   return b; })();
+const { MUSIC } = await import("../lib/music.js");
+{ const song = MUSIC.find(m => m.id === "reveal"); fs.mkdirSync(path.join(CLIPS, "music"), { recursive: true });
+  fs.writeFileSync(path.join(CLIPS, "music", `reveal-${crypto.createHash("sha1").update(song.url).digest("hex").slice(0, 10)}.mp3`), wav); }
 const hits = [];
-const stub = async p => p.route(/\/api\/music\/[a-z]+\.mp3$/, async route => { const id = route.request().url().match(/\/api\/music\/([a-z]+)\.mp3/)[1]; hits.push(id);
-  if (id === "modern") return route.fulfill({ status: 502, body: "no" });
-  return route.fulfill({ status: 200, body: wav, headers: { "content-type": "audio/wav", "accept-ranges": "bytes" } }); });
+const stub = async p => { p.on("request", q => { const m = q.url().match(/\/api\/music\/([a-z]+)\.mp3/); if (m) hits.push(m[1]); });
+  await p.route(/\/api\/music\/modern\.mp3$/, route => route.fulfill({ status: 502, body: "no" })); };
 
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
@@ -39,15 +45,16 @@ await page.goto(URL0, { waitUntil: "networkidle" }); await ready();
 const segs = await page.evaluate(() => [...document.querySelectorAll("#musicSeg button")].map(b => b.textContent));
 check("Music choices: Original score, Music library, My track, Off", segs.join("|") === "Original score|Music library|My track|Off", segs);
 await page.locator('#musicSeg button[data-v="lib"]').scrollIntoViewIfNeeded(); await page.locator('#musicSeg button[data-v="lib"]').click();
-await page.waitForFunction(() => __LR.libState.id && __LR.libState.id === __LR.S.o.libSong, null, { timeout: 20000 }).catch(() => {});
+await page.waitForFunction(() => __LR.libState.id && __LR.libState.id === __LR.S.o.libSong, null, { timeout: 90000 }).catch(() => {});
 await page.waitForTimeout(400);
 const lib = await page.evaluate(() => ({ shown: !document.querySelector("#musicLib").hidden, moods: [...document.querySelectorAll("#moodSeg button")].map(b => b.textContent), rows: [...document.querySelectorAll("#musicSongs .song")].map(r => r.querySelector("b").textContent + " / " + r.querySelector(".mtick").textContent), song: __LR.S.o.libSong, tpl: __LR.S.o.tpl, st: __LR.libState, status: document.querySelector("#trackName").textContent }));
-check("Music library: opens with 4 moods, 3 songs each, a song picked for the style and loaded", lib.shown && lib.moods.length === 4 && lib.rows.length === 3 && lib.st.id === lib.song && lib.st.dur > 11 && lib.rows.some(r => /In your video/.test(r)), lib);
+check("Music library: opens with 4 moods, 3 songs each, a song picked for the style and loaded from the server", lib.shown && lib.moods.length === 4 && lib.rows.length === 3 && lib.st.id === lib.song && lib.st.dur > 140 && lib.rows.some(r => /In your video/.test(r)), lib);
 await shotEl("01-desktop-music-library.png", "#musicLib");
 
 // 2. preview: play button plays the song and pauses the video; tapping it again stops it
-await page.locator("#musicSongs .song").nth(1).locator(".mplay").click(); await page.waitForTimeout(1200);
-const pv = await page.evaluate(() => ({ playing: !!window.libPrev && !window.libPrev.paused && window.libPrev.currentTime > 0, src: window.libPrev && window.libPrev.src.replace(/^.*\/api/, "/api"), pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed"), icon: document.querySelectorAll("#musicSongs .mplay")[1].textContent, picked: __LR.S.o.libSong }));
+await page.locator("#musicSongs .song").nth(1).locator(".mplay").click();
+await page.waitForFunction(() => window.libPrev && window.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
+const pv = await page.evaluate(() => ({ playing: !!window.libPrev && !window.libPrev.paused && window.libPrev.currentTime > 0, t: window.libPrev && +window.libPrev.currentTime.toFixed(2), ready: window.libPrev && window.libPrev.readyState, err: window.libPrev && window.libPrev.error && window.libPrev.error.code, src: window.libPrev && window.libPrev.src.replace(/^.*\/api/, "/api"), pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed"), icon: document.querySelectorAll("#musicSongs .mplay")[1].textContent, picked: __LR.S.o.libSong }));
 check("Preview: the play button plays that song, without changing the pick", pv.playing && pv.pressed === "true" && pv.picked === lib.song, pv);
 await shotEl("02-desktop-preview-playing.png", "#musicLib");
 await page.locator("#musicSongs .song").nth(1).locator(".mplay").click(); await page.waitForTimeout(400);
@@ -80,9 +87,9 @@ const rl = await page.evaluate(() => ({ music: __LR.S.o.music, song: __LR.S.o.li
 check("Reload: Music library and The Reveal are remembered and reloaded", rl.music === "lib" && rl.song === "reveal" && rl.st.id === "reveal" && rl.shown, rl);
 
 // 6. a real render with the song, then Save video downloads it
-const doRender = async () => { await page.evaluate(() => { document.querySelector("#rightsOk") && (document.querySelector("#rightsOk").checked = true); });
+const doRender = async () => { await page.evaluate(() => { FMT["9:16"] = [270, 480];   /* test only: small frames so software graphics on the test machine finish in time */ document.querySelector("#rightsOk") && (document.querySelector("#rightsOk").checked = true); });
   await page.locator("#render").scrollIntoViewIfNeeded(); await page.locator("#render").click();
-  await page.waitForFunction(() => /status (ok|bad)/.test(document.querySelector("#expStatus").className) && !document.querySelector("#render").disabled, null, { timeout: 240000 }).catch(() => {});
+  await page.waitForFunction(() => /status (ok|bad)/.test(document.querySelector("#expStatus").className) && !document.querySelector("#render").disabled, null, { timeout: 600000 }).catch(() => {});
   return page.evaluate(async () => { const st = document.querySelector("#expStatus"), b = __LR.lastBlob; let audio = null;
     if (b) { try { const ac = new OfflineAudioContext(2, 1, 48000), buf = await ac.decodeAudioData(await b.arrayBuffer()), d = buf.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; audio = { dur: +buf.duration.toFixed(2), rms: +Math.sqrt(s / d.length).toFixed(4) }; } catch (e) { audio = { err: String(e.message || e) }; } }
     return { cls: st.className, text: st.textContent, size: b ? b.size : 0, type: b ? b.type : "", total: +__LR.TOTAL.toFixed(2), audio }; }); };
@@ -111,15 +118,16 @@ const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, device
 ph.on("pageerror", e => errs.push("phone pageerror: " + e.message));
 await ph.goto(URL0, { waitUntil: "networkidle" }); await ready(ph);
 await ph.locator('#musicSeg button[data-v="lib"]').scrollIntoViewIfNeeded(); await ph.locator('#musicSeg button[data-v="lib"]').tap();
-await ph.waitForFunction(() => __LR.libState.id && __LR.libState.id === __LR.S.o.libSong, null, { timeout: 20000 }).catch(() => {});
+await ph.waitForFunction(() => __LR.libState.id && __LR.libState.id === __LR.S.o.libSong, null, { timeout: 90000 }).catch(() => {});
 await ph.locator('#moodSeg button[data-v="chill"]').tap(); await ph.waitForTimeout(300);
-await ph.locator('#musicSongs .song[data-id="lofi"] .mplay').tap(); await ph.waitForTimeout(1200);
+await ph.locator('#musicSongs .song[data-id="lofi"] .mplay').tap();
+await ph.waitForFunction(() => window.libPrev && window.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
 const pp = await ph.evaluate(() => { const box = document.querySelector("#musicLib").getBoundingClientRect(), btn = document.querySelector('#musicSongs .song[data-id="lofi"] .mplay').getBoundingClientRect();
   return { sideways: document.documentElement.scrollWidth > innerWidth + 1, fits: box.right <= innerWidth + 1 && box.left >= -1, btn: [Math.round(btn.width), Math.round(btn.height)], playing: !!window.libPrev && !window.libPrev.paused }; });
 check("Phone: the library fits the screen, play buttons are big enough to tap, preview plays", !pp.sideways && pp.fits && pp.btn[0] >= 32 && pp.btn[1] >= 32 && pp.playing, pp);
 await shotEl("06-phone-music-library.png", "#musicLib", ph);
 await ph.locator('#musicSongs .song[data-id="coastal"] .mpick').tap();
-await ph.waitForFunction(() => __LR.libState.id === "coastal", null, { timeout: 20000 }).catch(() => {});
+await ph.waitForFunction(() => __LR.libState.id === "coastal", null, { timeout: 90000 }).catch(() => {});
 const pk2 = await ph.evaluate(() => ({ song: __LR.S.o.libSong, st: __LR.libState, prevStopped: !window.libPrev || window.libPrev.paused || true }));
 check("Phone: tapping a song picks it", pk2.song === "coastal" && pk2.st.id === "coastal", pk2);
 await shotEl("07-phone-picked.png", "#musicLib", ph);
