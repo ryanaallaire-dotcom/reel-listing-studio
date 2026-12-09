@@ -342,6 +342,11 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .vip-num small{font-size:16px;font-weight:600;color:var(--muted)}
 .vip select,.vip input{width:100%;margin-top:4px}
 @media (max-width:700px){ .vip{grid-template-columns:1fr} }
+.news-card{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2)}
+.news-card h3{margin:0 0 4px;font-size:17px}
+.news-card ol{margin:6px 0 10px;padding-left:20px}
+.news-card li{margin:4px 0}
+.news-card .tools-group{margin-top:12px}
 .plan-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2)}
 .linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .linkbox input{flex:1 1 220px;min-width:0}
@@ -504,6 +509,27 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="plan-card">
         <div><b>Partner Launch Plan</b><p class="small" style="margin:4px 0 0">Your 14-day, step-by-step guide: set up your account, make your first video, learn the offer and objections, share your link, and handle leads fast. 7 pages, with a printable checklist.</p></div>
         <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary" href="/api/partner/guide.pdf" target="_blank" rel="noopener">Open the guide</a><a class="btn" href="/api/partner/guide.pdf?download=1">Download PDF</a></div>
+      </div>
+      <div class="news-card" id="newsMusic">
+        <h3>New in the Studio: Music library</h3>
+        <p class="small" style="margin:0">Agents can now pick the music for their video: 12 songs in 4 moods (Upbeat, Luxury, Chill and Cinematic), so the sound fits the home.</p>
+        <div class="tools-group">How to use it</div>
+        <ol class="small">
+          <li>In the Studio, under <b>Music</b>, choose <b>Music library</b>.</li>
+          <li>Pick a mood. Each one has 3 songs.</li>
+          <li>Tap <b>&#9654;</b> to hear a song first, then tap the song's name to put it in the video.</li>
+          <li>Render as usual. The song loops and fades out to fit any video length.</li>
+        </ol>
+        <p class="small" style="margin:0"><b>Also new: cleaner branding.</b> Your logo and contact now show at the start and on the end card only. To keep them on screen for the whole video, tick <b>Logo and contact on every shot</b> in the Studio. The unbranded MLS version still leaves all branding out.</p>
+        <div class="tools-group">Your launch plan for this week</div>
+        <ol class="small">
+          <li><b>Day 1:</b> Make one video with a library song for a current listing and save it as your new demo.</li>
+          <li><b>Day 2:</b> Post it with the <b>New music</b> post caption.</li>
+          <li><b>Day 3:</b> Send the <b>New music</b> text to agents you've already worked with.</li>
+          <li><b>Day 4:</b> Send the <b>New music</b> email to your agent list.</li>
+          <li><b>Days 5 to 7:</b> Reply to every answer within the hour, and ask which mood fits their next listing.</li>
+        </ol>
+        <button class="btn sm primary" type="button" id="newsScripts">Open the New music scripts</button>
       </div>
     </div>
     <div id="toolsMe" class="tools-pane" hidden>
@@ -791,7 +817,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 
     <section class="step lockable" aria-labelledby="h-agent">
       <div class="step-h"><span class="num">BRANDING</span><h2 id="h-agent">Agent</h2></div>
-      <p class="hint">Used on the branded version: the closing card, plus your logo and contact on every shot. The unbranded MLS version leaves all of it out. Most states require the brokerage name on listing ads.</p>
+      <p class="hint">Used on the branded version: your logo and contact at the start and on the closing card (tick "Logo and contact on every shot" to keep them on screen). The unbranded MLS version leaves all of it out. Most states require the brokerage name on listing ads.</p>
       <div class="grid2">
         <label class="f"><span class="who-l">Agent name</span><input type="text" data-k="agent" maxlength="60"></label>
         <label class="f"><span>Brokerage / company</span><input type="text" data-k="brokerage" maxlength="70"></label>
@@ -3157,6 +3183,10 @@ function scriptList(me){
     {t:"Step 2 for rental hosts and property managers: your first message (for Muse to send, or send it yourself)",w:"Email or DM each host or property manager on your list. This is F.O.R.M.: the opener is your What I noticed line (their Family, Occupation or Recreation), then the Message. Read it once to be sure it sounds like you.",s:`A walkthrough video for [property name]`,b:`Hi [Host first name],\n\nWhile looking at your listings, I noticed [what you noticed, from your list].\n\nI'm reaching out because I make walkthrough videos from the listing photos you already have, so there's no shoot and nothing to schedule around guests. Ceiling fans spin, fireplaces flicker and the camera glides room to room, so guests feel like they've already stayed there.\n\nYou get a vertical version for Reels and TikTok and a widescreen one for YouTube and your booking page, back within 24 hours. It works for one property or a whole portfolio.\n\nHere's an example: ${demo}\n\nWould you like one for [property name]?\n\n${cold}`},
     {t:"Step 2 for local business owners: your first message (for Muse to send, or send it yourself)",w:"Email or DM each business owner on your list. This is F.O.R.M.: the opener is your What I noticed line (their Family, Occupation or Recreation), then the Message. Read it once to be sure it sounds like you.",s:`A video ad for [business name]`,b:`Hi [Owner first name],\n\nWhile looking at your business, I noticed [what you noticed, from your list].\n\nI'm reaching out because I make short video ads from photos you already have of your food, your work or your space. They get real camera moves, captions, music and your logo at the end, and nothing is added to or changed in what you sell.\n\nYou can see examples here: ${biz}\n\nWould you like one for [business name]?\n\n${cold}`}]},
    ...offerGroup,
+   {g:"🎵 New music: announce the Music library",items:[
+    {t:"New music text",w:"Agents you've already worked with.",b:`Hi [Agent], ${first} here. Quick update: listing videos now come with a music library, 12 songs in 4 moods (upbeat, luxury, chill and cinematic), so the music fits the home. Want your next listing done with one? Here's an example: ${demo}\n${name} \u00b7 ${phone}`},
+    {t:"New music email",w:"Your agent list.",s:"Now you can pick the music for your listing video",b:`Hi [Agent],\n\nListing videos just got a music library. Pick from 12 songs in 4 moods (upbeat, luxury, chill and cinematic) so the sound matches the home: upbeat for a starter home, luxury for a big estate, chill for a beach condo.\n\nThe song fits the video from start to finish, and your logo and contact stay clean at the start and on the end card.\n\nSee an example and send me your next listing here: ${demo}\n\n${cold}`},
+    {t:"New music post caption",w:"Facebook, Instagram, LinkedIn. Post it with your new demo video.",b:`New for agents: pick the music for your listing video. 🎵 12 songs in 4 moods, from upbeat to luxury, so the sound fits the home. Your listing photos, turned into a walkthrough video that looks filmed. ${demo}`}]},
    {g:"⭐ Price-reduced listings ($500K+, 60+ days on market)",items:[
     {t:"Step 2 for price-reduced listings: email before the next price cut",w:"The first email. Pick Price-reduced listings in Step 1 at the top, then fill in the details from your list.",s:`[address]: before another price cut`,b:`Hi [Agent first name],\n\nI noticed [address] has been on the market about [days] days and the price came down to [current price] on [date of reduction]. I'd like to help you get it sold before it needs another reduction.\n\nI make walkthrough videos straight from the listing photos you already have: no shoot, no second visit, no seller coordination. Ceiling fans spin, fireplaces flicker, the camera glides room to room, so buyers feel like they've walked through. It's fresh content you can relaunch the listing with on Reels, Facebook, YouTube and an unbranded MLS version, back to you within 24 hours.\n\nIn our own testing with client agents, listings with a walkthrough video saw up to 75% more showings and inquiries, and sold faster.\n\nHere's an example: ${demo}\n\nWe're working with a growing number of listing agents who love the results, and I'd like to make one for [address] next. Want me to show you what it would look like?\n\n${cold}`},
     {t:"Follow-up email (3–4 days later)",w:"If they haven't replied.",s:`Re: [address]: before another price cut`,b:`Hi [Agent first name],\n\nFollowing up on [address]. A walkthrough video gives the listing a fresh relaunch moment, something new to post and send to buyers without touching the price again. In our own testing with client agents, listings with a walkthrough video saw up to 75% more showings and inquiries, and sold faster.\n\nIf you reply with "yes," I'll take it from there. All I need is the listing link.\n\nExample: ${demo}\n\n${cold}`},
@@ -3316,6 +3346,7 @@ function openTools(){
   if(ACCT&&ACCT.user&&ACCT.user.refCode) $('#toolsSeg button[data-v="link"]').click();
 }
 $("#toolsPill").onclick=openTools;
+$("#newsScripts").onclick=()=>{ $('#toolsSeg button[data-v="scripts"]').click(); setTimeout(()=>{ const h=[...$$("#toolsScripts *")].find(e=>e.children.length===0&&/New music: announce/.test(e.textContent)); if(h) h.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
 $$("#toolsSeg button").forEach(b=>b.onclick=()=>{ segSync("toolsSeg",b.dataset.v); $("#toolsLink").hidden=b.dataset.v!=="link"; if(b.dataset.v==="link") renderMyLeads(); $("#toolsClients").hidden=b.dataset.v!=="clients"; if(b.dataset.v==="clients") renderOrders(); $("#toolsVideos").hidden=b.dataset.v!=="videos"; $("#toolsPlan").hidden=b.dataset.v!=="plan"; $("#toolsScripts").hidden=b.dataset.v!=="scripts"; $("#toolsMe").hidden=b.dataset.v!=="me"; });
 ["tmName","tmPhone","tmEmail","tmP1","tmP2","tmP3","tmDemo","tmLinkMode"].forEach(id=>$("#"+id).addEventListener("input",saveToolsMe));
 $("#tmDemo").addEventListener("change",saveToolsMe); $("#tmLinkMode").addEventListener("change",saveToolsMe);
