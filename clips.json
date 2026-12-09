@@ -1,41 +1,7 @@
 [
- {
-  "name": "c00-exotic-0-v4",
-  "url": "https://v3b.fal.media/files/b/0ab5aa0c/Jc4YSzlykEJmqWoyZ9-4v_MDvOopNo.mp4",
-  "dense": true
- },
- {
-  "name": "c03-exotic-3-v4",
-  "url": "https://v3b.fal.media/files/b/0ab5aa0b/0G4hvbKWSzF16vZ807EKd_RZVGbeLC.mp4",
-  "dense": true
- },
- {
-  "name": "c12-toys-0-v4",
-  "url": "https://v3b.fal.media/files/b/0ab5aa0c/d4YDkHnfKHfSEvIHHIgyz_vFh9HW5Z.mp4",
-  "dense": true
- },
- {
-  "name": "c21-fine",
-  "url": "https://v3b.fal.media/files/b/0ab5a9eb/Xg6LakTVNQL5QFgUZC8y4_hwzAtgkx.mp4",
-  "ts": [
-   2.6,
-   2.8,
-   3.0,
-   3.2,
-   3.4
-  ],
-  "W": 360
- },
- {
-  "name": "c34-fine",
-  "url": "https://v3b.fal.media/files/b/0ab5a9ec/EX29SkButxq9IrELNgUNh_pMFEUupd.mp4",
-  "ts": [
-   0.05,
-   0.2,
-   0.4,
-   0.6,
-   0.9
-  ],
-  "W": 360
- }
+ {"name":"c02-exotic-2-v4","url":"https://v3b.fal.media/files/b/0ab5aa14/ieyISF0LH2toKMuXRgrJ0_cueWAJRY.mp4","dense":true},
+ {"name":"c34-late","url":"https://v3b.fal.media/files/b/0ab5a9ec/EX29SkButxq9IrELNgUNh_pMFEUupd.mp4","ts":[2.4,2.8,3.2,3.6,4.0,4.45],"W":330},
+ {"name":"c34-early","url":"https://v3b.fal.media/files/b/0ab5a9ec/EX29SkButxq9IrELNgUNh_pMFEUupd.mp4","ts":[0.0,0.1,0.2,0.25,0.3,0.4],"W":330},
+ {"name":"t21-aircraft-1","url":"https://v3b.fal.media/files/b/0ab5a9eb/Xg6LakTVNQL5QFgUZC8y4_hwzAtgkx.mp4","trim":{"ss":0,"to":3.0},"dense":true},
+ {"name":"t34-builder-2","url":"https://v3b.fal.media/files/b/0ab5a9ec/EX29SkButxq9IrELNgUNh_pMFEUupd.mp4","trim":{"ss":0.25},"dense":true}
 ]

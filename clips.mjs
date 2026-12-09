@@ -5,6 +5,12 @@ const stack = (ks, out) => execFileSync("ffmpeg",["-loglevel","error","-y",...ks
 for (const c of list) {
   try {
     const r = await fetch(c.url); const b = Buffer.from(await r.arrayBuffer()); fs.writeFileSync("in.mp4", b);
+    if (c.trim) {   // cut the clip, keep full quality, save the cut file and its first frame
+      const a=["-loglevel","error","-y","-ss",String(c.trim.ss||0),"-i","in.mp4"]; if (c.trim.to) a.push("-t",String(c.trim.to-(c.trim.ss||0)));
+      execFileSync("ffmpeg",[...a,"-an","-c:v","libx264","-crf","16","-preset","slow","-pix_fmt","yuv420p","-movflags","+faststart",`out/${c.name}.mp4`]);
+      execFileSync("ffmpeg",["-loglevel","error","-y","-i",`out/${c.name}.mp4`,"-frames:v","1","-q:v","2",`out/${c.name}-poster.jpg`]);
+      fs.copyFileSync(`out/${c.name}.mp4`,"in.mp4");
+    }
     const p = JSON.parse(execFileSync("ffprobe",["-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames,r_frame_rate,duration","-show_entries","format=duration","-of","json","in.mp4"]).toString());
     const s=p.streams[0]; const dur=+p.format.duration;
     const n = c.ts ? c.ts.length : c.dense ? 10 : 5; const W = c.W || (c.dense ? 360 : 300);
