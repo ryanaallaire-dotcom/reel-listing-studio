@@ -4306,7 +4306,7 @@ function askSource(link){
   box.hidden=false; box.scrollIntoView({behavior:"smooth",block:"center"});
   const st=$("#goStatus"); st.className="status"; st.textContent="";
 }
-$("#srcKeep").onclick=()=>{ $("#srcAsk").hidden=true; S.srcUrl=normUrl($("#url").value); S.prevVisit=false; hideLastNote(); autoBuild(null); };
+$("#srcKeep").onclick=()=>{ $("#srcAsk").hidden=true; S.srcUrl=normUrl($("#url").value); S.prevVisit=false; hideLastNote(); saveSession(); autoBuild(null); };
 $("#srcNew").onclick=async()=>{ $("#srcAsk").hidden=true; await startNewListing(true); if(IMPORT) importFromLink(); };
 function showLastNote(n){ if(RBS) return; const d=S.d, where=S.sampleDetails?"":(d.address||d.headline||"");
   $("#lastText").textContent=`Your last listing's ${n} photo${n===1?" is":"s are"} still loaded${where?` (${where})`:""}. Making a video for a different home? Start a new listing first, so none of these old photos end up in it.`;
