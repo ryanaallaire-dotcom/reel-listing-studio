@@ -7,10 +7,11 @@ for (const c of list) {
     const r = await fetch(c.url); const b = Buffer.from(await r.arrayBuffer()); fs.writeFileSync("in.mp4", b);
     const p = JSON.parse(execFileSync("ffprobe",["-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames,r_frame_rate,duration","-show_entries","format=duration","-of","json","in.mp4"]).toString());
     const s=p.streams[0]; const dur=+p.format.duration;
-    const n = c.dense ? 10 : 5; const W = c.dense ? 360 : 300;
-    const ts = Array.from({length:n},(_,k)=> k===n-1 ? dur-0.08 : 0.05 + k*(dur-0.13)/(n-1));
+    const n = c.ts ? c.ts.length : c.dense ? 10 : 5; const W = c.W || (c.dense ? 360 : 300);
+    const ts = c.ts || Array.from({length:n},(_,k)=> k===n-1 ? dur-0.08 : 0.05 + k*(dur-0.13)/(n-1));
     ts.forEach((t,k)=>execFileSync("ffmpeg",["-loglevel","error","-y","-ss",String(t),"-i","in.mp4","-frames:v","1","-vf",`scale=${W}:-2`,`f${k}.png`]));
-    if (n===5) stack([0,1,2,3,4], `out/${c.name}.jpg`);
+    if (c.ts) stack(c.ts.map((_,k)=>k), `out/${c.name}-t.jpg`);
+    else if (n===5) stack([0,1,2,3,4], `out/${c.name}.jpg`);
     else { stack([0,1,2,3,4], `out/${c.name}-a.jpg`); stack([5,6,7,8,9], `out/${c.name}-b.jpg`); }
     rep.push({name:c.name,w:s.width,h:s.height,frames:+s.nb_read_frames,fps:s.r_frame_rate,dur});
     console.log("ok",c.name,s.width+"x"+s.height,dur,s.nb_read_frames);

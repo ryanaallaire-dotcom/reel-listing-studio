@@ -1,7 +1,82 @@
 [
  {
-  "name": "v4-14-zz-tunnel",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
+  "name": "v5-14-full",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/UAmOPcK31tQui5NU-Drsk_b395118090fe4daa8896df713fdffc1b.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 1,
+  "out": 600
+ },
+ {
+  "name": "v5-14-a-top",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/UAmOPcK31tQui5NU-Drsk_b395118090fe4daa8896df713fdffc1b.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-14-b-bot",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/UAmOPcK31tQui5NU-Drsk_b395118090fe4daa8896df713fdffc1b.jpg",
+  "x": 0,
+  "y": 0.5,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-16-full",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/jAkYOgvUT_DCx7f1dGJkm_a20cb13031014837a236f9291fefec40.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 1,
+  "out": 600
+ },
+ {
+  "name": "v5-16-a-top",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/jAkYOgvUT_DCx7f1dGJkm_a20cb13031014837a236f9291fefec40.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-16-b-bot",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/jAkYOgvUT_DCx7f1dGJkm_a20cb13031014837a236f9291fefec40.jpg",
+  "x": 0,
+  "y": 0.5,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-19-full",
+  "url": "https://v3b.fal.media/files/b/0ab5aa00/U_bD2L0NpFoPCC73LPx4-_25d7711157b644348e3447b3885ac2e0.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 1,
+  "out": 600
+ },
+ {
+  "name": "v5-19-a-top",
+  "url": "https://v3b.fal.media/files/b/0ab5aa00/U_bD2L0NpFoPCC73LPx4-_25d7711157b644348e3447b3885ac2e0.jpg",
+  "x": 0,
+  "y": 0,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-19-b-bot",
+  "url": "https://v3b.fal.media/files/b/0ab5aa00/U_bD2L0NpFoPCC73LPx4-_25d7711157b644348e3447b3885ac2e0.jpg",
+  "x": 0,
+  "y": 0.5,
+  "w": 1,
+  "h": 0.5
+ },
+ {
+  "name": "v5-14-zz-tunnel",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/UAmOPcK31tQui5NU-Drsk_b395118090fe4daa8896df713fdffc1b.jpg",
   "x": 0.7,
   "y": 0.52,
   "w": 0.3,
@@ -9,8 +84,8 @@
   "out": 900
  },
  {
-  "name": "v4-19-zz-engine",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/5yp2SoSp7eOujYg1nCnk0_f8df00fa17434ec098cfbacf6ce5984d.jpg",
+  "name": "v5-19-zz-engine",
+  "url": "https://v3b.fal.media/files/b/0ab5aa00/U_bD2L0NpFoPCC73LPx4-_25d7711157b644348e3447b3885ac2e0.jpg",
   "x": 0.36,
   "y": 0.62,
   "w": 0.28,
@@ -18,30 +93,12 @@
   "out": 900
  },
  {
-  "name": "v4-16-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/9foRCVOJe6hVBDRyezFsB_0f025fa04565437ab70f084327615483.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1,
-  "out": 600
- },
- {
-  "name": "v4-14-full",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/4F-j__i9_Th7pJ_uqM71a_c8024e5c9d754cdaad76936419f614e4.jpg",
-  "x": 0,
-  "y": 0,
-  "w": 1,
-  "h": 1,
-  "out": 600
- },
- {
-  "name": "v4-02-zz-tire",
-  "url": "https://v3b.fal.media/files/b/0ab5a9e3/Trz7WmQttwXAK3LrzalXl_af59692eb3e14b6cb670e7df56819243.jpg",
-  "x": 0.25,
-  "y": 0.05,
-  "w": 0.5,
-  "h": 0.12,
+  "name": "v5-16-zz-fairing",
+  "url": "https://v3b.fal.media/files/b/0ab5a9ff/jAkYOgvUT_DCx7f1dGJkm_a20cb13031014837a236f9291fefec40.jpg",
+  "x": 0.1,
+  "y": 0.2,
+  "w": 0.8,
+  "h": 0.25,
   "out": 900
  }
 ]
