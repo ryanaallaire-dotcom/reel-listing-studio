@@ -464,6 +464,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const libIds = [...(ixm.match(/const MUSIC_LIB=\[([\s\S]*?)\];/)?.[1] || "").matchAll(/\["([a-z]+)"/g)].map(m => m[1]);
     const moods = new Set(MUSIC.map(m => m.mood));
     check("Music library: 10 to 20 songs across upbeat, luxury, chill and cinematic, the same list in the studio and on the server", MUSIC.length >= 10 && MUSIC.length <= 20 && ["upbeat", "luxury", "chill", "cinematic"].every(m => moods.has(m)) && libIds.join() === MUSIC.map(m => m.id).join() && MUSIC.every(m => /^https:\/\/[a-z0-9]+\.fal\.media\/files\//.test(m.url)), `${libIds.join()} vs ${MUSIC.map(m => m.id).join()}`);
+    check("Agency tools: the Launch Plan tab explains the music library and the new branding default, with New music scripts to announce it", /id="newsMusic"/.test(ixm) && /Logo and contact on every shot<\/b> in the Studio/.test(ixm) && /New music: announce the Music library/.test(ixm) && /id="newsScripts"/.test(ixm));
     check("Music library: the studio offers it beside the score and your own track, and remembers the pick", /data-v="lib"[^>]*>Music library</.test(ixm) && /id="musicLib"/.test(ixm) && /libSong:v=>/.test(ixm) && /S\.o\.music==="lib"/.test(ixm));
   }
   const lead = await fetch(`http://127.0.0.1:${Gp}/api/leads`, { method: "POST", headers: { "content-type": "application/json", cookie: rc }, body: JSON.stringify({ name: "Agent Amy", email: "amy@realty.test", phone: "555-201-3344", listing: "https://zillow.test/1", package: "Signature ($399)" }) });
