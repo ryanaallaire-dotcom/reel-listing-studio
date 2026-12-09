@@ -1,3 +1,7 @@
-r2-gym-0.jpg https://v3b.fal.media/files/b/0ab5a9d3/9ojs4hc5dBrp6v_YLOjTL_J01bF4qv.jpg
-r2-medspa-1.jpg https://v3b.fal.media/files/b/0ab5a9d3/kM4KyGbcyKeSy4pkTnYN__smwqWyeY.jpg
-r2-gym-2.jpg https://v3b.fal.media/files/b/0ab5a9d3/-EvNXXx_W_dTED0AQpGvz_8790009551214e6d9bb8b9425f60ac5e.jpg
+r2-bakery-1.mp4 https://v3b.fal.media/files/b/0ab5a9eb/15T-_Xpl_D3aQRGkCFJcr_S3CF805q.mp4
+r2-bakery-2.mp4 https://v3b.fal.media/files/b/0ab5a9ec/MQXSzMHAzt5C570KGGQzp_tUtelRqR.mp4
+r2-roofing-1.mp4 https://v3b.fal.media/files/b/0ab5a9ec/qwiSSvq0nCVypbZRu37kt_XxISYwpd.mp4
+r2-salon-2.mp4 https://v3b.fal.media/files/b/0ab5a9ed/oCIL6mDjtBqs4za6tudLM_uAAor5ul.mp4
+r2-gym-0.mp4 https://v3b.fal.media/files/b/0ab5a9f2/3ktGJT_YRGWbP0V_V_hGF_hTa1UGo0.mp4
+r2-medspa-1.mp4 https://v3b.fal.media/files/b/0ab5a9f3/Cjy-DT-TCRellZ24map5z_faVhpajQ.mp4
+r2-gym-2.mp4 https://v3b.fal.media/files/b/0ab5a9f3/-rWiGuVWR54IH_JVSk8mm_c5UZoaXS.mp4
