@@ -1,0 +1,52 @@
+{
+ "runs": [
+  {
+   "name": "gift-walk",
+   "hol": 2.6785714285714284,
+   "tpl": "walk",
+   "video": true,
+   "ui": true,
+   "total": 27.857,
+   "intro": 9.642857142857142,
+   "segs": [
+    "intro:0.00+9.64",
+    "photo:9.64+4.82",
+    "photo:14.46+4.29",
+    "photo:18.75+4.82",
+    "outro:23.57+4.29"
+   ],
+   "note": "Your video opens on a wrapped gift that unwraps to the first photo. Sleigh bells join the music.",
+   "glOK": true,
+   "font": true,
+   "audioSec": 27.957,
+   "audioPeak": 0.937,
+   "frames": 836,
+   "probe": "{\n    \"programs\": [\n\n    ],\n    \"stream_groups\": [\n\n    ],\n    \"streams\": [\n        {\n            \"codec_type\": \"video\",\n            \"width\": 1080,\n            \"height\": 1920,\n            \"duration\": \"27.866667\",\n            \"side_data_list\": [\n                {\n\n                }\n            ]\n        },\n        {\n            \"codec_type\": \"audio\",\n            \"duration\": \"27.857000\"\n        }\n    ]\n}\n",
+   "mls": {
+    "brand": "mls",
+    "target": "mls",
+    "hol": 0,
+    "on": false,
+    "note": "MLS videos stay plain, so the holiday edit is left off this one. Pick Social or YouTube to see it."
+   },
+   "off": {
+    "hol": 0,
+    "total": 25.178571428571423,
+    "note": "Pick an opening to add it. Your video stays the same otherwise.",
+    "greetHidden": true
+   },
+   "reload": {
+    "hol": "lights",
+    "pressed": "lights"
+   },
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00E42F0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0x93c000cce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x93c000cce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x93c000cce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x93c000cce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00E42F0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees "
+   ]
+  }
+ ]
+}
