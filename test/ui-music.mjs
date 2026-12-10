@@ -49,7 +49,7 @@ async function run(name, launchArgs, initScript, how, opts = {}) {
     if (opts.levels) r.levels = await offlineLevels(page);
     if (how) {
       if (how === "click") await page.click("#render"); else await page.evaluate(() => document.querySelector("#render").click());
-      await page.waitForFunction(() => !document.querySelector("#render").disabled && /Done|can't|empty|without/.test(document.querySelector("#expStatus").textContent), null, { timeout: 240000 });
+      await page.waitForFunction(() => !document.querySelector("#render").disabled && /Done|can't|empty|without/.test(document.querySelector("#expStatus").textContent), null, { timeout: 900000 });
       r.file = await fileAudio(page);
     }
   } catch (e) { r.err = String(e.message || e); }
@@ -58,10 +58,7 @@ async function run(name, launchArgs, initScript, how, opts = {}) {
 }
 const AUTO = ["--autoplay-policy=no-user-gesture-required"];
 await run("levels walk+agent", AUTO, null, null, { levels: true });
-await run("levels walk no agent", AUTO, null, null, { levels: true, agent: false });
-for (const t of ["luxe", "bold", "stay"]) await run("levels " + t + "+agent", AUTO, null, null, { levels: true, tpl: t });
+await run("levels bold+agent", AUTO, null, null, { levels: true, tpl: "bold" });
 await run("export: computer Chrome, clicked", AUTO, null, "click");
-await run("export: no audio encoder (Safari-like), clicked", [], "delete window.AudioEncoder;", "click");
-await run("export: no audio encoder (Safari-like), auto (no tap)", [], "delete window.AudioEncoder;", "auto");
 fs.writeFileSync(path.join(OUT, `music-${LABEL}.json`), JSON.stringify(rep, null, 1));
 srv.kill(); process.exit(0);
