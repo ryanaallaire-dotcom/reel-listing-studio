@@ -1,0 +1,59 @@
+{
+  "fonts": [
+    "Oswald 600 loaded",
+    "Oswald 700 loaded",
+    "DM Sans 400 loaded",
+    "DM Sans 500 unloaded",
+    "DM Sans 700 loaded"
+  ],
+  "over": [
+    {
+      "page": 1,
+      "contentBottom": 531,
+      "footTop": 1056,
+      "room": 526
+    },
+    {
+      "page": 2,
+      "contentBottom": 2040,
+      "footTop": 2053,
+      "room": 13
+    },
+    {
+      "page": 3,
+      "contentBottom": 3101,
+      "footTop": 3109,
+      "room": 8
+    },
+    {
+      "page": 4,
+      "contentBottom": 4149,
+      "footTop": 4165,
+      "room": 16
+    },
+    {
+      "page": 5,
+      "contentBottom": 5063,
+      "footTop": 5221,
+      "room": 159
+    },
+    {
+      "page": 6,
+      "contentBottom": 6172,
+      "footTop": 6277,
+      "room": 106
+    },
+    {
+      "page": 7,
+      "contentBottom": 7061,
+      "footTop": 7333,
+      "room": 272
+    },
+    {
+      "page": 8,
+      "contentBottom": 8133,
+      "footTop": 8389,
+      "room": 256
+    }
+  ]
+}
