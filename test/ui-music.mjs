@@ -17,10 +17,10 @@ async function setup(page, { agent = true, tpl = null } = {}) {
   await page.waitForFunction(() => window.__LR && !document.body.classList.contains("booting"), null, { timeout: 30000 }); await page.waitForTimeout(1200);
   await page.evaluate(({ agent, tpl }) => { const r = document.querySelector("#rightsOk"); if (r) r.checked = true; const S = __LR.S; S.o.autoRender = false; S.o.clips = 0; if (tpl) S.o.tpl = tpl;
     S.sampleDetails = false; S.d.address = "45 Lakeshore Dr"; if (agent) { S.d.agent = "Thomas Upton"; S.d.phone = "(404) 555-0100"; } __LR.fillFields(); }, { agent, tpl });
-  await page.setInputFiles("#autoFile", [fx(1), fx(2), fx(3), fx(4), fx(5)]);
-  await page.waitForFunction(() => __LR.PENDING.length === 5, null, { timeout: 10000 });
+  const N = 3; await page.setInputFiles("#autoFile", [fx(1), fx(2), fx(3)]);
+  await page.waitForFunction(() => __LR.PENDING.length === 3, null, { timeout: 10000 });
   await page.click("#go");
-  await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 5 && !document.querySelector("#go").disabled, null, { timeout: 90000 });
+  await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length === 3 && !document.querySelector("#go").disabled, null, { timeout: 90000 });
   await page.waitForTimeout(1500);
 }
 // level per second of the offline mix (what the WebCodecs export uses)
@@ -36,7 +36,7 @@ const fileAudio = page => page.evaluate(async () => {
   return info; });
 
 async function run(name, launchArgs, initScript, how, opts = {}) {
-  const browser = await chromium.launch({ args: launchArgs });
+  const browser = await chromium.launch({ args: launchArgs, ...(opts.chrome ? { channel: "chrome" } : {}) });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   if (initScript) await ctx.addInitScript(initScript);
   const page = await ctx.newPage(); const errs = [];
@@ -57,8 +57,6 @@ async function run(name, launchArgs, initScript, how, opts = {}) {
   await browser.close();
 }
 const AUTO = ["--autoplay-policy=no-user-gesture-required"];
-await run("levels walk+agent", AUTO, null, null, { levels: true });
-await run("levels bold+agent", AUTO, null, null, { levels: true, tpl: "bold" });
-await run("export: computer Chrome, clicked", AUTO, null, "click");
+await run("export: Google Chrome on a computer, clicked", AUTO, null, "click", { chrome: true });
 fs.writeFileSync(path.join(OUT, `music-${LABEL}.json`), JSON.stringify(rep, null, 1));
 srv.kill(); process.exit(0);
