@@ -4,17 +4,22 @@ permissions: { contents: write }
 jobs:
   ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [gift-walk, lights-luxe, sleigh-bold, "gift-stay-169,sleigh-walk-169,lights-walk-11,none-walk"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium && sudo apt-get install -y ffmpeg >/dev/null
-      - run: node test/ui-holiday.mjs
+      - run: ONLY="${{ matrix.run }}" node test/ui-holiday.mjs
       - if: always()
         run: |
+          B="rls-holiday-out-$(echo '${{ matrix.run }}' | cut -d, -f1)"
           git config user.name ci; git config user.email ci@example.invalid
-          git checkout --orphan rls-holiday-out
+          git checkout --orphan "$B"
           git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
-          git push -f origin rls-holiday-out
+          git push -f origin "$B"

@@ -55,7 +55,7 @@ async function sample(name, o) {
       const a = await wav(page); const wf = path.join(os.tmpdir(), name + ".wav"); fs.writeFileSync(wf, Buffer.from(a.b64, "base64")); r.audioSec = +a.sec.toFixed(3); r.audioPeak = +a.peak.toFixed(3);
       const fdir = path.join(os.tmpdir(), name + "-f"); r.frames = await frames(page, fdir, 30, 0, T);
       const mp4 = path.join(OUT, name + ".mp4");
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(fdir, "%05d.jpg"), "-i", wf, "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mp4]);
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(fdir, "%05d.jpg"), "-i", wf, "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-t", String(T), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mp4]);
       r.probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,duration,width,height", "-of", "json", mp4]).toString();
       fs.copyFileSync(wf, path.join(OUT, name + ".wav"));
     }
@@ -88,5 +88,5 @@ const RUNS = [
   ["none-walk", { hol: "", tpl: "walk" }],
 ];
 for (const [n, o] of RUNS) if (!only || only.split(",").includes(n)) await sample(n, o);
-fs.writeFileSync(path.join(OUT, "holiday.json"), JSON.stringify(rep, null, 1));
+fs.writeFileSync(path.join(OUT, `holiday-${only||"all"}.json`), JSON.stringify(rep, null, 1));
 srv.kill(); process.exit(0);
