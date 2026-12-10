@@ -563,7 +563,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const badPartner = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], partner: "zed" }] });
     const load = await postAs(Gp, "default", "/api/account/admin/prospects", file); const lj = await load.json();
     check("Partner leads: only the owner can load the file, a bad stage or unknown partner is refused, and a person two partners emailed is one lead", notOwnerLoad.status === 403 && partnerLoad.status === 403 && badStage.status === 400 && badPartner.status === 400
-      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 1, responded: 1, declined: 1, closed: 0, coop: 0 }, { partner: "Gary, Kim", contact: 0, responded: 1, declined: 0, closed: 0, coop: 0 }, { partner: "Kim", contact: 1, responded: 1, declined: 0, closed: 0, coop: 2 }]), JSON.stringify(lj));
+      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 1, responded: 1, declined: 1, closed: 0, coop: 0, private: 0 }, { partner: "Gary, Kim", contact: 0, responded: 1, declined: 0, closed: 0, coop: 0, private: 0 }, { partner: "Kim", contact: 1, responded: 1, declined: 0, closed: 0, coop: 2, private: 0 }]), JSON.stringify(lj));
     const pg = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
     const cust = await api(Gp, "/api/partner/prospects", undefined, { as: "u" });
     const ann = pg.responded?.find(l => l.name === "Ann Agent");
@@ -606,8 +606,27 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const off = await (await postAs(Gp, "gary3", `/api/partner/prospects/${pg2.in_process[0].id}/in-process`, { on: false })).json();
     const reopen = await (await postAs(Gp, "kim", `/api/partner/prospects/${kc.closed[0].id}/closed`, { on: false })).json();
     check("Partner leads: a partner takes their own mark off, and the closer can reopen a lead", off.in_process?.length === 0 && off.responded?.length === 1 && reopen.closed.length === 0 && reopen.responded.length === 2);
+    // private leads: a lead marked private (or every lead of a partner marked private) stays on that partner's list only
+    const pfile = { partners: [...file.partners, { key: "pat", name: "Pat", emails: ["gary.partner@test.com"], private: true }],
+      leads: [{ partner: "kim", name: "Kim Private", type: "agent", email: "kp@other.test", first_contact: "2026-12-08", stage: "contact", private: true, coop: true },
+        { partner: "kim", name: "Kim Shared", type: "agent", email: "ks@other.test", first_contact: "2026-12-08", stage: "contact" },
+        { partner: "pat", name: "Pat Referral", type: "business", business: "Pat's Cafe", first_contact: "2026-12-08", stage: "responded" }] };
+    const pl = await (await postAs(Gp, "default", "/api/account/admin/prospects", pfile)).json();
+    const gP = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
+    const kP = await (await api(Gp, "/api/partner/prospects", undefined, { as: "kim" })).json();
+    const kpId = kP.contact?.find(l => l.name === "Kim Private")?.id;
+    const gMarkPriv = await postAs(Gp, "gary3", `/api/partner/prospects/${kpId}/in-process`, { on: true });
+    const gClosePriv = await postAs(Gp, "gary3", `/api/partner/prospects/${kpId}/closed`, { on: true });
+    const allP = await (await api(Gp, "/api/account/admin/prospects")).json();
+    const names = j => [...j.contact, ...j.responded, ...j.coop, ...j.in_process].map(l => l.name || l.business);
+    check("Partner leads: a private lead shows only to its own partner (tagged private, never co-op); others can't see, mark or close it; the owner sees all",
+      names(kP).includes("Kim Private") && kP.contact.find(l => l.name === "Kim Private").private === true && !kP.coop.some(l => l.name === "Kim Private")
+      && !names(gP).includes("Kim Private") && names(gP).includes("Kim Shared") && !JSON.stringify(gP).includes("kp@other.test")
+      && names(gP).includes("Pat's Cafe") && !names(kP).includes("Pat's Cafe") && gMarkPriv.status === 404 && gClosePriv.status === 404
+      && allP.leads.length === 3 && pl.counts.find(c => c.partner === "Kim")?.private === 1 && pl.counts.find(c => c.partner === "Pat")?.private === 1, JSON.stringify([names(gP), names(kP), pl.counts]).slice(0, 400));
     const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
-    check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix) && /id="myInProcess"/.test(ix) && /Mark in process/.test(ix) && /id="myClosed"/.test(ix) && /Mark closed/.test(ix));
+    check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix) && /id="myInProcess"/.test(ix) && /Mark in process/.test(ix) && /id="myClosed"/.test(ix) && /Mark closed/.test(ix)
+      && !/open to every partner/i.test(ix) && /keep the closer % as well/.test(ix) && /Private: only you see this/.test(ix));
   }
   const ref2 = await fetch(`http://127.0.0.1:${Gp}/api/account/signup`, { method: "POST", headers: { "content-type": "application/json", cookie: "rls_ref=gary" }, body: JSON.stringify({ email: "newagent@test.com", password: "correct-horse-1", terms: true }) });
   const mine2 = await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json();

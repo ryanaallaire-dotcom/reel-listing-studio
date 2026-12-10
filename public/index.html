@@ -471,7 +471,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
     <p class="small" style="margin:0 0 12px">Everything you need to win agents: videos to share and ready-to-send messages, already signed with your details.</p>
     <div class="seg" role="group" aria-label="Agency tools section" id="toolsSeg"><button data-v="link">My link &amp; leads</button><button data-v="clients">Clients</button><button data-v="videos" aria-pressed="true">Demo &amp; ad videos</button><button data-v="scripts">Text, email &amp; Messenger scripts</button><button data-v="plan">Launch Plan</button><button data-v="me">Your details</button></div>
     <div id="toolsLink" class="tools-pane" hidden>
-      <p class="small" style="margin:0 0 6px">Send agents to <b>your own sales page</b>. Anyone who opens your link is tagged as your referral for 90 days, so every request and sign-up from them is credited to you.</p>
+      <p class="small" style="margin:0 0 6px">Send agents to <b>your own sales page</b>. Anyone who opens your link is tagged as your referral for 90 days, so every request and sign-up from them is credited to you. Those requests are yours alone.</p>
       <div class="linkbox"><input id="myLink" readonly aria-label="Your link"><button class="btn sm primary" id="copyMyLink" type="button">Copy link</button><a class="btn sm" id="openMyLink" target="_blank" rel="noopener">Open page</a></div>
       <form id="codeForm" class="linkbox" style="margin-top:10px"><span class="small" id="codePrefix"></span><input id="myCode" aria-label="Choose a custom link" maxlength="30" spellcheck="false" autocapitalize="off" placeholder="e.g. listingvideos"><button class="btn sm" type="submit">Save my link</button></form>
       <p class="small" style="margin:6px 0 0">Your link uses a private ID. Want something easier to say? Type a custom link (letters, numbers, dashes) and save it.</p><p class="status" id="codeStatus"></p>
@@ -481,12 +481,12 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="tools-group">Requests from agents</div><div id="myLeads" class="small">Loading…</div>
       <div class="tools-group">Agents who signed up through you</div><div id="mySignups" class="small"></div>
       <div class="tools-group">Partner leads</div>
-      <p class="small" style="margin:0 0 6px">Every lead below is open to every partner until someone closes it. Call, text or email any of them, and whoever closes the sale keeps the closer %.</p>
+      <p class="small" style="margin:0 0 6px">Call, text or email any of them, earn extra and keep the closer % as well. Requests from your own link are yours alone, and so is any lead marked <b>Private</b>. No other partner sees those.</p>
       <div class="tools-group">In process <span id="prProcN"></span></div>
       <p class="small" style="margin:0 0 6px">Leads a partner is working right now. Tap <b>Mark in process</b> when you start on a lead. It's a label only, so you can still reach out to any lead here. Tap <b>Mark closed</b> when the sale is made.</p>
       <div id="myInProcess" class="small"></div>
       <div class="tools-group">Co-op leads <span id="prCoopN"></span></div>
-      <p class="small" style="margin:0 0 6px">Call, text or email any of them, earn extra and keep the closer % as well. <i>People who answered are at the top.</i></p>
+      <p class="small" style="margin:0 0 6px">Partners asked for a hand closing these. <i>People who answered are at the top.</i></p>
       <input id="prCoopSearch" type="search" placeholder="Search by name, business or city" aria-label="Search co-op leads" style="width:100%;margin:0 0 8px" hidden>
       <div id="myCoop" class="small"></div>
       <div class="tools-group">Responded / demo made <span id="prRespN"></span></div>
@@ -651,7 +651,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <p class="small" style="margin:4px 0 0">Partners who had accounts when the business studio was locked already have access. Everyone else sees a sign-in screen at /business/studio until you give them access here.</p>
         <p class="status" id="bizStatus"></p>
         <div style="margin-top:14px"><button class="btn sm" type="button" id="allLeadsBtn">Show all agent requests</button> <button class="btn sm" type="button" id="partnersBtn">Show partners</button> <a class="btn sm" href="/agents" target="_blank" rel="noopener">Open the agent sales page</a> <a class="btn sm" href="/business" target="_blank" rel="noopener">Open the business sales page</a></div>
-        <div style="margin-top:14px"><b>Partners' outreach leads</b><p class="small" style="margin:4px 0 8px">Load the partner leads file (.json). It replaces every partner's "Leads in contact" and "Responded / demo made" lists, and each partner sees only their own.</p>
+        <div style="margin-top:14px"><b>Partners' outreach leads</b><p class="small" style="margin:4px 0 8px">Load the partner leads file (.json). It replaces every partner's lists. Shared leads show to every partner. Add <code>"private": true</code> to a lead, or to a partner, to keep those leads on that partner's list only.</p>
         <form id="prImportForm" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px"><label style="flex:1 1 240px">Partner leads file<input type="file" id="prFile" accept=".json,application/json" required></label><button class="btn primary" type="submit">Load partner leads</button><button class="btn sm" type="button" id="prShowBtn">Show partner lead counts</button></form>
         <p class="status" id="prImportStatus"></p></div>
         <div id="allLeads" style="margin-top:10px"></div>
@@ -3442,14 +3442,14 @@ function prospectRow(l){
   const c=d.querySelector(".c");
   if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.split(/[;(]|\bext\b/i)[0].replace(/[^\d+]/g,""); a.textContent=l.phone; c.appendChild(a); c.append("  "); }
   if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
-  d.querySelector(".x").textContent=[l.closed?"Closed":l.in_process?(l.in_process_mine?"In process: you":"In process"):"",l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
+  d.querySelector(".x").textContent=[l.private?"Private: only you see this":"",l.closed?"Closed":l.in_process?(l.in_process_mine?"In process: you":"In process"):"",l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
   const act=(label,url,on,ask)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.style.margin="8px 8px 0 0"; b.textContent=label;
     b.onclick=async()=>{ if(ask&&!confirm(ask)) return; b.disabled=true; const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({on})}); const j=await r.json().catch(()=>({}));
       if(!r.ok){ b.disabled=false; b.textContent=j.error||"Couldn't save. Try again."; return; } drawProspects(j); };
     d.appendChild(b); };
   if(l.closed){ act("Reopen",`/api/partner/prospects/${l.id}/closed`,false); return d; }
   if(l.stage!=="declined") act(l.in_process_mine?"Take my in process mark off":"Mark in process",`/api/partner/prospects/${l.id}/in-process`,!l.in_process_mine);
-  act("Mark closed",`/api/partner/prospects/${l.id}/closed`,true,`Mark ${l.name||l.business} as closed? It leaves every partner's lists.`);
+  act("Mark closed",`/api/partner/prospects/${l.id}/closed`,true,l.private?`Mark ${l.name||l.business} as closed?`:`Mark ${l.name||l.business} as closed? It leaves every partner's lists.`);
   return d;
 }
 let prContact=[], prCoop=[];
@@ -3489,7 +3489,7 @@ $("#prImportForm").onsubmit=async e=>{
   if(!r.ok){ st.className="status warn"; st.textContent=j.error||"Couldn't load the file."; return; }
   st.className="status ok"; st.textContent="Loaded. "+prCountText(j.counts);
 };
-const prCountText=counts=>counts.map(c=>`${c.partner}: ${c.contact} in contact, ${c.responded+c.declined} responded${c.coop?`, ${c.coop} co-op`:""}${c.closed?`, ${c.closed} closed`:""}`).join("; ")||"No partner leads loaded.";
+const prCountText=counts=>counts.map(c=>`${c.partner}: ${c.contact} in contact, ${c.responded+c.declined} responded${c.coop?`, ${c.coop} co-op`:""}${c.private?`, ${c.private} private`:""}${c.closed?`, ${c.closed} closed`:""}`).join("; ")||"No partner leads loaded.";
 $("#prShowBtn").onclick=async()=>{
   const st=$("#prImportStatus"); const r=await fetch("/api/account/admin/prospects"); const j=await r.json().catch(()=>({}));
   st.className=r.ok?"status":"status warn"; st.textContent=r.ok?prCountText(j.counts):(j.error||"Couldn't load.");
