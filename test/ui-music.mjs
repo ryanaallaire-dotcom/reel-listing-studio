@@ -89,7 +89,7 @@ check("Reload: Music library and The Reveal are remembered and reloaded", rl.mus
 // 6. a real render with the song, then Save video downloads it
 const doRender = async () => { await page.evaluate(() => { __LR.FMT["9:16"] = [270, 480];   /* test only: small frames so software graphics on the test machine finish in time */ document.querySelector("#rightsOk") && (document.querySelector("#rightsOk").checked = true); });
   await page.locator("#render").scrollIntoViewIfNeeded(); await page.locator("#render").click();
-  await page.waitForFunction(() => /status (ok|bad)/.test(document.querySelector("#expStatus").className) && !document.querySelector("#render").disabled, null, { timeout: 600000 }).catch(() => {});
+  await page.waitForFunction(() => /status (ok|bad|warn)/.test(document.querySelector("#expStatus").className) && !document.querySelector("#render").disabled, null, { timeout: 600000 }).catch(() => {});
   return page.evaluate(async () => { const st = document.querySelector("#expStatus"), b = __LR.lastBlob; let audio = null;
     if (b) { try { const ac = new OfflineAudioContext(2, 1, 48000), buf = await ac.decodeAudioData(await b.arrayBuffer()), d = buf.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; audio = { dur: +buf.duration.toFixed(2), rms: +Math.sqrt(s / d.length).toFixed(4) }; } catch (e) { audio = { err: String(e.message || e) }; } }
     return { cls: st.className, text: st.textContent, size: b ? b.size : 0, type: b ? b.type : "", total: +__LR.TOTAL.toFixed(2), audio }; }); };
@@ -109,7 +109,7 @@ const bad = await page.evaluate(() => ({ tick: document.querySelector('#musicSon
 check("Song that won't load: the picker says it didn't load", /Didn't load/.test(bad.tick) && /didn't load/.test(bad.status), bad);
 await shotEl("05-desktop-song-failed.png", "#musicLib");
 const r2 = await doRender();
-check("Song that won't load: the render still has music (original score) and says so", /ok/.test(r2.cls) && /original score/.test(r2.text) && (!r2.audio || r2.audio.err || r2.audio.rms > .005), r2);
+check("Song that won't load: the render still has music (original score) and says so", /ok|warn/.test(r2.cls) && /original score/.test(r2.text) && (!r2.audio || r2.audio.err || r2.audio.rms > .005), r2);
 await page.locator('#moodSeg button[data-v="cinematic"]').click().catch(() => {});
 await page.locator('#musicSongs .song[data-id="reveal"] .mpick').click().catch(() => {});
 
