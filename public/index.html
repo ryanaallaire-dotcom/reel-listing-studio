@@ -480,6 +480,9 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="linkbox"><input id="myBizLink" readonly aria-label="Your business link"><button class="btn sm primary" id="copyBizLink" type="button">Copy link</button><a class="btn sm" id="openBizLink" target="_blank" rel="noopener">Open page</a></div>
       <div class="tools-group">Requests from agents</div><div id="myLeads" class="small">Loading…</div>
       <div class="tools-group">Agents who signed up through you</div><div id="mySignups" class="small"></div>
+      <div class="tools-group">In process <span id="prProcN"></span></div>
+      <p class="small" style="margin:0 0 6px">Leads a partner is working right now. Tap <b>Mark in process</b> on a lead when you start on it, so other partners don't chase the same person. Take your mark off if you stop.</p>
+      <div id="myInProcess" class="small"></div>
       <div class="tools-group">Responded / demo made <span id="prRespN"></span></div>
       <p class="small" style="margin:0 0 6px">People who answered, asked for a price or got a demo. Reach out to these first. Anyone marked <b>Said no</b> asked not to be contacted.</p>
       <div id="myResponded" class="small">Loading…</div>
@@ -3416,7 +3419,12 @@ function prospectRow(l){
   const c=d.querySelector(".c");
   if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.split(/[;(]|\bext\b/i)[0].replace(/[^\d+]/g,""); a.textContent=l.phone; c.appendChild(a); c.append("  "); }
   if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
-  d.querySelector(".x").textContent=[l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
+  d.querySelector(".x").textContent=[l.in_process_by?(l.in_process_mine?"In process: you":`In process: ${l.in_process_by}`):"",l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
+  if(l.stage!=="declined"&&(!l.in_process_by||l.in_process_mine)){
+    const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.style.marginTop="8px"; b.textContent=l.in_process_mine?"Take my in process mark off":"Mark in process";
+    b.onclick=async()=>{ b.disabled=true; const r=await fetch(`/api/partner/prospects/${l.id}/in-process`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({on:!l.in_process_mine})}); const j=await r.json().catch(()=>({}));
+      if(!r.ok){ b.disabled=false; b.textContent=j.error||"Couldn't save. Try again."; return; } drawProspects(j); };
+    d.appendChild(b); }
   return d;
 }
 let prContact=[];
@@ -3432,9 +3440,15 @@ async function renderMyProspects(){
   const rb=$("#myResponded"), cb=$("#myContact");
   const r=await fetch("/api/partner/prospects"); const j=await r.json().catch(()=>({}));
   if(!r.ok){ rb.textContent=j.error||"Couldn't load your leads."; cb.textContent=""; return; }
+  delete cb.dataset.all; drawProspects(j);
+}
+function drawProspects(j){
+  const rb=$("#myResponded"), cb=$("#myContact"), pb=$("#myInProcess");
+  pb.innerHTML=""; if(!j.in_process.length) pb.textContent="No one is working a lead yet.";
+  j.in_process.forEach(l=>pb.appendChild(prospectRow(l))); $("#prProcN").textContent=`(${j.in_process.length})`;
   rb.innerHTML=""; if(!j.responded.length) rb.textContent="No replies yet.";
   j.responded.forEach(l=>rb.appendChild(prospectRow(l)));
-  prContact=j.contact||[]; delete cb.dataset.all; $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
+  prContact=j.contact||[]; $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
   $("#prRespN").textContent=`(${j.responded.length})`; $("#prContactN").textContent=`(${prContact.length})`;
 }
 $("#prImportForm").onsubmit=async e=>{

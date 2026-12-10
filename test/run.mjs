@@ -546,12 +546,23 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     check("Partner leads: a partner sees their own leads in contact and responded lists, plus shared leads, never another partner's private ones; customers see none",
       pg.contact?.length === 2 && pg.responded?.length === 3 && pg.responded[0].name === "Tom Up" && pg.responded[1].name === "Sal Shared" && pg.responded[2].stage === "declined"
       && !JSON.stringify(pg).includes("secret@other.test") && pg.contact.every(l => !/[<>]/.test(l.business)) && cust.status === 403, JSON.stringify(pg).slice(0, 200));
+    const tom = pg.responded.find(l => l.name === "Tom Up"), ned = pg.responded.find(l => l.name === "Ned No");
+    const mark = await (await postAs(Gp, "gary3", `/api/partner/prospects/${tom.id}/in-process`, { on: true })).json();
+    const ownerTake = await postAs(Gp, "default", `/api/partner/prospects/${tom.id}/in-process`, { on: true });
+    const noMark = await postAs(Gp, "gary3", `/api/partner/prospects/${ned.id}/in-process`, { on: true });
+    const custMark = await postAs(Gp, "u", `/api/partner/prospects/${tom.id}/in-process`, { on: true });
+    const hidden = await postAs(Gp, "gary3", `/api/partner/prospects/${(await (await api(Gp, "/api/account/admin/prospects")).json()).leads.find(l => l.email === "secret@other.test").id}/in-process`, { on: true });
+    check("Partner leads: a partner marks a lead In process; nobody else can take it; a lead that said no, another partner's private lead, and customers are refused",
+      mark.in_process?.length === 1 && mark.in_process[0].name === "Tom Up" && mark.in_process[0].in_process_mine === true && mark.in_process[0].in_process_by === "Gary Test"
+      && !mark.responded.some(l => l.name === "Tom Up") && ownerTake.status === 409 && noMark.status === 409 && custMark.status === 403 && hidden.status === 404, JSON.stringify(mark.in_process).slice(0, 200));
     await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: file.leads.slice(2, 3) });
     const pg2 = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
     const allP = await (await api(Gp, "/api/account/admin/prospects")).json();
-    check("Partner leads: loading a new file replaces the old lists", pg2.contact.length === 0 && pg2.responded.length === 1 && allP.leads.length === 1, JSON.stringify(allP.counts));
+    check("Partner leads: loading a new file replaces the old lists and keeps In process marks", pg2.contact.length === 0 && pg2.in_process.length === 1 && pg2.in_process[0].in_process_mine && allP.leads.length === 1 && allP.leads[0].in_process_by === "Gary Test", JSON.stringify(pg2).slice(0, 200));
+    const off = await (await postAs(Gp, "gary3", `/api/partner/prospects/${pg2.in_process[0].id}/in-process`, { on: false })).json();
+    check("Partner leads: a partner takes their own In process mark off", off.in_process?.length === 0 && off.responded?.length === 1);
     const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
-    check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix));
+    check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix) && /id="myInProcess"/.test(ix) && /Mark in process/.test(ix));
   }
   const ref2 = await fetch(`http://127.0.0.1:${Gp}/api/account/signup`, { method: "POST", headers: { "content-type": "application/json", cookie: "rls_ref=gary" }, body: JSON.stringify({ email: "newagent@test.com", password: "correct-horse-1", terms: true }) });
   const mine2 = await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json();

@@ -404,7 +404,12 @@ export const server = http.createServer(async (req, res) => {
       // Agency tools > My link & leads: the people already contacted for this partner, and the ones who answered
       if (u.pathname === "/api/partner/prospects" && req.method === "GET") {
         const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
-        return json(res, 200, acct.partnerProspects(user.email));
+        return json(res, 200, acct.partnerProspects(user));
+      }
+      const pmark = /^\/api\/partner\/prospects\/(\d+)\/in-process$/.exec(u.pathname);
+      if (pmark && req.method === "POST") {
+        const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
+        const { on } = await readJson(req); return json(res, 200, acct.markProspect(user, pmark[1], on !== false));
       }
       // Agency tools > Clients: client orders from closed sale to delivery
       if (u.pathname === "/api/partner/orders") {
