@@ -7,16 +7,16 @@ const SH = +process.env.SHARD, SHN = +process.env.SHARDS, FPS = 30;
 const PORT = 18000 + Math.floor(Math.random() * 900);
 const srv = spawn(process.execPath, ["server.js"], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), DB_PATH: path.join(os.tmpdir(), "th.db") }, stdio: "inherit" });
 await new Promise(r => setTimeout(r, 2500));
-const URLS = ["https://v3b.fal.media/files/b/0ab5c53e/iTP7wfkjVGnwOTHzEgfkk_output.mp4", "https://v3b.fal.media/files/b/0ab5c53b/os8hI3fZJMsRlpPWPiAJd_output.mp4"];
+const URLS = ["https://v3b.fal.media/files/b/0ab5c530/ecezAorXo1byeXCX7X7Tw_MDjioZmPuQ5Rdy2vruDLnGPo.jpg", "https://v3b.fal.media/files/b/0ab5c53e/iTP7wfkjVGnwOTHzEgfkk_output.mp4", "https://v3b.fal.media/files/b/0ab5c53b/os8hI3fZJMsRlpPWPiAJd_output.mp4"];
 const PH = fs.mkdtempSync(path.join(os.tmpdir(), "th-")), files = [];
-for (const [i, u] of URLS.entries()) { const r = await fetch(u); if (!r.ok) throw new Error("fetch " + r.status); const f = path.join(PH, `clip${i + 1}.mp4`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); files.push(f); }
+for (const [i, u] of URLS.entries()) { const r = await fetch(u); if (!r.ok) throw new Error("fetch " + r.status); const f = path.join(PH, `m${i + 1}` + (u.endsWith(".jpg") ? ".jpg" : ".mp4")); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); files.push(f); }
 const browser = await chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); const errs = [];
 page.on("pageerror", e => errs.push(e.message));
 await page.goto(`http://127.0.0.1:${PORT}/studio`, { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__LR && !document.body.classList.contains("booting"), null, { timeout: 30000 }); await page.waitForTimeout(1200);
 await page.evaluate(() => { const r = document.querySelector("#rightsOk"); if (r) r.checked = true; const S = __LR.S; S.o.autoRender = false; S.o.clips = 0; S.o.tpl = "luxe"; S.o.fmt = "16:9"; S.o.target = "youtube"; S.o.brand = "branded";
-  S.sampleDetails = false; Object.assign(S.d, { address: "459 Deer Ridge Drive", city: "Kitchener, ON", agent: "Thien Nguyen", brokerage: "TN Real Estate Group", phone: "", status: "", web: "" }); __LR.fillFields(); window.watermarkOn = () => false; });
+  S.sampleDetails = false; Object.assign(S.d, { address: "459 Deer Ridge Drive", city: "Kitchener, ON", agent: "Thien Nguyen", brokerage: "TN Real Estate Group", phone: "", status: "", web: "", price: "2,250,000", headline: "", highlights: "", type: "sale" }); __LR.fillFields(); window.watermarkOn = () => false; });
 await page.setInputFiles("#autoFile", files);
 await page.waitForFunction(n => __LR.PENDING.length === n, files.length, { timeout: 30000 });
 await page.click("#go");
@@ -24,7 +24,7 @@ await page.waitForFunction(n => __LR.S.photos.filter(p => !p.sample).length === 
 await page.waitForTimeout(1500);
 await page.click('#holSeg button[data-v="gift"]'); await page.waitForTimeout(500);
 await page.evaluate(() => { __LR.S.o.fmt = "16:9"; __LR.S.o.tpl = "luxe"; window.watermarkOn = () => false; __LR.build(); return document.fonts.ready; });
-const meta = await page.evaluate(() => ({ total: __LR.TOTAL, hol: __LR.SEGS[0].hol, segs: __LR.SEGS.map(s => s.type + ":" + s.start.toFixed(2) + "+" + s.dur.toFixed(2) + (s.img && s.img.isVideo ? "v" : "")), fmt: __LR.S.o.fmt, W: document.querySelector("#cv").width, H: document.querySelector("#cv").height, price: __LR.priceText() }));
+const meta = await page.evaluate(() => ({ total: __LR.TOTAL, hol: __LR.SEGS[0].hol, segs: __LR.SEGS.map(s => s.type + ":" + s.start.toFixed(2) + "+" + s.dur.toFixed(2) + (s.img && s.img.isVideo ? "v" : "")), fmt: __LR.S.o.fmt, W: document.querySelector("#cv").width, H: document.querySelector("#cv").height, price: __LR.priceText(), d: JSON.stringify(__LR.S.d).slice(0, 400) }));
 meta.errs = errs; console.log(JSON.stringify(meta));
 const N = Math.round(meta.total * FPS), a = Math.floor(N * SH / SHN), b = Math.floor(N * (SH + 1) / SHN);
 const FD = path.join(OUT, "f"); fs.mkdirSync(FD, { recursive: true });
