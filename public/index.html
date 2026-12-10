@@ -1031,7 +1031,7 @@ const PHOTO_SIZES=[8,10,12,15,20,24,30,36,40];
 const S={
   photos:[], head:null, sampleDetails:!RBS, raw:[], left:[], track:null, trackName:"", lib:null, libId:"", libErr:false,
   d:{...(RBS?BIZ_D:SAMPLE_D)},
-  o:{target:"social", brand:"branded", brandEvery:true, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", libSong:"", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, clips:99}
+  o:{target:"social", brand:"branded", brandEvery:false, pace:"auto", tpl:"walk", fmt:"9:16", dur:3.0, stats:false, music:"score", libSong:"", price:true, accent:null, count:12, enh:"natural", autoRender:true, grade:"", motion:"cine", fps:30, bars:false, sfx:true, frame:"smart", v10:true, v11:true, clips:99}
 };
 try{
   const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
@@ -1039,11 +1039,12 @@ try{
     if(!saved.o||!saved.o.v6){ S.o.tpl="walk"; S.o.dur=1.6; S.o.stats=false; S.o.frame="fill"; }
     if(!saved.o||!saved.o.v8){ S.o.pace="auto"; }
     if(!saved.o||!saved.o.v10){ S.o.frame="smart"; S.o.v10=true; }
+    if(!saved.o||!saved.o.v11){ S.o.brandEvery=false; S.o.v11=true; }   /* Dec 2026: logo and contact on the opening and end card only, unless the box is ticked */
     S.o.autoRender=true; if(!saved.o||!saved.o.v9){ if(S.o.clips>0) S.o.clips=99; } if(!saved.o||!saved.o.target) applyTarget(S.o.brand==="mls"?"mls":S.o.fmt==="16:9"?"youtube":"social"); S.sampleDetails=!!saved.sample; if(typeof saved.paste==="string") S.pasteDraft=saved.paste.slice(0,40000); }
 }catch(e){}
 (function validateSaved(){
-  const def={target:"social",brand:"branded",brandEvery:true,pace:"auto",v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",libSong:"",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
-  const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","lib","track","off"].includes(v), libSong:v=>v===""||!!songOf(v), enh:v=>["off","natural","punchy"].includes(v),
+  const def={target:"social",brand:"branded",brandEvery:false,pace:"auto",v11:true,v10:true,v8:true,v7:true,clips:99,v6:true,v5:true,frame:"smart",tpl:"walk",fmt:"9:16",dur:3.0,stats:false,music:"score",libSong:"",price:true,accent:null,count:12,enh:"natural",autoRender:true,grade:"",motion:"cine",fps:30,bars:false,sfx:true};
+  const ok={aiModel:v=>["","kling26","kling3","hf3"].includes(v),target:v=>["social","youtube","mls","all"].includes(v),brand:v=>v==="branded"||v==="mls",brandEvery:v=>typeof v==="boolean",pace:v=>v==="auto"||v in PACE,v8:v=>true,v11:v=>true,v10:v=>true,v7:v=>true,clips:v=>[0,4,6,99].includes(v),v9:v=>true,v6:v=>true,v5:v=>true,frame:v=>["smart","fit","fill"].includes(v),tpl:v=>v in TPL, fmt:v=>v in FMT, motion:v=>v in MOTION, fps:v=>v===30||v===60, music:v=>["score","lib","track","off"].includes(v), libSong:v=>v===""||!!songOf(v), enh:v=>["off","natural","punchy"].includes(v),
     grade:v=>v===""||v in GRADES, count:v=>PHOTO_SIZES.includes(v), dur:v=>typeof v==="number"&&v>=1.4&&v<=5, accent:v=>v===null||/^#[0-9a-f]{6}$/i.test(v),
     stats:v=>typeof v==="boolean", price:v=>typeof v==="boolean", autoRender:v=>typeof v==="boolean", bars:v=>typeof v==="boolean", sfx:v=>typeof v==="boolean"};
   for(const k in def){ if(!ok[k](S.o[k])) S.o[k]=def[k]; }
@@ -1052,7 +1053,7 @@ try{
   if(RBS){ if(S.o.brand==="mls") S.o.brand="branded"; if(S.o.target==="mls"||S.o.target==="all") S.o.target="social"; S.d.eho=false;
     if(!Object.hasOwn(RBS.industries,S.o.ind||"")) S.o.ind=Object.keys(RBS.industries)[0]; }
 })();
-function persist(){ S.o.v5=true; S.o.v6=true; S.o.v7=true; S.o.v8=true; S.o.v9=true; try{ localStorage.setItem(DRAFT_KEY,JSON.stringify({d:S.d,o:S.o,sample:S.sampleDetails,paste:($("#paste")?.value||"").slice(0,40000),tab:TAB_ID})); }catch(e){} }
+function persist(){ S.o.v11=true; S.o.v5=true; S.o.v6=true; S.o.v7=true; S.o.v8=true; S.o.v9=true; try{ localStorage.setItem(DRAFT_KEY,JSON.stringify({d:S.d,o:S.o,sample:S.sampleDetails,paste:($("#paste")?.value||"").slice(0,40000),tab:TAB_ID})); }catch(e){} }
 const TAB_ID=Math.random().toString(36).slice(2);
 /* last session's photos survive a refresh (this browser only) */
 const IDB={
@@ -2340,7 +2341,7 @@ function drawOverlay(seg,local,alpha){
   else if(seg.type==="photo") caption(seg.img.caption,local,.3+(seg.tIn?seg.tIn.d*.45:0),seg.dur-.55,seg);
   else if(seg.type==="stats") statsCard(local,out);
   else if(seg.type==="outro") outro(local);
-  if((seg.type==="photo"||seg.type==="stats")&&S.o.tpl!=="walk"&&!(S.o.brandEvery&&(S.logo||S.d.agent))) bug(alpha);
+  if((seg.type==="photo"||seg.type==="stats")&&S.o.tpl!=="walk"&&S.o.brandEvery&&!(S.logo||S.d.agent)) bug(alpha);
   brandOverlay(seg,local,alpha);
 }
 function renderFrame(t,shutter){
