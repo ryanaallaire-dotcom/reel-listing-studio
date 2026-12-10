@@ -532,18 +532,19 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
         { partner: "gary", name: "", type: "business", business: "Bo's <b>Barbers</b>", city: "Roswell, GA", email: "", phone: "555-010-3000", first_contact: "2026-12-03", stage: "contact", note: "Our email didn't reach them." },
         { partner: "gary", name: "Tom Up", type: "agent", business: "Compass", email: "tom@compass.test", first_contact: "2026-12-07", stage: "responded", note: "Demo made." },
         { partner: "gary", name: "Ned No", type: "agent", email: "ned@realty.test", first_contact: "2026-12-01", stage: "declined", note: "Said no thanks." },
-        { partner: "kim", name: "Kim's Lead", type: "agent", email: "secret@other.test", first_contact: "2026-12-04", stage: "responded" }] };
+        { partner: "kim", name: "Kim's Lead", type: "agent", email: "secret@other.test", first_contact: "2026-12-04", stage: "responded" },
+        { partner: "kim", name: "Sal Shared", type: "agent", email: "sal@shared.test", first_contact: "2026-12-05", stage: "responded", shared: true, note: "Shared lead from Kim." }] };
     const notOwnerLoad = await postAs(Gp, "u", "/api/account/admin/prospects", file);
     const partnerLoad = await postAs(Gp, "gary3", "/api/account/admin/prospects", file);
     const badStage = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], stage: "won" }] });
     const badPartner = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], partner: "zed" }] });
     const load = await postAs(Gp, "default", "/api/account/admin/prospects", file); const lj = await load.json();
     check("Partner leads: only the owner can load the file, and a bad stage or unknown partner is refused", notOwnerLoad.status === 403 && partnerLoad.status === 403 && badStage.status === 400 && badPartner.status === 400
-      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 2, responded: 1, declined: 1 }, { partner: "Kim", contact: 0, responded: 1, declined: 0 }]), JSON.stringify(lj));
+      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 2, responded: 1, declined: 1 }, { partner: "Kim", contact: 0, responded: 2, declined: 0 }]), JSON.stringify(lj));
     const pg = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
     const cust = await api(Gp, "/api/partner/prospects", undefined, { as: "u" });
-    check("Partner leads: a partner sees their own leads in contact and responded lists, never another partner's; customers see none",
-      pg.contact?.length === 2 && pg.responded?.length === 2 && pg.responded[0].name === "Tom Up" && pg.responded[1].stage === "declined"
+    check("Partner leads: a partner sees their own leads in contact and responded lists, plus shared leads, never another partner's private ones; customers see none",
+      pg.contact?.length === 2 && pg.responded?.length === 3 && pg.responded[0].name === "Tom Up" && pg.responded[1].name === "Sal Shared" && pg.responded[2].stage === "declined"
       && !JSON.stringify(pg).includes("secret@other.test") && pg.contact.every(l => !/[<>]/.test(l.business)) && cust.status === 403, JSON.stringify(pg).slice(0, 200));
     await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: file.leads.slice(2, 3) });
     const pg2 = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
