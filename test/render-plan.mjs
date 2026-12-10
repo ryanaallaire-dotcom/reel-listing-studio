@@ -3,7 +3,8 @@ import fs from "node:fs"; import path from "node:path";
 import { chromium } from "playwright";
 const ROOT = process.cwd(), OUT = path.join(ROOT, "plan-out"); fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 816, height: 1056 } });
-await p.goto("file://" + path.join(ROOT, "private", "partner-launch-plan.source.html"));
+fs.copyFileSync(path.join(ROOT, "private", "partner-launch-plan.source.html"), path.join(ROOT, "_plan.html"));
+await p.goto("file://" + path.join(ROOT, "_plan.html"));
 await p.evaluate(() => document.fonts.ready);
 const fonts = await p.evaluate(() => [...document.fonts].map(f => f.family + " " + f.weight + " " + f.status));
 const over = await p.evaluate(() => [...document.querySelectorAll(".page")].map((pg, i) => {
