@@ -1,0 +1,25 @@
+{
+ "label": "fix",
+ "runs": [
+  {
+   "name": "export: Google Chrome on a computer, clicked",
+   "state": {
+    "music": "score",
+    "sfx": true,
+    "tpl": "walk",
+    "total": 21.43,
+    "firstSeg": 6.96,
+    "hasAudioEncoder": true,
+    "seg": "Original score"
+   },
+   "err": "page.waitForFunction: Timeout 900000ms exceeded.",
+   "errs": [
+    "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+    "warning: [.WebGL-0x2b6c039f5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2b6c039f5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2b6c039f5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2b6c039f5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  }
+ ]
+}
