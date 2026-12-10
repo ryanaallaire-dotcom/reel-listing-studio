@@ -1,0 +1,34 @@
+{
+ "runs": [
+  {
+   "name": "lights-luxe",
+   "hol": 2.5,
+   "tpl": "luxe",
+   "greet": "mc",
+   "video": true,
+   "total": 34.167,
+   "intro": 13.333333333333334,
+   "segs": [
+    "intro:0.00+13.33",
+    "photo:13.33+5.00",
+    "photo:18.33+5.00",
+    "photo:23.33+5.00",
+    "outro:28.33+5.83"
+   ],
+   "note": "Your video opens at night as Christmas lights switch on, then the house comes into daylight. Sleigh bells join the music.",
+   "glOK": true,
+   "font": true,
+   "audioSec": 34.267,
+   "audioPeak": 0.724,
+   "frames": 1025,
+   "probe": "{\n    \"programs\": [\n\n    ],\n    \"stream_groups\": [\n\n    ],\n    \"streams\": [\n        {\n            \"codec_type\": \"video\",\n            \"width\": 1080,\n            \"height\": 1920,\n            \"duration\": \"34.166667\",\n            \"side_data_list\": [\n                {\n\n                }\n            ]\n        },\n        {\n            \"codec_type\": \"audio\",\n            \"duration\": \"34.167000\"\n        }\n    ]\n}\n",
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00FC2D0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0xa5c000cc700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0xa5c000cc700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0xa5c000cc700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0xa5c000cc700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  }
+ ]
+}
