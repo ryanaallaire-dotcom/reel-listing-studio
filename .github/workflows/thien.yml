@@ -1,0 +1,20 @@
+name: thien-demo
+on: { push: { branches: [rls-holiday-check] } }
+permissions: { contents: write }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { s: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm i --no-save playwright@1.49.1
+      - run: SHARD=${{ matrix.s }} SHARDS=6 node test/thien.mjs
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan "rls-thien-${{ matrix.s }}"
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin "rls-thien-${{ matrix.s }}"
