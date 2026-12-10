@@ -342,6 +342,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .vip-num small{font-size:16px;font-weight:600;color:var(--muted)}
 .vip select,.vip input{width:100%;margin-top:4px}
 @media (max-width:700px){ .vip{grid-template-columns:1fr} }
+@media (max-width:520px){ #moodSeg{display:grid;grid-template-columns:1fr 1fr} }
 .news-card{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2)}
 .news-card h3{margin:0 0 4px;font-size:17px}
 .news-card ol{margin:6px 0 10px;padding-left:20px}
@@ -3813,8 +3814,8 @@ async function renderVideo(){
     : res.note==="opus" ? "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."
     : res.audioFailed ? "Done, without audio: the score couldn't be mixed in this browser. Try Chrome or Edge on a computer."
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
-    : usedScore ? "Done. Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."
     : doneText();
+  if(usedScore){ st.className="status warn"; st.textContent+=" Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."; }
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
   return true;
 }
