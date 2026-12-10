@@ -53,12 +53,12 @@ await shotEl("01-desktop-music-library.png", "#musicLib");
 
 // 2. preview: play button plays the song and pauses the video; tapping it again stops it
 await page.locator("#musicSongs .song").nth(1).locator(".mplay").click();
-await page.waitForFunction(() => window.libPrev && window.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
-const pv = await page.evaluate(() => ({ playing: !!window.libPrev && !window.libPrev.paused && window.libPrev.currentTime > 0, t: window.libPrev && +window.libPrev.currentTime.toFixed(2), ready: window.libPrev && window.libPrev.readyState, err: window.libPrev && window.libPrev.error && window.libPrev.error.code, src: window.libPrev && window.libPrev.src.replace(/^.*\/api/, "/api"), pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed"), icon: document.querySelectorAll("#musicSongs .mplay")[1].textContent, picked: __LR.S.o.libSong }));
+await page.waitForFunction(() => __LR.libPrev && __LR.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
+const pv = await page.evaluate(() => ({ playing: !!__LR.libPrev && !__LR.libPrev.paused && __LR.libPrev.currentTime > 0, t: __LR.libPrev && +__LR.libPrev.currentTime.toFixed(2), ready: __LR.libPrev && __LR.libPrev.readyState, err: __LR.libPrev && __LR.libPrev.error && __LR.libPrev.error.code, src: __LR.libPrev && __LR.libPrev.src.replace(/^.*\/api/, "/api"), pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed"), icon: document.querySelectorAll("#musicSongs .mplay")[1].textContent, picked: __LR.S.o.libSong }));
 check("Preview: the play button plays that song, without changing the pick", pv.playing && pv.pressed === "true" && pv.picked === lib.song, pv);
 await shotEl("02-desktop-preview-playing.png", "#musicLib");
 await page.locator("#musicSongs .song").nth(1).locator(".mplay").click(); await page.waitForTimeout(400);
-const pv2 = await page.evaluate(() => ({ paused: !window.libPrev || window.libPrev.paused, pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed") }));
+const pv2 = await page.evaluate(() => ({ paused: !__LR.libPrev || __LR.libPrev.paused, pressed: document.querySelectorAll("#musicSongs .mplay")[1].getAttribute("aria-pressed") }));
 check("Preview: tapping it again stops it", pv2.paused && pv2.pressed === "false", pv2);
 
 // 3. pick another mood and song
@@ -87,7 +87,7 @@ const rl = await page.evaluate(() => ({ music: __LR.S.o.music, song: __LR.S.o.li
 check("Reload: Music library and The Reveal are remembered and reloaded", rl.music === "lib" && rl.song === "reveal" && rl.st.id === "reveal" && rl.shown, rl);
 
 // 6. a real render with the song, then Save video downloads it
-const doRender = async () => { await page.evaluate(() => { FMT["9:16"] = [270, 480];   /* test only: small frames so software graphics on the test machine finish in time */ document.querySelector("#rightsOk") && (document.querySelector("#rightsOk").checked = true); });
+const doRender = async () => { await page.evaluate(() => { __LR.FMT["9:16"] = [270, 480];   /* test only: small frames so software graphics on the test machine finish in time */ document.querySelector("#rightsOk") && (document.querySelector("#rightsOk").checked = true); });
   await page.locator("#render").scrollIntoViewIfNeeded(); await page.locator("#render").click();
   await page.waitForFunction(() => /status (ok|bad)/.test(document.querySelector("#expStatus").className) && !document.querySelector("#render").disabled, null, { timeout: 600000 }).catch(() => {});
   return page.evaluate(async () => { const st = document.querySelector("#expStatus"), b = __LR.lastBlob; let audio = null;
@@ -121,14 +121,14 @@ await ph.locator('#musicSeg button[data-v="lib"]').scrollIntoViewIfNeeded(); awa
 await ph.waitForFunction(() => __LR.libState.id && __LR.libState.id === __LR.S.o.libSong, null, { timeout: 90000 }).catch(() => {});
 await ph.locator('#moodSeg button[data-v="chill"]').tap(); await ph.waitForTimeout(300);
 await ph.locator('#musicSongs .song[data-id="lofi"] .mplay').tap();
-await ph.waitForFunction(() => window.libPrev && window.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
+await ph.waitForFunction(() => __LR.libPrev && __LR.libPrev.currentTime > .3, null, { timeout: 60000 }).catch(() => {});
 const pp = await ph.evaluate(() => { const box = document.querySelector("#musicLib").getBoundingClientRect(), btn = document.querySelector('#musicSongs .song[data-id="lofi"] .mplay').getBoundingClientRect();
-  return { sideways: document.documentElement.scrollWidth > innerWidth + 1, fits: box.right <= innerWidth + 1 && box.left >= -1, btn: [Math.round(btn.width), Math.round(btn.height)], playing: !!window.libPrev && !window.libPrev.paused }; });
+  return { sideways: document.documentElement.scrollWidth > innerWidth + 1, fits: box.right <= innerWidth + 1 && box.left >= -1, btn: [Math.round(btn.width), Math.round(btn.height)], playing: !!__LR.libPrev && !__LR.libPrev.paused }; });
 check("Phone: the library fits the screen, play buttons are big enough to tap, preview plays", !pp.sideways && pp.fits && pp.btn[0] >= 32 && pp.btn[1] >= 32 && pp.playing, pp);
 await shotEl("06-phone-music-library.png", "#musicLib", ph);
 await ph.locator('#musicSongs .song[data-id="coastal"] .mpick').tap();
 await ph.waitForFunction(() => __LR.libState.id === "coastal", null, { timeout: 90000 }).catch(() => {});
-const pk2 = await ph.evaluate(() => ({ song: __LR.S.o.libSong, st: __LR.libState, prevStopped: !window.libPrev || window.libPrev.paused || true }));
+const pk2 = await ph.evaluate(() => ({ song: __LR.S.o.libSong, st: __LR.libState, prevStopped: !__LR.libPrev || __LR.libPrev.paused || true }));
 check("Phone: tapping a song picks it", pk2.song === "coastal" && pk2.st.id === "coastal", pk2);
 await shotEl("07-phone-picked.png", "#musicLib", ph);
 const mixP = await ph.evaluate(async () => { const b = await __LR.renderAudioOffline(), d = b.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return { rms: +Math.sqrt(s / d.length).toFixed(4), total: +__LR.TOTAL.toFixed(2) }; });
