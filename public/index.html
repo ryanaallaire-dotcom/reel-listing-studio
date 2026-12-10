@@ -3177,19 +3177,27 @@ const mediaURL=(id,ext="mp4")=>`${siteURL()}/media/${id}.${ext}`;
 const money=n=>"$"+Number(n).toLocaleString("en-US");
 function toolsMe(){
   const u=(ACCT&&ACCT.user)||{}; const SP=(Array.isArray(u.prices)&&u.prices.length===3)?u.prices:[497,797,1297]; let saved={}; try{ saved=JSON.parse(localStorage.getItem("rls-tools-"+(u.email||""))||"{}"); }catch(e){}
-  return {name:saved.name||u.name||"", phone:saved.phone||u.phone||"", email:saved.email||u.email||"", p1:money(SP[0]), p2:money(SP[1]), p3:money(SP[2]), demo:DEMO_VIDEOS.some(v=>v.id===saved.demo)?saved.demo:"demo-lakefront-walkthrough", linkMode:saved.linkMode||"page"};
+  // partners: the account's contact email (shown on their sales page) wins; older browsers may still hold one typed here before it was saved to the account
+  const email=u.partner?((u.contactEmail&&u.contactEmail!==u.email)?u.contactEmail:(saved.email||u.contactEmail||u.email||"")):(saved.email||u.email||"");
+  return {name:saved.name||u.name||"", phone:saved.phone||u.phone||"", email, p1:money(SP[0]), p2:money(SP[1]), p3:money(SP[2]), demo:DEMO_VIDEOS.some(v=>v.id===saved.demo)?saved.demo:"demo-lakefront-walkthrough", linkMode:saved.linkMode||"page"};
 }
 function saveToolsMe(){
   const u=(ACCT&&ACCT.user)||{}; const me={name:$("#tmName").value.trim(),phone:$("#tmPhone").value.trim(),email:$("#tmEmail").value.trim(),p1:$("#tmP1").value.trim(),p2:$("#tmP2").value.trim(),p3:$("#tmP3").value.trim(),demo:$("#tmDemo").value,linkMode:$("#tmLinkMode").value};
   try{ localStorage.setItem("rls-tools-"+(u.email||""),JSON.stringify(me)); }catch(e){}
   renderScripts();
-  // name, phone and prices also go to the account, so they show on the partner's sales page, form and question assistant
+  // name, phone, email and prices also go to the account, so they show on the partner's sales pages, form, client order pages and question assistant
   if(u.partner){ clearTimeout(saveToolsMe.t); const st=$("#tmStatus"); st.className="small"; st.textContent="Saving\u2026";
     saveToolsMe.t=setTimeout(async()=>{
       const prices=[me.p1,me.p2,me.p3].map(v=>Math.round(Number(String(v).replace(/[^\d.]/g,""))));
-      try{ const r=await fetch("/api/partner/profile",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:me.name,phone:me.phone,prices})}); const j=await r.json().catch(()=>({}));
+      // a half-typed email isn't sent (the account keeps the last good one) until it looks complete
+      const emailOk=!me.email||/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(me.email), body={name:me.name,phone:me.phone,prices};
+      if(emailOk) body.email=me.email;
+      try{ const r=await fetch("/api/partner/profile",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
         if(!r.ok) throw new Error(j.error||"Couldn't save.");
-        u.prices=j.prices; u.name=j.name; u.phone=j.phone; st.className="small ok"; st.textContent="Saved."; }
+        u.prices=j.prices; u.name=j.name; u.phone=j.phone; if(j.contactEmail) u.contactEmail=j.contactEmail;
+        st.className=emailOk?"small ok":"small warn";
+        st.textContent=!emailOk?"Finish the email address to save it. Your page keeps showing "+(u.contactEmail||u.email)+" until then."
+          :u.contactEmail&&u.contactEmail!==u.email?"Saved. Your pages show "+u.contactEmail+". You still sign in with "+u.email+".":"Saved."; }
       catch(e){ st.className="small warn"; st.textContent=e.message; }
     },900); }
 }
@@ -3371,6 +3379,8 @@ function openTools(){
   const sel=$("#tmDemo"); if(!sel.options.length) DEMO_VIDEOS.forEach(v=>sel.add(new Option(v.t,v.id))); sel.value=me.demo;
   $("#tmLinkMode").value=me.linkMode;
   loadOffer(); pkOpen(); ordPkgs(); renderToolVideos(); renderScripts(); renderMyLink(); dlgOpen($("#toolsDlg"));
+  // an email typed here before it went to the account: save it now, so the sales pages show it too
+  const au=(ACCT&&ACCT.user)||{}; if(au.partner&&me.email&&me.email.toLowerCase()!==String(au.contactEmail||au.email||"").toLowerCase()) saveToolsMe();
   if(ACCT&&ACCT.user&&ACCT.user.refCode) $('#toolsSeg button[data-v="link"]').click();
 }
 $("#toolsPill").onclick=openTools;

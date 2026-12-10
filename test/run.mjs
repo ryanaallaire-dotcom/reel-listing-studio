@@ -467,6 +467,19 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     check("Agency tools: the Launch Plan tab explains the music library and the new branding default, with New music scripts to announce it", /id="newsMusic"/.test(ixm) && /Logo and contact on every shot<\/b> in the Studio/.test(ixm) && /New music: announce the Music library/.test(ixm) && /id="newsScripts"/.test(ixm));
     check("Music library: the studio offers it beside the score and your own track, and remembers the pick", /data-v="lib"[^>]*>Music library</.test(ixm) && /id="musicLib"/.test(ixm) && /libSong:v=>/.test(ixm) && /S\.o\.music==="lib"/.test(ixm));
   }
+  // Your details: the email a partner types shows on their pages; they keep signing in with their account email
+  {
+    const pBad = await postAs(Gp, "gary3", "/api/partner/profile", { name: "Gary Test", email: "not-an-email" });
+    const pSet = await postAs(Gp, "gary3", "/api/partner/profile", { name: "Gary Test", email: " Gary.New@Test.com " }), pSetJ = await pSet.json();
+    const pKeep = await postAs(Gp, "gary3", "/api/partner/profile", { name: "Gary Test" }), pKeepJ = await pKeep.json();
+    check("Your details: a partner's email change is saved to their account (a bad address is refused, leaving it out keeps it)", pBad.status === 400 && pSet.status === 200 && pSetJ.contactEmail === "gary.new@test.com" && pKeepJ.contactEmail === "gary.new@test.com", JSON.stringify([pSetJ, pKeepJ]));
+    const rPage = await (await fetch(`http://127.0.0.1:${Gp}/r/${gid}`)).text(), bPage = await (await fetch(`http://127.0.0.1:${Gp}/business/r/${gid}`)).text();
+    check("Your details: both sales pages show the new email, never the old one", /"email":"gary.new@test.com"/.test(rPage) && !/gary\.partner@/.test(rPage) && /"email":"gary.new@test.com"/.test(bPage) && !/gary\.partner@/.test(bPage));
+    const gmeE = (await (await api(Gp, "/api/me", undefined, { as: "gary3" })).json()).user;
+    const relogE = await api(Gp, "/api/account/login", { email: "gary.partner@test.com", password: "gary-secret-99" }, { as: "gary-e" });
+    const plE = (await (await api(Gp, "/api/account/admin/partners")).json()).partners;
+    check("Your details: sign-in, the account and the owner's partner list keep the sign-in email", relogE.status === 200 && gmeE.email === "gary.partner@test.com" && gmeE.contactEmail === "gary.new@test.com" && plE.some(x => x.email === "gary.partner@test.com"), JSON.stringify(gmeE));
+  }
   const lead = await fetch(`http://127.0.0.1:${Gp}/api/leads`, { method: "POST", headers: { "content-type": "application/json", cookie: rc }, body: JSON.stringify({ name: "Agent Amy", email: "amy@realty.test", phone: "555-201-3344", listing: "https://zillow.test/1", package: "Signature ($399)" }) });
   const lj = await lead.json();
   check("Leads: a request from a referred agent is credited to the partner", lead.status === 200 && lj.partner?.name === "Gary Test", JSON.stringify(lj));
@@ -474,6 +487,15 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const toOwner = mails.find(m => m.body.to?.includes(ADMIN)), toPartner = mails.find(m => m.body.to?.includes("gary.partner@test.com"));
   check("Lead alerts: the owner and the referring partner each get an email, reply goes to the agent", mails.length === 2 && toOwner?.auth === "Bearer re_test" && /Agent Amy/.test(toOwner.body.subject)
     && /Gary Test/.test(toOwner.body.text) && toPartner && toOwner.body.reply_to === "amy@realty.test" && toOwner.body.from === "Reel Listing Studio <leads@reellistingstudio.com>", JSON.stringify(mails.map(m => m.body.to)));
+  {
+    const toPE = mails.find(m => /Your referral just/.test(m.body.subject || ""));
+    check("Your details: the partner's lead alert goes to the new email and the sign-in email", toPE && toPE.body.to.includes("gary.new@test.com") && toPE.body.to.includes("gary.partner@test.com") && toPE.body.to.length === 2, JSON.stringify(mails.map(m => m.body.to)));
+    const pClr = await (await postAs(Gp, "gary3", "/api/partner/profile", { name: "Gary Test", email: "" })).json();
+    const rBack = await (await fetch(`http://127.0.0.1:${Gp}/r/${gid}`)).text();
+    check("Your details: clearing the email goes back to the sign-in email", pClr.contactEmail === "gary.partner@test.com" && /"email":"gary.partner@test.com"/.test(rBack), JSON.stringify(pClr));
+    const ixe = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+    check("Your details: the studio sends the email field to the account, not only to this browser", /body\.email=me\.email/.test(ixe) && /u\.contactEmail=j\.contactEmail/.test(ixe));
+  }
   mails.length = 0;
   const fg = await api(Gp, "/api/account/forgot", { email: "gary.partner@test.com" }, { as: "anon-f" });
   const fgNone = await api(Gp, "/api/account/forgot", { email: "nobody-here@test.com" }, { as: "anon-f" });
