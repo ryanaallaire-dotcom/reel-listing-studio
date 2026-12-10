@@ -1,0 +1,21 @@
+name: plan-pdf
+on: { push: { branches: [rls-plan-pdf-build] } }
+permissions: { contents: write }
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save @fontsource/oswald @fontsource/dm-sans playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node test/render-plan.mjs
+      - if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r plan-out/. /tmp/out/ || true
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-plan-pdf-out
+          git reset -q
+          mkdir -p plan-out && cp -r /tmp/out/. plan-out/ && touch plan-out/.keep
+          git add -f plan-out ; git commit -qm out
+          git push -f origin rls-plan-pdf-out
