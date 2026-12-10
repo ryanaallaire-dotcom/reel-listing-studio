@@ -2499,6 +2499,9 @@ function buildAudio(ac,dest,fromT,offline){
           hat(at(x+beat/2),pre?.035:.07); if(!pre){ hat(at(x+beat*.25),.022); hat(at(x+beat*.75),.022); } }
         if(!pre){ for(let e=0;e<8;e++){ const x=t0+e*beat/2; if(live(x)) bass(at(x),root+(e%4===3?12:0),beat*.42,.22,duck); }
           [0,3,6,8,11,14].forEach((pos,j)=>{ const x=t0+pos*beat/4; if(live(x)) pluck(at(x),voice[j%voice.length]+12,.055,.35); }); }
+        // the opening (title page) gets a lighter groove, not near silence, so the music is there from the first second
+        else { for(let q=0;q<4;q++){ const x=t0+q*beat; if(live(x)) bass(at(x),root,beat*.8,.15); }
+          [0,3,6,8,11,14].forEach((pos,j)=>{ const x=t0+pos*beat/4; if(live(x)) pluck(at(x),voice[j%voice.length]+12,.045,.35); }); }
       } else {
         pad(T0,voice,bar,.009,1800);
         [0,1,2,3,2,1,2,3].forEach((idx,e)=>{ const x=t0+e*beat/2; if(live(x)) pluck(at(x),voice[idx%voice.length]+12,.06,.55); });
