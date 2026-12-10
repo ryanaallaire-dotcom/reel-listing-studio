@@ -1,0 +1,123 @@
+{
+  "passed": 22,
+  "total": 22,
+  "results": [
+    {
+      "name": "Music choices: Original score, Music library, My track, Off",
+      "ok": true,
+      "detail": "[\"Original score\",\"Music library\",\"My track\",\"Off\"]"
+    },
+    {
+      "name": "Music library: opens with 4 moods, 3 songs each, a song picked for the style and loaded from the server",
+      "ok": true,
+      "detail": "{\"shown\":true,\"moods\":[\"Upbeat\",\"Luxury\",\"Chill\",\"Cinematic\"],\"rows\":[\"Bright Open House / In your video ✓\",\"Downtown Groove / \",\"Front Porch / \"],\"song\":\"bright\",\"tpl\":\"walk\",\"st\":{\"id\":\"bright\",\"dur\":150.5,\"err\":false},\"status\":\"Bright Open House: loops and fades out to fit your video. Tap ▶ to hear a song first.\"}"
+    },
+    {
+      "name": "Preview: the play button plays that song, without changing the pick",
+      "ok": true,
+      "detail": "{\"playing\":true,\"t\":0.31,\"ready\":4,\"err\":null,\"src\":\"/api/music/house.mp3\",\"pressed\":\"true\",\"icon\":\"❚❚\",\"picked\":\"bright\"}"
+    },
+    {
+      "name": "Preview: tapping it again stops it",
+      "ok": true,
+      "detail": "{\"paused\":true,\"pressed\":\"false\"}"
+    },
+    {
+      "name": "Pick: choosing The Reveal under Cinematic puts it in the video",
+      "ok": true,
+      "detail": "{\"song\":\"reveal\",\"st\":{\"id\":\"reveal\",\"dur\":12,\"err\":false},\"tick\":\"In your video ✓\",\"cur\":\"true\"}"
+    },
+    {
+      "name": "Mix: the video is longer than the song, so it loops",
+      "ok": true,
+      "detail": "{\"total\":30.54,\"song\":12,\"windows\":54,\"min\":0.1859,\"med\":0.1891,\"last\":0.0086,\"late\":0.2054}"
+    },
+    {
+      "name": "Mix: music all the way through, no gaps at the loop points",
+      "ok": true,
+      "detail": "{\"total\":30.54,\"song\":12,\"windows\":54,\"min\":0.1859,\"med\":0.1891,\"last\":0.0086,\"late\":0.2054}"
+    },
+    {
+      "name": "Mix: the end fades out",
+      "ok": true,
+      "detail": "{\"total\":30.54,\"song\":12,\"windows\":54,\"min\":0.1859,\"med\":0.1891,\"last\":0.0086,\"late\":0.2054}"
+    },
+    {
+      "name": "Reload: Music library and The Reveal are remembered and reloaded",
+      "ok": true,
+      "detail": "{\"music\":\"lib\",\"song\":\"reveal\",\"st\":{\"id\":\"reveal\",\"dur\":12,\"err\":false},\"shown\":true}"
+    },
+    {
+      "name": "Render: the video renders with the library song in it",
+      "ok": true,
+      "detail": "{\"cls\":\"status ok\",\"text\":\"Done (VP9 MP4). This browser has no H.264 encoder; for the widest compatibility (Instagram, iPhone), render in Chrome or Edge on Mac or Windows.\",\"size\":2614894,\"type\":\"video/mp4\",\"total\":30.54,\"audio\":{\"dur\":30.65,\"rms\":0.1873}}"
+    },
+    {
+      "name": "Download: Save video gives a file",
+      "ok": true,
+      "detail": "{\"name\":\"1847-linden-ridge-court-9x16.mp4\",\"size\":2614894}"
+    },
+    {
+      "name": "Song that won't load: the picker says it didn't load",
+      "ok": true,
+      "detail": "{\"tick\":\"Didn't load\",\"status\":\"Modern Lines didn't load. Tap it again to retry.\",\"st\":{\"id\":\"\",\"dur\":0,\"err\":true}}"
+    },
+    {
+      "name": "Song that won't load: the render still has music (original score) and says so",
+      "ok": true,
+      "detail": "{\"cls\":\"status warn\",\"text\":\"Done (VP9 MP4). This browser has no H.264 encoder; for the widest compatibility (Instagram, iPhone), render in Chrome or Edge on Mac or Windows. Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in.\",\"size\":2625258,\"type\":\"video/mp4\",\"total\":30.54,\"audio\":{\"dur\":30.65,\"rms\":0.2015}}"
+    },
+    {
+      "name": "Phone: the library fits the screen, play buttons are big enough to tap, preview plays",
+      "ok": true,
+      "detail": "{\"sideways\":false,\"fits\":true,\"btn\":[38,38],\"playing\":true}"
+    },
+    {
+      "name": "Phone: tapping a song picks it",
+      "ok": true,
+      "detail": "{\"song\":\"coastal\",\"st\":{\"id\":\"coastal\",\"dur\":150.5,\"err\":false},\"prevStopped\":true}"
+    },
+    {
+      "name": "Phone: the mix has the song in it",
+      "ok": true,
+      "detail": "{\"rms\":0.1777,\"total\":30.54}"
+    },
+    {
+      "name": "Original score: the library hides again",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"music\":\"score\"}"
+    },
+    {
+      "name": "Agency tools (desktop): Launch Plan shows the music how-to, the branding change and the week's plan",
+      "ok": true,
+      "detail": "New in the Studio: Music library Agents can now pick the music for their video: 12 songs in 4 moods (Upbeat, Luxury, Chill and Cinematic), so the sound fits the"
+    },
+    {
+      "name": "Agency tools (desktop): the button opens the New music text, email and post",
+      "ok": true,
+      "detail": "{\"scripts\":true,\"has\":true,\"email\":true}"
+    },
+    {
+      "name": "Agency tools (phone): Launch Plan shows the music how-to, the branding change and the week's plan",
+      "ok": true,
+      "detail": "New in the Studio: Music library Agents can now pick the music for their video: 12 songs in 4 moods (Upbeat, Luxury, Chill and Cinematic), so the sound fits the"
+    },
+    {
+      "name": "Agency tools (phone): the button opens the New music text, email and post",
+      "ok": true,
+      "detail": "{\"scripts\":true,\"has\":true,\"email\":true}"
+    },
+    {
+      "name": "Songs requested from the server",
+      "ok": true,
+      "info": true,
+      "detail": "[\"bright\",\"house\",\"reveal\",\"modern\",\"lofi\",\"coastal\"]"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "errs": []
+}
