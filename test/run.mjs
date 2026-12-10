@@ -532,7 +532,8 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
         { partner: "gary", name: "", type: "business", business: "Bo's <b>Barbers</b>", city: "Roswell, GA", email: "", phone: "555-010-3000", first_contact: "2026-12-03", stage: "contact", note: "Our email didn't reach them." },
         { partner: "gary", name: "Tom Up", type: "agent", business: "Compass", email: "tom@compass.test", first_contact: "2026-12-07", stage: "responded", note: "Demo made." },
         { partner: "gary", name: "Ned No", type: "agent", email: "ned@realty.test", first_contact: "2026-12-01", stage: "declined", note: "Said no thanks." },
-        { partner: "kim", name: "Kim's Lead", type: "agent", email: "kimlead@other.test", first_contact: "2026-12-04", stage: "responded" },
+        { partner: "kim", name: "Kim's Lead", type: "agent", email: "kimlead@other.test", first_contact: "2026-12-04", stage: "responded", coop: true },
+        { partner: "kim", name: "Cal Coop", type: "agent", email: "cal@other.test", first_contact: "2026-12-06", stage: "contact", coop: true },
         { partner: "kim", name: "Ann Agent", type: "agent", email: "ANN@compass.test", first_contact: "2026-12-01", stage: "responded", note: "Asked the price." }] };
     const notOwnerLoad = await postAs(Gp, "u", "/api/account/admin/prospects", file);
     const partnerLoad = await postAs(Gp, "gary3", "/api/account/admin/prospects", file);
@@ -540,12 +541,13 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const badPartner = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], partner: "zed" }] });
     const load = await postAs(Gp, "default", "/api/account/admin/prospects", file); const lj = await load.json();
     check("Partner leads: only the owner can load the file, a bad stage or unknown partner is refused, and a person two partners emailed is one lead", notOwnerLoad.status === 403 && partnerLoad.status === 403 && badStage.status === 400 && badPartner.status === 400
-      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 1, responded: 1, declined: 1, closed: 0 }, { partner: "Gary, Kim", contact: 0, responded: 1, declined: 0, closed: 0 }, { partner: "Kim", contact: 0, responded: 1, declined: 0, closed: 0 }]), JSON.stringify(lj));
+      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 1, responded: 1, declined: 1, closed: 0, coop: 0 }, { partner: "Gary, Kim", contact: 0, responded: 1, declined: 0, closed: 0, coop: 0 }, { partner: "Kim", contact: 1, responded: 1, declined: 0, closed: 0, coop: 2 }]), JSON.stringify(lj));
     const pg = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
     const cust = await api(Gp, "/api/partner/prospects", undefined, { as: "u" });
     const ann = pg.responded?.find(l => l.name === "Ann Agent");
-    check("Partner leads: a partner sees every partner's leads, with no partner's name anywhere; customers see none",
-      pg.contact?.length === 1 && pg.responded?.length === 4 && pg.responded[3].stage === "declined" && pg.responded.some(l => l.name === "Kim's Lead")
+    check("Partner leads: a partner sees every partner's leads, co-op leads in their own list (answered first), with no partner's name anywhere; customers see none",
+      pg.contact?.length === 1 && pg.responded?.length === 3 && pg.responded[2].stage === "declined" && pg.coop?.length === 2 && pg.coop[0].name === "Kim's Lead" && pg.coop[1].name === "Cal Coop"
+      && !pg.responded.some(l => l.coop) && !pg.contact.some(l => l.coop)
       && ann?.first_contact === "2026-12-01" && /Asked the price/.test(ann.note) && !/Kim"|"Gary|"partner"|in_process_by|closed_by/.test(JSON.stringify(pg))
       && pg.contact.every(l => !/[<>]/.test(l.business)) && cust.status === 403, JSON.stringify(pg).slice(0, 300));
     const kimAcct = await postAs(Gp, "default", "/api/account/admin/partners", { tier: "agency", videos: 25, partners: [{ name: "Kim Other", email: "kim.other@test.com" }] });

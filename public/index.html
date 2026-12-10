@@ -485,6 +485,10 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="tools-group">In process <span id="prProcN"></span></div>
       <p class="small" style="margin:0 0 6px">Leads a partner is working right now. Tap <b>Mark in process</b> when you start on a lead. It's a label only, so you can still reach out to any lead here. Tap <b>Mark closed</b> when the sale is made.</p>
       <div id="myInProcess" class="small"></div>
+      <div class="tools-group">Co-op leads <span id="prCoopN"></span></div>
+      <p class="small" style="margin:0 0 6px">Leads our partners want help closing. Call, text or email any of them, and whoever closes keeps the closer %. People who answered are at the top.</p>
+      <input id="prCoopSearch" type="search" placeholder="Search by name, business or city" aria-label="Search co-op leads" style="width:100%;margin:0 0 8px" hidden>
+      <div id="myCoop" class="small"></div>
       <div class="tools-group">Responded / demo made <span id="prRespN"></span></div>
       <p class="small" style="margin:0 0 6px">People who answered, asked for a price or got a demo. Reach out to these first. Anyone marked <b>Said no</b> asked not to be contacted.</p>
       <div id="myResponded" class="small">Loading…</div>
@@ -3437,20 +3441,23 @@ function prospectRow(l){
   act("Mark closed",`/api/partner/prospects/${l.id}/closed`,true,`Mark ${l.name||l.business} as closed? It leaves every partner's lists.`);
   return d;
 }
-let prContact=[];
-function drawContact(){
-  const box=$("#myContact"), q=($("#prSearch").value||"").trim().toLowerCase(); box.innerHTML="";
-  const list=q?prContact.filter(l=>[l.name,l.business,l.city,l.email,l.listing].join(" ").toLowerCase().includes(q)):prContact;
-  if(!prContact.length){ box.textContent="None yet. When our team emails agents or business owners for you, they show up here."; return; }
+let prContact=[], prCoop=[];
+// a long list with search and "Show all": Leads in contact and Co-op leads
+function drawLong(box,input,list0,none){
+  const q=(input.value||"").trim().toLowerCase(); box.innerHTML="";
+  const list=q?list0.filter(l=>[l.name,l.business,l.city,l.email,l.listing].join(" ").toLowerCase().includes(q)):list0;
+  if(!list0.length){ box.textContent=none; return; }
   if(!list.length){ box.textContent="No lead matches that search."; return; }
   const show=box.dataset.all||q?list:list.slice(0,25); show.forEach(l=>box.appendChild(prospectRow(l)));
-  if(show.length<list.length){ const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.textContent=`Show all ${list.length}`; b.onclick=()=>{ box.dataset.all="1"; drawContact(); }; box.appendChild(b); }
+  if(show.length<list.length){ const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.textContent=`Show all ${list.length}`; b.onclick=()=>{ box.dataset.all="1"; drawLong(box,input,list0,none); }; box.appendChild(b); }
 }
+const drawContact=()=>drawLong($("#myContact"),$("#prSearch"),prContact,"None yet. When our team emails agents or business owners, they show up here.");
+const drawCoop=()=>drawLong($("#myCoop"),$("#prCoopSearch"),prCoop,"No co-op leads right now.");
 async function renderMyProspects(){
   const rb=$("#myResponded"), cb=$("#myContact");
   const r=await fetch("/api/partner/prospects"); const j=await r.json().catch(()=>({}));
   if(!r.ok){ rb.textContent=j.error||"Couldn't load your leads."; cb.textContent=""; return; }
-  delete cb.dataset.all; drawProspects(j);
+  delete cb.dataset.all; delete $("#myCoop").dataset.all; drawProspects(j);
 }
 function drawProspects(j){
   const rb=$("#myResponded"), cb=$("#myContact"), pb=$("#myInProcess");
@@ -3459,6 +3466,7 @@ function drawProspects(j){
   rb.innerHTML=""; if(!j.responded.length) rb.textContent="No replies yet.";
   j.responded.forEach(l=>rb.appendChild(prospectRow(l)));
   prContact=j.contact||[]; $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
+  prCoop=j.coop||[]; $("#prCoopSearch").hidden=prCoop.length<=25; $("#prCoopSearch").oninput=drawCoop; drawCoop(); $("#prCoopN").textContent=`(${prCoop.length})`;
   $("#prRespN").textContent=`(${j.responded.length})`; $("#prContactN").textContent=`(${prContact.length})`;
   const xb=$("#myClosed"), cl=j.closed||[]; xb.innerHTML=""; if(!cl.length) xb.textContent="None yet."; cl.forEach(l=>xb.appendChild(prospectRow(l))); $("#prClosedN").textContent=`(${cl.length})`;
 }
@@ -3470,7 +3478,7 @@ $("#prImportForm").onsubmit=async e=>{
   if(!r.ok){ st.className="status warn"; st.textContent=j.error||"Couldn't load the file."; return; }
   st.className="status ok"; st.textContent="Loaded. "+prCountText(j.counts);
 };
-const prCountText=counts=>counts.map(c=>`${c.partner}: ${c.contact} in contact, ${c.responded+c.declined} responded${c.closed?`, ${c.closed} closed`:""}`).join("; ")||"No partner leads loaded.";
+const prCountText=counts=>counts.map(c=>`${c.partner}: ${c.contact} in contact, ${c.responded+c.declined} responded${c.coop?`, ${c.coop} co-op`:""}${c.closed?`, ${c.closed} closed`:""}`).join("; ")||"No partner leads loaded.";
 $("#prShowBtn").onclick=async()=>{
   const st=$("#prImportStatus"); const r=await fetch("/api/account/admin/prospects"); const j=await r.json().catch(()=>({}));
   st.className=r.ok?"status":"status warn"; st.textContent=r.ok?prCountText(j.counts):(j.error||"Couldn't load.");
