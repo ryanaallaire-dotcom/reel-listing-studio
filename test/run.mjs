@@ -622,7 +622,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     check("Partner leads: a private lead shows only to its own partner (tagged private, never co-op); others can't see, mark or close it; the owner sees all",
       names(kP).includes("Kim Private") && kP.contact.find(l => l.name === "Kim Private").private === true && !kP.coop.some(l => l.name === "Kim Private")
       && !names(gP).includes("Kim Private") && names(gP).includes("Kim Shared") && !JSON.stringify(gP).includes("kp@other.test")
-      && names(gP).includes("Pat's Cafe") && !names(kP).includes("Pat's Cafe") && gMarkPriv.status === 404 && gClosePriv.status === 404
+      && names(gP).includes("Pat Referral") && !names(kP).includes("Pat Referral") && gMarkPriv.status === 404 && gClosePriv.status === 404
       && allP.leads.length === 3 && pl.counts.find(c => c.partner === "Kim")?.private === 1 && pl.counts.find(c => c.partner === "Pat")?.private === 1, JSON.stringify([names(gP), names(kP), pl.counts]).slice(0, 400));
     const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
     check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix) && /id="myInProcess"/.test(ix) && /Mark in process/.test(ix) && /id="myClosed"/.test(ix) && /Mark closed/.test(ix)
