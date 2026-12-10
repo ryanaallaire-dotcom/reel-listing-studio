@@ -294,6 +294,7 @@ details.mini[open]>summary{margin-bottom:10px}
 .hol-h small{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:2px}
 .hol-free{flex:none;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#d4a63a;color:#1a1206;border-radius:99px;padding:3px 9px;margin-top:2px}
 .hol-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+@media (max-width:520px){ #holSeg{display:grid;grid-template-columns:1fr 1fr;width:100%} }
 .brand-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:12px}
 .results{margin-top:18px;border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));background:var(--ok-bg);border-radius:14px;padding:16px}
 .results .wz{margin-top:0}
@@ -1013,7 +1014,7 @@ const MUSIC_MOODS={upbeat:"Upbeat",luxury:"Luxury",chill:"Chill",cinematic:"Cine
 const MUSIC_FOR_STYLE={walk:"bright",luxe:"estate",bold:"reveal",stay:"coastal"};
 // free holiday edit: the greeting choices on the end card, and how long the Christmas opening runs before the title
 const HOL_GREET={hh:"Happy Holidays",mc:"Merry Christmas",sg:"Season's Greetings",ny:"Happy New Year"};
-const HOL_SEC=3.2;   // first pick when someone opens the library
+const HOL_SEC=2.6;   // first pick when someone opens the library
 const songOf=id=>MUSIC_LIB.find(m=>m[0]===id)||null;
 const GRADES={
   cine:{sat:1.0, con:.24, warm:.035, lift:[-.012,.012,.035], gain:[1.05,1.0,.94], bloom:.24, grain:.035, vig:.36},
@@ -2402,16 +2403,16 @@ function holSnow(t,amt){ if(amt<=.01) return; const spr=holSprite(), n=Math.roun
   ctx.restore(); }
 // a garland of big old-style Christmas bulbs across the top; each bulb switches on at `on` seconds into `tt`
 function holGarland(tt,t,alpha,on0=.35,onSpan=1.2){ if(alpha<=.01) return;
-  const sc=W>H?4:3, y0=(S.o.tpl==="bold"?pad*.55+26*u:0)-8*u, sag=(W>H?.085:.05)*H, per=W>H?5:5, bulbs=[];
+  const sc=W>H?4:3, y0=(S.o.tpl==="bold"?pad*.55+26*u:0)-8*u, sag=(W>H?.085:.055)*H, per=W>H?5:5, bulbs=[];
   ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle="#173b22"; ctx.lineWidth=4*u; ctx.lineCap="round";
   for(let k=0;k<sc;k++){ const xa=W*k/sc, xb=W*(k+1)/sc, cx=(xa+xb)/2, cy=y0+sag*2;
     ctx.beginPath(); ctx.moveTo(xa,y0); ctx.quadraticCurveTo(cx,cy,xb,y0); ctx.stroke();
     for(let j=1;j<=per;j++){ const p=j/(per+1), x=(1-p)*(1-p)*xa+2*(1-p)*p*cx+p*p*xb, y=(1-p)*(1-p)*y0+2*(1-p)*p*cy+p*p*y0, ang=Math.atan2(2*(1-p)*(cy-y0)+2*p*(y0-cy),2*(1-p)*(cx-xa)+2*p*(xb-cx)); bulbs.push({x,y,ang}); } }
   const N=bulbs.length;
-  bulbs.forEach((b,j)=>{ const lit=clamp((tt-(on0+onSpan*j/Math.max(1,N-1)))/.12), tw=.8+.2*Math.sin(t*3.1+j*1.7), col=HOL_BULB[j%HOL_BULB.length], bw=13*u, bh=21*u;
+  bulbs.forEach((b,j)=>{ const lit=clamp((tt-(on0+onSpan*j/Math.max(1,N-1)))/.12), tw=.8+.2*Math.sin(t*3.1+j*1.7), col=HOL_BULB[j%HOL_BULB.length], bz=W>H?1:1.4, bw=13*u*bz, bh=21*u*bz;
     ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.ang*.6);
-    if(lit>0){ ctx.save(); ctx.globalCompositeOperation="lighter"; const r=58*u, gl=ctx.createRadialGradient(0,bh*.9,0,0,bh*.9,r); gl.addColorStop(0,col); gl.addColorStop(1,"rgba(0,0,0,0)"); ctx.globalAlpha=alpha*.5*lit*tw; ctx.fillStyle=gl; ctx.fillRect(-r,bh*.9-r,r*2,r*2); ctx.restore(); }
-    ctx.fillStyle="#2a3a2c"; ctx.fillRect(-5*u,0,10*u,9*u);
+    if(lit>0){ ctx.save(); ctx.globalCompositeOperation="lighter"; const r=58*u*bz, gl=ctx.createRadialGradient(0,bh*.9,0,0,bh*.9,r); gl.addColorStop(0,col); gl.addColorStop(1,"rgba(0,0,0,0)"); ctx.globalAlpha=alpha*.5*lit*tw; ctx.fillStyle=gl; ctx.fillRect(-r,bh*.9-r,r*2,r*2); ctx.restore(); }
+    ctx.fillStyle="#2a3a2c"; ctx.fillRect(-5*u*bz,0,10*u*bz,9*u*bz);
     ctx.beginPath(); ctx.moveTo(-bw*.55,8*u); ctx.bezierCurveTo(-bw*1.05,8*u+bh*.55,-bw*.35,8*u+bh,0,8*u+bh*1.12); ctx.bezierCurveTo(bw*.35,8*u+bh,bw*1.05,8*u+bh*.55,bw*.55,8*u); ctx.closePath();
     ctx.fillStyle=col; ctx.globalAlpha=alpha*(.35+.65*lit*tw); ctx.fill();
     if(lit>0){ ctx.globalAlpha=alpha*lit*.7; ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(-bw*.22,8*u+bh*.4,bw*.14,bh*.22,0,0,7); ctx.fill(); }
@@ -2447,6 +2448,7 @@ function giftOpen(tt,t){
     ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=18*u; ctx.fillStyle=goldFill(-bs,-bs*.5,bs,bs*.5);
     [-1,1].forEach(sd=>{ ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(sd*bs*.4,-bs*.75,sd*bs*1.15,-bs*.55,sd*bs*.95,-bs*.02); ctx.bezierCurveTo(sd*bs*.8,bs*.35,sd*bs*.35,bs*.2,0,0); ctx.fill();
       ctx.beginPath(); ctx.moveTo(sd*bs*.05,bs*.05); ctx.lineTo(sd*bs*.42,bs*.85); ctx.lineTo(sd*bs*.22,bs*.8); ctx.lineTo(sd*bs*.02,bs*.2); ctx.fill(); });
+    ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle="rgba(120,78,12,.55)"; ctx.lineWidth=2.5*u; [-1,1].forEach(sd=>{ ctx.beginPath(); ctx.moveTo(sd*bs*.12,-bs*.05); ctx.quadraticCurveTo(sd*bs*.5,-bs*.45,sd*bs*.82,-bs*.12); ctx.stroke(); }); ctx.restore();
     ctx.beginPath(); ctx.ellipse(0,0,bs*.17,bs*.15,0,0,7); ctx.fill(); ctx.restore(); }
   // a soft flash and sparkles as it opens
   const fl=clamp(1-Math.abs(tt-1.45)/.45); if(fl>0){ ctx.save(); ctx.globalCompositeOperation="lighter"; const r=Math.max(W,H)*.7, g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,r); g.addColorStop(0,`rgba(255,240,200,${.55*fl})`); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore(); }
@@ -2455,7 +2457,7 @@ function giftOpen(tt,t){
 function sleighFly(tt,t){
   const p=clamp((tt-.3)/2.2); if(p<=0||p>=1) return;
   const path=q=>({x:-W*.3+q*W*1.6, y:H*(W>H?.78:.66)-q*H*(W>H?.55:.42)-Math.sin(q*Math.PI)*H*.06});
-  const a=path(p), b=path(Math.min(1,p+.01)), ang=Math.atan2(b.y-a.y,b.x-a.x), q=Math.min(W,H)/1080*(W>H?.9:1.05);
+  const a=path(p), b=path(Math.min(1,p+.01)), ang=Math.atan2(b.y-a.y,b.x-a.x), q=Math.min(W,H)/1080*(W>H?1:1.35);
   // a trail of gold sparkles behind
   ctx.save(); ctx.globalCompositeOperation="lighter";
   for(let i=0;i<70;i++){ const age=i*.018, pe=clamp((tt-age-.3)/2.2); if(pe<=0) continue; const c=path(pe), s=(2+hr(i,31)*4.5)*u*(1-age/1.4);
@@ -2464,7 +2466,7 @@ function sleighFly(tt,t){
   ctx.save(); ctx.translate(a.x,a.y+Math.sin(t*7)*4*q); ctx.rotate(ang); ctx.scale(q,q);
   ctx.shadowColor="rgba(255,205,90,.9)"; ctx.shadowBlur=22; ctx.fillStyle="#ffd77a"; ctx.strokeStyle="#ffd77a"; ctx.lineCap="round"; ctx.lineJoin="round";
   // reins
-  ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-60,-10); ctx.quadraticCurveTo(80,-40,265,-38); ctx.stroke();
+  ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-56,-27); ctx.quadraticCurveTo(80,-48,265,-38); ctx.stroke();
   // four reindeer, leaping
   for(let r=0;r<4;r++){ const x=70+r*68, y=-30-r*4, ph=t*13+r*1.3, sw=Math.sin(ph);
     ctx.beginPath(); ctx.ellipse(x,y,26,10,-.08,0,7); ctx.fill();
@@ -2479,11 +2481,14 @@ function sleighFly(tt,t){
   ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-125,22); ctx.lineTo(-120,8); ctx.moveTo(-60,22); ctx.lineTo(-62,8); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-150,-14); ctx.quadraticCurveTo(-158,8,-140,8); ctx.lineTo(-40,8); ctx.quadraticCurveTo(-22,6,-26,-22); ctx.quadraticCurveTo(-40,-6,-60,-8); ctx.lineTo(-138,-8); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.ellipse(-128,-22,20,18,0,0,7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-82,-26,17,22,0,0,7); ctx.fill();
-  ctx.beginPath(); ctx.arc(-80,-55,10,0,7); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-90,-60); ctx.quadraticCurveTo(-82,-82,-98,-80); ctx.lineTo(-70,-60); ctx.fill();
-  ctx.beginPath(); ctx.arc(-99,-80,3.5,0,7); ctx.fill();
-  ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-72,-32); ctx.lineTo(-56,-24); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-86,-30,19,24,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(-82,-61,10,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-93,-66); ctx.quadraticCurveTo(-90,-94,-113,-85); ctx.quadraticCurveTo(-97,-82,-70,-66); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(-114,-85,5,0,7); ctx.fill();
+  ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(-78,-42); ctx.quadraticCurveTo(-64,-36,-56,-27); ctx.stroke();
+  ctx.shadowBlur=0; ctx.strokeStyle="rgba(130,86,16,.8)"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-104,-31); ctx.lineTo(-68,-31); ctx.moveTo(-94,-67); ctx.lineTo(-70,-67); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-88,-57); ctx.quadraticCurveTo(-78,-42,-72,-58); ctx.stroke();
   ctx.restore();
 }
 function holOpening(seg,local,t){
@@ -2503,7 +2508,7 @@ function holidayLayer(t,seg,local,prev,lPrev,m){
   const amt=prev?holSnowAmt(prev,lPrev)*(1-m)+holSnowAmt(seg,local)*m:holSnowAmt(seg,local); holSnow(t,amt);
   if(intro&&intro.hol){ const k=intro.hol/HOL_SEC, tt=li/k;
     if(S.o.hol==="lights") holGarland(tt,t,fade*outA(li,intro.dur-.75,.6));
-    if(S.o.hol==="sleigh"&&tt<2.8&&seg===intro) holSparks(W*.74,H*.3,tt,2.1,1,Math.min(W,H)*.35,50); }
+    if(S.o.hol==="sleigh"&&tt<3.2&&seg===intro) holSparks(W*.74,H*.3,tt,2.1,1,Math.min(W,H)*.35,50); }
   const out=seg.type==="outro"?seg:null; if(out) holGarland(local,t,m*inA(local,.15,.7),.25,1.1);
 }
 function holGreetItem(){ return textItem({text:HOL_GREET[S.o.holGreet]||HOL_GREET.hh,size:W>H?88:118,fam:'"Great Vibes", cursive',color:"#f6dc8a",fx:"fade",nowrap:true,lh:1.25}); }
