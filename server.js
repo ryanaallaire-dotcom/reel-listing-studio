@@ -411,6 +411,11 @@ export const server = http.createServer(async (req, res) => {
         const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
         const { on } = await readJson(req); return json(res, 200, acct.markProspect(user, pmark[1], on !== false));
       }
+      const pclose = /^\/api\/partner\/prospects\/(\d+)\/closed$/.exec(u.pathname);
+      if (pclose && req.method === "POST") {
+        const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
+        const { on } = await readJson(req); return json(res, 200, acct.closeProspect(user, pclose[1], on !== false));
+      }
       // Agency tools > Clients: client orders from closed sale to delivery
       if (u.pathname === "/api/partner/orders") {
         const user = needUser(req);
