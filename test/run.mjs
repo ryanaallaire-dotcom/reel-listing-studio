@@ -525,6 +525,33 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const notPartner = await api(Gp, "/api/partner/leads", undefined, { as: "u" });
   const all = await (await api(Gp, "/api/account/admin/leads")).json();
   check("Leads: customers can't see leads; the owner sees all with the partner's name", notPartner.status === 403 && all.leads?.filter(l => !/^VIP Reload/.test(l.name)).length === 2 && all.leads.filter(l => !/^VIP Reload/.test(l.name))[0].partner === "Gary Test");
+  // partners' outreach leads: the owner loads one file; each partner sees only their own two lists
+  {
+    const file = { partners: [{ key: "gary", name: "Gary", emails: ["Gary.Partner@test.com"] }, { key: "kim", name: "Kim", emails: ["kim.other@test.com"] }],
+      leads: [{ partner: "gary", name: "Ann Agent", type: "agent", business: "Compass", city: "Atlanta, GA", email: "ann@compass.test", phone: "555-010-2000", listing: "1 Elm St", first_contact: "2026-12-02", stage: "contact", note: "" },
+        { partner: "gary", name: "", type: "business", business: "Bo's <b>Barbers</b>", city: "Roswell, GA", email: "", phone: "555-010-3000", first_contact: "2026-12-03", stage: "contact", note: "Our email didn't reach them." },
+        { partner: "gary", name: "Tom Up", type: "agent", business: "Compass", email: "tom@compass.test", first_contact: "2026-12-07", stage: "responded", note: "Demo made." },
+        { partner: "gary", name: "Ned No", type: "agent", email: "ned@realty.test", first_contact: "2026-12-01", stage: "declined", note: "Said no thanks." },
+        { partner: "kim", name: "Kim's Lead", type: "agent", email: "secret@other.test", first_contact: "2026-12-04", stage: "responded" }] };
+    const notOwnerLoad = await postAs(Gp, "u", "/api/account/admin/prospects", file);
+    const partnerLoad = await postAs(Gp, "gary3", "/api/account/admin/prospects", file);
+    const badStage = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], stage: "won" }] });
+    const badPartner = await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: [{ ...file.leads[0], partner: "zed" }] });
+    const load = await postAs(Gp, "default", "/api/account/admin/prospects", file); const lj = await load.json();
+    check("Partner leads: only the owner can load the file, and a bad stage or unknown partner is refused", notOwnerLoad.status === 403 && partnerLoad.status === 403 && badStage.status === 400 && badPartner.status === 400
+      && load.status === 200 && JSON.stringify(lj.counts) === JSON.stringify([{ partner: "Gary", contact: 2, responded: 1, declined: 1 }, { partner: "Kim", contact: 0, responded: 1, declined: 0 }]), JSON.stringify(lj));
+    const pg = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
+    const cust = await api(Gp, "/api/partner/prospects", undefined, { as: "u" });
+    check("Partner leads: a partner sees their own leads in contact and responded lists, never another partner's; customers see none",
+      pg.contact?.length === 2 && pg.responded?.length === 2 && pg.responded[0].name === "Tom Up" && pg.responded[1].stage === "declined"
+      && !JSON.stringify(pg).includes("secret@other.test") && pg.contact.every(l => !/[<>]/.test(l.business)) && cust.status === 403, JSON.stringify(pg).slice(0, 200));
+    await postAs(Gp, "default", "/api/account/admin/prospects", { partners: file.partners, leads: file.leads.slice(2, 3) });
+    const pg2 = await (await api(Gp, "/api/partner/prospects", undefined, { as: "gary3" })).json();
+    const allP = await (await api(Gp, "/api/account/admin/prospects")).json();
+    check("Partner leads: loading a new file replaces the old lists", pg2.contact.length === 0 && pg2.responded.length === 1 && allP.leads.length === 1, JSON.stringify(allP.counts));
+    const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+    check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix));
+  }
   const ref2 = await fetch(`http://127.0.0.1:${Gp}/api/account/signup`, { method: "POST", headers: { "content-type": "application/json", cookie: "rls_ref=gary" }, body: JSON.stringify({ email: "newagent@test.com", password: "correct-horse-1", terms: true }) });
   const mine2 = await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json();
   check("Referrals: an agent who signs up through the link is credited to the partner", ref2.status === 200 && mine2.signups?.some(x => x.email === "newagent@test.com"), JSON.stringify(mine2.signups));

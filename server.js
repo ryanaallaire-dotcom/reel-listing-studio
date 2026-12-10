@@ -401,6 +401,11 @@ export const server = http.createServer(async (req, res) => {
         const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
         return json(res, 200, withPhotos(acct.partnerLeads(user.id)));
       }
+      // Agency tools > My link & leads: the people already contacted for this partner, and the ones who answered
+      if (u.pathname === "/api/partner/prospects" && req.method === "GET") {
+        const user = needUser(req); if (!user.partner && !acct.isAdmin(user)) return json(res, 403, { error: "Partner accounts only." });
+        return json(res, 200, acct.partnerProspects(user.email));
+      }
       // Agency tools > Clients: client orders from closed sale to delivery
       if (u.pathname === "/api/partner/orders") {
         const user = needUser(req);
@@ -432,6 +437,11 @@ export const server = http.createServer(async (req, res) => {
       if (u.pathname === "/api/account/admin/leads" && req.method === "GET") {
         const user = needUser(req); if (!acct.isAdmin(user)) return json(res, 403, { error: "Admins only." });
         return json(res, 200, withPhotos(acct.allLeads()));
+      }
+      if (u.pathname === "/api/account/admin/prospects") {   // owner loads (and replaces) every partner's outreach leads from one file
+        const user = needUser(req); if (!acct.isAdmin(user)) return json(res, 403, { error: "Admins only." });
+        if (req.method === "GET") return json(res, 200, acct.allProspects());
+        if (req.method === "POST") return json(res, 200, { counts: acct.importProspects(await readJson(req, 3_000_000)) });
       }
       if (u.pathname === "/api/account/admin/biz" && req.method === "POST") {   // owner turns Reel Business Studio on or off for an account
         const user = needUser(req); if (!acct.isAdmin(user)) return json(res, 403, { error: "Admins only." });

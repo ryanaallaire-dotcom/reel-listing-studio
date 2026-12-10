@@ -355,6 +355,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .lead b{font-size:15.5px}
 .lead .meta{color:var(--muted);font-size:13px}
 .lead a{color:inherit}
+.lead.pr-no{opacity:.6}
 .tools-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .tools-form input,.tools-form select{width:100%}
 .ord-pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel-3);color:var(--fg);margin-left:6px;vertical-align:1px}
@@ -479,6 +480,13 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="linkbox"><input id="myBizLink" readonly aria-label="Your business link"><button class="btn sm primary" id="copyBizLink" type="button">Copy link</button><a class="btn sm" id="openBizLink" target="_blank" rel="noopener">Open page</a></div>
       <div class="tools-group">Requests from agents</div><div id="myLeads" class="small">Loading…</div>
       <div class="tools-group">Agents who signed up through you</div><div id="mySignups" class="small"></div>
+      <div class="tools-group">Responded / demo made <span id="prRespN"></span></div>
+      <p class="small" style="margin:0 0 6px">People who answered, asked for a price or got a demo. Reach out to these first. Anyone marked <b>Said no</b> asked not to be contacted.</p>
+      <div id="myResponded" class="small">Loading…</div>
+      <div class="tools-group">Leads in contact <span id="prContactN"></span></div>
+      <p class="small" style="margin:0 0 6px">Agents and business owners our team has already emailed for you, with your link. A call or text from you is the next step.</p>
+      <input id="prSearch" type="search" placeholder="Search by name, business or city" aria-label="Search your leads in contact" style="width:100%;margin:0 0 8px" hidden>
+      <div id="myContact" class="small"></div>
     </div>
     <div id="toolsClients" class="tools-pane" hidden>
       <p class="small" style="margin:0 0 10px">Closed a sale? Create the client's private link and text it to them. On that link they accept the Client Video Agreement, check the photo rights box and send their photos or MLS link. You'll see every step here, and you get an email when their photos are in.</p>
@@ -631,6 +639,9 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <p class="small" style="margin:4px 0 0">Partners who had accounts when the business studio was locked already have access. Everyone else sees a sign-in screen at /business/studio until you give them access here.</p>
         <p class="status" id="bizStatus"></p>
         <div style="margin-top:14px"><button class="btn sm" type="button" id="allLeadsBtn">Show all agent requests</button> <button class="btn sm" type="button" id="partnersBtn">Show partners</button> <a class="btn sm" href="/agents" target="_blank" rel="noopener">Open the agent sales page</a> <a class="btn sm" href="/business" target="_blank" rel="noopener">Open the business sales page</a></div>
+        <div style="margin-top:14px"><b>Partners' outreach leads</b><p class="small" style="margin:4px 0 8px">Load the partner leads file (.json). It replaces every partner's "Leads in contact" and "Responded / demo made" lists, and each partner sees only their own.</p>
+        <form id="prImportForm" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px"><label style="flex:1 1 240px">Partner leads file<input type="file" id="prFile" accept=".json,application/json" required></label><button class="btn primary" type="submit">Load partner leads</button><button class="btn sm" type="button" id="prShowBtn">Show partner lead counts</button></form>
+        <p class="status" id="prImportStatus"></p></div>
         <div id="allLeads" style="margin-top:10px"></div>
         <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><b>Compare AI motion (blind test)</b><p class="small" style="margin:4px 0 8px">Makes the same shots with each AI model, shown as A, B, C in random order. Pick the best for each, then reveal which model won. Uses the photos in your current listing (fan, fireplace and pool shots first).</p>
         <button class="btn sm" type="button" id="cmpBtn">Run the comparison (3 photos)</button> <span class="status" id="cmpStatus"></span><div id="cmpOut" style="margin-top:10px"></div></div>
@@ -3392,7 +3403,53 @@ async function renderMyLeads(){
     b.onclick=()=>startOrderFrom(l); d.appendChild(b); box.appendChild(d); });
   sb.innerHTML=""; if(!j.signups.length) sb.textContent="None yet.";
   j.signups.forEach(u=>{ const d=document.createElement("div"); d.className="lead"; d.textContent=`${u.email} \u2013 joined ${when(u.created)} (${u.tier} plan)`; sb.appendChild(d); });
+  renderMyProspects();
 }
+
+/* ---------- partners' outreach leads: "Leads in contact" and "Responded / demo made" ---------- */
+const PR_DAY=d=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||""); return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""; };
+function prospectRow(l){
+  const d=document.createElement("div"); d.className="lead"+(l.stage==="declined"?" pr-no":"");
+  d.innerHTML=`<b></b> <span class="meta"></span><div class="c"></div><div class="x"></div>`;
+  d.querySelector("b").textContent=l.name||l.business;
+  d.querySelector(".meta").textContent=" "+[l.name?l.business:"",l.city,l.type==="agent"?"Agent":"Business",l.first_contact?`first contact ${PR_DAY(l.first_contact)}`:""].filter(Boolean).join(" \u2013 ");
+  const c=d.querySelector(".c");
+  if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.split(/[;(]|\bext\b/i)[0].replace(/[^\d+]/g,""); a.textContent=l.phone; c.appendChild(a); c.append("  "); }
+  if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
+  d.querySelector(".x").textContent=[l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
+  return d;
+}
+let prContact=[];
+function drawContact(){
+  const box=$("#myContact"), q=($("#prSearch").value||"").trim().toLowerCase(); box.innerHTML="";
+  const list=q?prContact.filter(l=>[l.name,l.business,l.city,l.email,l.listing].join(" ").toLowerCase().includes(q)):prContact;
+  if(!prContact.length){ box.textContent="None yet. When our team emails agents or business owners for you, they show up here."; return; }
+  if(!list.length){ box.textContent="No lead matches that search."; return; }
+  const show=box.dataset.all||q?list:list.slice(0,25); show.forEach(l=>box.appendChild(prospectRow(l)));
+  if(show.length<list.length){ const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.textContent=`Show all ${list.length}`; b.onclick=()=>{ box.dataset.all="1"; drawContact(); }; box.appendChild(b); }
+}
+async function renderMyProspects(){
+  const rb=$("#myResponded"), cb=$("#myContact");
+  const r=await fetch("/api/partner/prospects"); const j=await r.json().catch(()=>({}));
+  if(!r.ok){ rb.textContent=j.error||"Couldn't load your leads."; cb.textContent=""; return; }
+  rb.innerHTML=""; if(!j.responded.length) rb.textContent="No replies yet.";
+  j.responded.forEach(l=>rb.appendChild(prospectRow(l)));
+  prContact=j.contact||[]; delete cb.dataset.all; $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
+  $("#prRespN").textContent=`(${j.responded.length})`; $("#prContactN").textContent=`(${prContact.length})`;
+}
+$("#prImportForm").onsubmit=async e=>{
+  e.preventDefault(); const st=$("#prImportStatus"), f=$("#prFile").files[0]; if(!f) return;
+  let doc; try{ doc=JSON.parse(await f.text()); }catch{ st.className="status warn"; st.textContent="That file isn't valid JSON."; return; }
+  st.className="status"; st.textContent="Loading\u2026";
+  const r=await fetch("/api/account/admin/prospects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(doc)}); const j=await r.json().catch(()=>({}));
+  if(!r.ok){ st.className="status warn"; st.textContent=j.error||"Couldn't load the file."; return; }
+  st.className="status ok"; st.textContent="Loaded. "+prCountText(j.counts);
+};
+const prCountText=counts=>counts.map(c=>`${c.partner}: ${c.contact} in contact, ${c.responded+c.declined} responded`).join("; ")||"No partner leads loaded.";
+$("#prShowBtn").onclick=async()=>{
+  const st=$("#prImportStatus"); const r=await fetch("/api/account/admin/prospects"); const j=await r.json().catch(()=>({}));
+  st.className=r.ok?"status":"status warn"; st.textContent=r.ok?prCountText(j.counts):(j.error||"Couldn't load.");
+};
 
 /* ---------- Clients: from a closed sale to a delivered video (Agency tools > Clients) ---------- */
 const ORD_PILL={sent:["Link sent",""],agreed:["Agreed: waiting for photos",""],submitted:["Photos in: ready to make","go"],production:["In production","go"],delivered:["Delivered: client reviewing",""],changes:["Changes asked for","bad"],approved:["Approved","ok"],cancelled:["Cancelled",""]};
