@@ -1,0 +1,104 @@
+{
+ "runs": [
+  {
+   "name": "gift-stay-169",
+   "hol": 2.5,
+   "tpl": "stay",
+   "fmt": "16:9",
+   "total": 31.25,
+   "intro": 12.5,
+   "segs": [
+    "intro:0.00+12.50",
+    "photo:12.50+4.38",
+    "photo:16.88+4.38",
+    "photo:21.25+4.38",
+    "outro:25.63+5.63"
+   ],
+   "note": "Your video opens on a wrapped gift that unwraps to the first photo. Sleigh bells join the music.",
+   "glOK": true,
+   "font": true,
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00AC2C0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0x3e44000e4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x3e44000e4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x3e44000e4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x3e44000e4e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  },
+  {
+   "name": "sleigh-walk-169",
+   "hol": 2.6785714285714284,
+   "tpl": "walk",
+   "fmt": "16:9",
+   "total": 27.857,
+   "intro": 9.642857142857142,
+   "segs": [
+    "intro:0.00+9.64",
+    "photo:9.64+4.82",
+    "photo:14.46+4.29",
+    "photo:18.75+4.82",
+    "outro:23.57+4.29"
+   ],
+   "note": "Your video opens at night as Santa's sleigh flies across and brings the house into daylight. Sleigh bells join the music.",
+   "glOK": true,
+   "font": true,
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C0034170000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0x1604000ece00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x1604000ece00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x1604000ece00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x1604000ece00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  },
+  {
+   "name": "lights-walk-11",
+   "hol": 2.6785714285714284,
+   "tpl": "walk",
+   "fmt": "1:1",
+   "greet": "ny",
+   "total": 27.857,
+   "intro": 9.642857142857142,
+   "segs": [
+    "intro:0.00+9.64",
+    "photo:9.64+4.82",
+    "photo:14.46+4.29",
+    "photo:18.75+4.82",
+    "outro:23.57+4.29"
+   ],
+   "note": "Your video opens at night as Christmas lights switch on, then the house comes into daylight. Sleigh bells join the music.",
+   "glOK": true,
+   "font": true,
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00D4150000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0x18fc000f2300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x18fc000f2300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x18fc000f2300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x18fc000f2300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  },
+  {
+   "name": "none-walk",
+   "hol": 0,
+   "tpl": "walk",
+   "total": 25.179,
+   "intro": 6.964285714285714,
+   "segs": [
+    "intro:0.00+6.96",
+    "photo:6.96+4.82",
+    "photo:11.79+4.29",
+    "photo:16.07+4.82",
+    "outro:20.89+4.29"
+   ],
+   "note": "Pick an opening to add it. Your video stays the same otherwise.",
+   "glOK": true,
+   "font": true,
+   "errs": [
+    "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C0044040000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees ",
+    "warning: [.WebGL-0x32b4000ce300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x32b4000ce300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x32b4000ce300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x32b4000ce300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ]
+  }
+ ]
+}
