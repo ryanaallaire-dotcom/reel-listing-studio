@@ -157,6 +157,15 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
   check("Studio: the photo rights warning shows next to the box, in both studios", /id="rightsNote"/.test(html) && /\$\("#rightsNote"\)/.test(fn) && !/urlNote/.test(fn) && biz.length > 0 && !/rightsNote|rightsRow/.test(biz));
   check("Studio: the example loads one clip at a time, with a retry", /for\(let t=0;t<2;t\+\+\)/.test(html) && !/Promise\.all\(ex\.captions/.test(html));
 }
+// the free holiday edit: one tap, three openings, a greeting, left off MLS videos, and it costs no credits
+{
+  const html = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+  const seg = (html.match(/id="holSeg">([\s\S]*?)<\/div>/) || ["", ""])[1];
+  const on = (html.match(/function holOn\(\)\{[^\n]*/) || [""])[0];
+  check("Studio: the holiday edit offers Off, Gift box, Christmas lights and Santa's sleigh", ["", "gift", "lights", "sleigh"].every(v => seg.includes(`data-v="${v}"`)) && /id="holGreet"/.test(html) && /Happy Holidays/.test(html));
+  check("Studio: the holiday edit is left off MLS videos", /!mls\(\)/.test(on));
+  check("Studio: the holiday edit charges no credits", !/hol[^\n]{0,80}(credit|charge|spend)\(/i.test(html.replace(/It uses no credits/g, "")));
+}
 // every page's own JavaScript must parse: one stray character stops the whole Studio from working
 {
   const vm = await import("node:vm");
