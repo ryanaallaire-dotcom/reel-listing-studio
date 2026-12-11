@@ -31,7 +31,7 @@ for (const [ctx, tag] of [[dctx, "desktop"], [pctx, "phone"]]) {
   const st = await p.evaluate(() => { const box = document.querySelector("#toolsClose"), t = box.textContent;
     const panes = [...document.querySelectorAll("#toolsDlg .tools-pane")].filter(e => !e.hidden).map(e => e.id);
     const groups = [...box.querySelectorAll(".tools-group")].map(g => g.textContent);
-    const cards = [...box.querySelectorAll(".script")].map(c => c.querySelector("b").textContent);
+    const cards = [...box.querySelectorAll(".script")].map(c => (c.querySelector(".h b")||{}).textContent||"(pricing)");
     const rows = [...box.querySelectorAll(".close-table tbody tr")].map(r => r.textContent.replace(/\s+/g, " ").slice(0, 40));
     return { panes, groups, n: cards.length, cards, rows, pat: /Pat/.test(t) && /\(555\) 010-2000/.test(t), ask: /Want us to start your Social Pack today\?/.test(t), p2: /\$797/.test(t), p1: /\$497/.test(t), p3: /\$1,297/.test(t), noClaims: !/75%|sold faster/.test(t), steps: box.querySelectorAll(".close-steps li").length }; });
   check(`${tag}: only the Sell & close pane shows`, st.panes.length === 1 && st.panes[0] === "toolsClose", st.panes);
