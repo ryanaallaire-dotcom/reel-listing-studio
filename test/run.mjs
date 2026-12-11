@@ -474,6 +474,18 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     const moods = new Set(MUSIC.map(m => m.mood));
     check("Music library: 10 to 20 songs across upbeat, luxury, chill and cinematic, the same list in the studio and on the server", MUSIC.length >= 10 && MUSIC.length <= 20 && ["upbeat", "luxury", "chill", "cinematic"].every(m => moods.has(m)) && libIds.join() === MUSIC.map(m => m.id).join() && MUSIC.every(m => /^https:\/\/[a-z0-9]+\.fal\.media\/files\//.test(m.url)), `${libIds.join()} vs ${MUSIC.map(m => m.id).join()}`);
     check("Agency tools: the Launch Plan tab explains the music library and the new branding default, with New music scripts to announce it", /id="newsMusic"/.test(ixm) && /Logo and contact on every shot<\/b> in the Studio/.test(ixm) && /New music: announce the Music library/.test(ixm) && /id="newsScripts"/.test(ixm));
+    {
+      // Sell & close training: its own Agency tools tab, filled in with the partner's details and prices, with no sales claims we don't make
+      const src = ixm.match(/function closeTraining\(me\)\{[\s\S]*?\n\}\n/)?.[0] || "";
+      let groups = [], txt = "";
+      try {
+        const fn = new Function("ACCT", "siteURL", "fmtPhone", src + "return closeTraining;")({ user: { refCode: "abc123" } }, () => "https://reellistingstudio.com", p => p);
+        groups = fn({ name: "Pat Partner", phone: "(555) 010-2000", email: "pat@example.com", p1: "$450", p2: "$750", p3: "$1,200" });
+        txt = JSON.stringify(groups);
+      } catch (e) { txt = "ERR " + e.message; }
+      check("Agency tools: a Sell & close tab with the 6-step close, objections, pricing and follow-up, reachable from the Launch Plan", /data-v="close">Sell &amp; close</.test(ixm) && /id="toolsClose"/.test(ixm) && /\$\("#toolsClose"\)\.hidden=b\.dataset\.v!=="close"/.test(ixm) && /id="newsClose"/.test(ixm) && /renderClose\(\);\n\}/.test(ixm) && groups.length === 5, txt.slice(0, 120));
+      check("Sell & close: scripts use the partner's own name, phone and prices, ask for the order, and promise no faster sale", /Pat/.test(txt) && /\$750/.test(txt) && /\$450/.test(txt) && /\$1,200/.test(txt) && !/\$797/.test(txt) && /Want us to start your Social Pack today\?/.test(txt) && /Stop talking/.test(txt) && !/75%|sells? faster|sold faster/i.test(txt.replace(/Don't promise a video sells a home faster/, "")) && !/Doug|Clarkson/.test(txt));
+    }
     check("Music library: the studio offers it beside the score and your own track, and remembers the pick", /data-v="lib"[^>]*>Music library</.test(ixm) && /id="musicLib"/.test(ixm) && /libSong:v=>/.test(ixm) && /S\.o\.music==="lib"/.test(ixm));
   }
   // Your details: the email a partner types shows on their pages; they keep signing in with their account email

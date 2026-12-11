@@ -355,6 +355,11 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .news-card ol{margin:6px 0 10px;padding-left:20px}
 .news-card li{margin:4px 0}
 .news-card .tools-group{margin-top:12px}
+.close-steps li b{color:var(--fg)}
+.close-table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
+.close-table th,.close-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.close-table th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.close-table td:nth-child(2){white-space:nowrap;font-weight:700}
 .plan-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel-2)}
 .linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .linkbox input{flex:1 1 220px;min-width:0}
@@ -476,7 +481,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
   <div class="dlg-in">
     <div class="dlg-h"><h2 id="toolsTitle">Agency tools</h2><button class="dlg-x" data-close aria-label="Close">×</button></div>
     <p class="small" style="margin:0 0 12px">Everything you need to win agents: videos to share and ready-to-send messages, already signed with your details.</p>
-    <div class="seg" role="group" aria-label="Agency tools section" id="toolsSeg"><button data-v="link">My link &amp; leads</button><button data-v="clients">Clients</button><button data-v="videos" aria-pressed="true">Demo &amp; ad videos</button><button data-v="scripts">Text, email &amp; Messenger scripts</button><button data-v="plan">Launch Plan</button><button data-v="me">Your details</button></div>
+    <div class="seg" role="group" aria-label="Agency tools section" id="toolsSeg"><button data-v="link">My link &amp; leads</button><button data-v="clients">Clients</button><button data-v="videos" aria-pressed="true">Demo &amp; ad videos</button><button data-v="scripts">Text, email &amp; Messenger scripts</button><button data-v="close">Sell &amp; close</button><button data-v="plan">Launch Plan</button><button data-v="me">Your details</button></div>
     <div id="toolsLink" class="tools-pane" hidden>
       <p class="small" style="margin:0 0 6px">Send agents to <b>your own sales page</b>. Anyone who opens your link is tagged as your referral for 90 days, so every request and sign-up from them is credited to you. Those requests are yours alone.</p>
       <div class="linkbox"><input id="myLink" readonly aria-label="Your link"><button class="btn sm primary" id="copyMyLink" type="button">Copy link</button><a class="btn sm" id="openMyLink" target="_blank" rel="noopener">Open page</a></div>
@@ -533,10 +538,31 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
     </div>
     <div id="toolsVideos" class="tools-pane"></div>
     <div id="toolsScripts" class="tools-pane" hidden></div>
+    <div id="toolsClose" class="tools-pane" hidden>
+      <div class="news-card close-intro">
+        <h3>Sell &amp; close: the 6-step close</h3>
+        <p class="small" style="margin:0">This is the close we ran live in partner training on a $615K listing, with partners watching. One call, about 20 minutes. Your demo does the selling. Your job is to ask good questions, make one offer, ask for the order and then stop talking.</p>
+        <ol class="small close-steps">
+          <li><b>Open (2 min):</b> get their goals, in their words, before you show anything.</li>
+          <li><b>Show the clips (5 min):</b> play the demo made from their own listing photos.</li>
+          <li><b>Walk the plan (8 min):</b> tie every piece to what they told you.</li>
+          <li><b>Make one offer (3 min):</b> the Social Pack fits most listings.</li>
+          <li><b>Answer the question they asked:</b> one or two sentences, then back to the ask.</li>
+          <li><b>Ask, then stop talking:</b> &ldquo;Want us to start your Social Pack today?&rdquo;</li>
+        </ol>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="closeCopyAll">Copy the whole call script</button><span class="small" id="closeCopyNote" aria-live="polite"></span></div>
+      </div>
+      <div id="closeBody"></div>
+    </div>
     <div id="toolsPlan" class="tools-pane" hidden>
       <div class="plan-card">
         <div><b>Partner Launch Plan</b><p class="small" style="margin:4px 0 0">Your 14-day, step-by-step guide: set up your account, make your first video, learn the offer and objections, share your link, and handle leads fast. 7 pages, with a printable checklist.</p></div>
         <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary" href="/api/partner/guide.pdf" target="_blank" rel="noopener">Open the guide</a><a class="btn" href="/api/partner/guide.pdf?download=1">Download PDF</a></div>
+      </div>
+      <div class="news-card" id="newsCloseCard">
+        <h3>New: Sell &amp; close training</h3>
+        <p class="small" style="margin:0 0 10px">The close we ran live in partner training, step by step: what to say on the call, answers to every objection, your prices, and the follow-up texts and emails for agents who don't say yes on the call. Your name, phone and prices are already filled in.</p>
+        <button class="btn sm primary" type="button" id="newsClose">Open Sell &amp; close</button>
       </div>
       <div class="news-card" id="newsMusic">
         <h3>New in the Studio: Music library</h3>
@@ -3460,21 +3486,84 @@ function strForm(c){
   f.addEventListener("input",sync); f.addEventListener("change",sync);
   pre.before(f); sync();
 }
+function scriptCard(it){ const c=document.createElement("div"); c.className="script";
+  c.innerHTML=`<div class="h"><div><b></b><div class="when"></div></div>${it.nocopy?"":`<button class="btn sm primary" type="button">Copy</button>`}</div>${it.s?`<p class="subj"><b>Subject:</b> <span></span></p>`:""}<pre></pre>`;
+  c.querySelector("b").textContent=it.t; c.querySelector(".when").textContent=it.w; if(it.s) c.querySelector(".subj span").textContent=it.s; c.querySelector("pre").textContent=it.b;
+  if(it.form==="str") strForm(c);
+  const btn=c.querySelector("button"); if(btn) btn.onclick=async()=>{ const txt=(it.s?`Subject: ${it.s}\n\n`:"")+(it.form?c.querySelector("pre").textContent:it.b); try{ await navigator.clipboard.writeText(txt); btn.textContent="Copied \u2713"; setTimeout(()=>btn.textContent="Copy",1600); }catch(e){ prompt("Copy this message:",txt); } };
+  return c; }
 function renderScripts(){
   const me=toolsMe(), box=$("#toolsScripts"); box.innerHTML="";
   const tip=document.createElement("p"); tip.className="small"; tip.textContent="Replace [Agent] and [address] before sending. Your name, phone, email and demo link are already filled in (change them under Your details).";
   box.appendChild(tip);
   scriptList(me).forEach(gr=>{ const g=document.createElement("div"); g.className="tools-group"; g.textContent=gr.g; box.appendChild(g);
-    gr.items.forEach(it=>{ const c=document.createElement("div"); c.className="script";
-      c.innerHTML=`<div class="h"><div><b></b><div class="when"></div></div><button class="btn sm primary" type="button">Copy</button></div>${it.s?`<p class="subj"><b>Subject:</b> <span></span></p>`:""}<pre></pre>`;
-      c.querySelector("b").textContent=it.t; c.querySelector(".when").textContent=it.w; if(it.s) c.querySelector(".subj span").textContent=it.s; c.querySelector("pre").textContent=it.b;
-      if(it.form==="str") strForm(c);
-      const btn=c.querySelector("button"); btn.onclick=async()=>{ const txt=(it.s?`Subject: ${it.s}\n\n`:"")+(it.form?c.querySelector("pre").textContent:it.b); try{ await navigator.clipboard.writeText(txt); btn.textContent="Copied \u2713"; setTimeout(()=>btn.textContent="Copy",1600); }catch(e){ prompt("Copy this message:",txt); } };
-      box.appendChild(c); }); });
+    gr.items.forEach(it=>box.appendChild(scriptCard(it))); });
   const fine=document.createElement("p"); fine.className="fine";
   fine.textContent="Good practice: text people who know you or asked to hear from you, and stop if someone asks you to. Don't use a brokerage's name or logo without its permission. When you deliver videos, note \u201cmotion virtually enhanced from listing photos.\u201d";
   box.appendChild(fine);
+  renderClose();
 }
+/* ---------- Sell & close training (Agency tools > Sell & close): the close we ran live in partner training, filled in with the partner's own details ---------- */
+function closeTraining(me){
+  const code=ACCT&&ACCT.user&&ACCT.user.refCode, first=(me.name||"").split(" ")[0]||"[your name]", name=me.name||"[your name]", phone=fmtPhone(me.phone)||"[your phone]", email=me.email||"[your email]";
+  const sig=`${name}\n${phone}\n${email}`, page=code?`${siteURL()}/${code}`:"[your link]";
+  const steps=[
+    {t:"Step 1. Open: get their goals first (2 minutes)",w:"Ask before you show anything. Write down their exact words, because you'll use them in step 3.",b:`Thanks for making time, [Agent]. Before I show you anything, two quick questions.\n\nWhat matters most to you on [address]? More showings, a happy seller, standing out from the other listings?\n\nAnd what have you done to market it so far?\n\n[Listen. Write down their words. Don't pitch yet.]`},
+    {t:"Step 2. Show the clips (5 minutes)",w:"Play the demo you made from their own listing photos. Don't talk over it.",b:`Here's [address], made from the listing photos you already have. No shoot, and nothing was added to the house.\n\n[Play it. Stay quiet until it ends.]\n\nWhat do you think your sellers would say if they saw this?\n\n[Let them answer. Whatever they say is your best sales line.]`},
+    {t:"Step 3. Walk the plan (8 minutes)",w:"Tie every piece back to what they told you in step 1. Use their words, not ours.",b:`You said [their goal, in their words]. Here's how we'd handle that for [address]:\n\n1. Just Listed: a vertical reel for Instagram, Facebook and TikTok the day it's ready.\n2. Open House: a cut of the same video to fill the weekend.\n3. Your website and YouTube: the branded widescreen version.\n4. The MLS: an unbranded version with no name, phone number or logo.\n5. Ads: 3 ad copy variations ready to run, or we build and launch the ads for you (ad spend is separate).\n\nYour seller sees you doing something new to market their home this week.`},
+    {t:"Step 4. Make one offer (3 minutes)",w:"Recommend one package. Don't read out the whole menu. The Social Pack fits most listings.",b:`For a listing like [address], I'd go with the Social Pack at ${me.p2}. Up to 20 of your photos brought to life, all 3 versions, the Just Listed and Open House cuts, 2 extra reels and 3 ad copy variations, back within 24 hours.\n\nIf you'd rather have us build and run the ads for you, that's Full Launch at ${me.p3}.\n\nYou approve the invoice before anything is charged.`},
+    {t:"Step 5. Answer the question they asked",w:"One or two sentences from the objection answers below, then go straight back to the ask.",b:`[Answer their question in one or two sentences, from the objection answers below.]\n\nDoes that answer it?\n\n[If yes, go to step 6.]`},
+    {t:"Step 6. Ask, then stop talking",w:"The quiet after the ask is part of the close. Let them speak first, even if it takes ten seconds.",b:`Want us to start your Social Pack today?\n\n[Stop talking. Wait for their answer.]`},
+    {t:"After the yes: send their client link before you hang up",w:"Agency tools > Clients: pick the package, enter the price, tap Create client link, then Text it.",b:`Perfect. I'm texting you a private link right now. On it you'll accept the client agreement and send your photos or the MLS link. You approve the invoice before anything is charged, and once your photos and payment are in, your video is back within 24 hours.\n\n[If it was a partner lead, tap Mark closed on it in My link & leads.]`}];
+  return [
+   {g:"Before the call (10 minutes)",items:[
+    {t:"Your prep checklist",w:"Do these before every call.",b:`1. Make the demo from 2 of their own listing photos in the Studio: one strong room and the outside of the house. This season, turn on the free Holiday edit for a Christmas opening and a holiday greeting on the end card.\n2. Know the listing: price, days on market, any price cuts, what stands out about the home.\n3. Pick the package you'll offer (see "Which package to offer" below).\n4. Have Agency tools > Clients open, so you can send their client link while you're still on the call.\n5. Read the 6 steps once out loud.`}]},
+   {g:"The close, step by step: what to say",items:steps},
+   {g:"Objections: what they say, and what you say",items:[
+    {t:"“Is it fake?” or “Is it AI?”",w:"Say it plainly. Their own photos are the proof.",b:`No. It's your real listing photos, brought to life: the fan spins, the fire flickers, the camera moves through the room. Nothing is added to or taken out of the house. If we virtually stage an empty room, it's labeled "Virtually staged." Most agents put "Motion enhanced from listing photos" in the caption.`},
+    {t:"“Will the MLS take it?”",w:"Every package includes an unbranded version.",b:`Every package comes with an unbranded MLS version: no name, no phone number, no logo. Every MLS has its own rules for virtual tours, so check yours. The branded versions are for your social media and your website.`},
+    {t:"“I don't have time right now”",w:"Timing is the reason to say yes, not no.",b:`That's the point of it. There's no shoot to schedule and nothing for your seller to do. You send the listing link or the photos, and it's back within 24 hours. If you need it sooner, there's a 12-hour rush for $149.`},
+    {t:"“How much?” or “That's a lot”",w:"Compare it with a videographer, then offer the smaller package.",b:`A videographer package usually runs $1,200 to $2,400, plus a shoot to schedule with your seller. The Social Pack is ${me.p2}, made from photos you already have and back in 24 hours. If you'd like to start smaller, the Listing Reel is ${me.p1}.`},
+    {t:"“Let me think about it”",w:"Find the one thing they're unsure about and answer that.",b:`Of course. What part do you want to think over: the price, the timing, or how it'll look?\n\n[Answer that one thing.]\n\nWant us to start it today so it's ready by [day]?`},
+    {t:"“I need to ask my seller”",w:"Hand them something to show the seller, and set the check-in time.",b:`That makes sense. Show them the clip of their own home. It shows them you're doing something new to market it. I'll text you the link now so you can forward it. When should I check back with you, later today or tomorrow morning?`},
+    {t:"“I already have a videographer”",w:"Position it as an add-on, not a replacement.",b:`That's great, and this isn't meant to replace them. It's for the listings where a full shoot doesn't make sense, or when you need something fast. It's made from the photos you already have, so there's nothing to schedule with the seller, and it's back in 24 hours.`},
+    {t:"“Will it look like a slideshow?”",w:"Play the clip again.",b:`No. Watch it again: the fan spins, the light moves and the camera glides through the room. A slideshow just fades from one photo to the next.`},
+    {t:"“My photos aren't great”",w:"Take the risk off the table.",b:`Send them anyway. If they won't make a great video, we'll tell you before you pay anything.`}]},
+   {g:"Follow-up: when they don't say yes on the call",items:[
+    {t:"Same day: email after the call",w:"Send it within an hour of hanging up. Attach or link their demo.",s:`Your [address] video, plan and pricing`,b:`Hi [Agent],\n\nThanks for taking the time today. Here's everything from our call in one place.\n\nYour demo, made from your own listing photos: [demo link]\n\nFor [address], I'd go with the Social Pack at ${me.p2}, because [what they told you matters most to them]. You approve the invoice before anything is charged, and your video is back within 24 hours.\n\nJust reply with the package you'd like and I'll send your private link to get started.\n\n${sig}`},
+    {t:"Day 1: text",w:"Short. One question.",b:`Hi [Agent], ${first} here. Did your seller get a chance to see the [address] clip? I can get your Social Pack started today. Just reply "yes."\n${name} · ${phone}`},
+    {t:"Day 3: email",w:"Answer the question they're most likely stuck on.",s:`Re: Your [address] video, plan and pricing`,b:`Hi [Agent],\n\nChecking in on [address]. If timing is the question, there's nothing to schedule: send the listing link and you'll have the video back within 24 hours.\n\nIf you'd like to start smaller, the Listing Reel is ${me.p1}.\n\nWant me to get it started?\n\n${sig}`},
+    {t:"Day 7: last text",w:"Leave the door open, then stop.",b:`Hi [Agent], ${first} here. I'll stop following up on [address]. If you'd like a video for it or for your next listing, just reply here and I'll take it from there.\n${name} · ${phone}`},
+    {t:"After delivery: ask for the next listing",w:"Happy agents order again and bring their office.",b:`Hi [Agent], how did the [address] video go over with your seller? Do you have a listing coming up that should get one too? And if someone in your office could use it, I'd be glad to show them the same demo.\n${name} · ${phone}\n${page}`}]},
+   {g:"Rules for every call",items:[
+    {t:"Leads, credit and what never to say",w:"Read before you dial.",nocopy:true,b:`• Partner leads: call, text or email any of them. Close it and you keep the closer %.\n• Never tell a lead which partner it came from.\n• Tap Mark in process when you start on a lead, and Mark closed when the sale is made.\n• Don't promise a video sells a home faster or for more. Say it gets the home seen and gets the seller excited.\n• If anyone asks you to stop contacting them, stop, and don't contact them again.`},
+    {t:"After every call, ask yourself 3 questions",w:"This is how the close gets better.",nocopy:true,b:`1. Did I get their goal, in their words, before I showed anything?\n2. Did I make one offer, not a menu?\n3. Did I ask for the order, and then stop talking?`}]}];
+}
+function closeScript(me){ const g=closeTraining(me).find(x=>/step by step/.test(x.g)); return g.items.map(it=>`${it.t}\n${it.b}`).join("\n\n"); }
+function renderClose(){
+  const box=$("#closeBody"); if(!box) return; const me=toolsMe(); box.innerHTML="";
+  const tip=document.createElement("p"); tip.className="small"; tip.style.marginTop="12px"; tip.textContent="Replace [Agent] and [address] before you use a script. Your name, phone, email and prices are already filled in (change them under Your details).";
+  box.appendChild(tip);
+  const groups=closeTraining(me);
+  groups.forEach((gr,gi)=>{ const g=document.createElement("div"); g.className="tools-group"; g.textContent=gr.g; box.appendChild(g);
+    gr.items.forEach(it=>box.appendChild(scriptCard(it)));
+    if(gi===1) box.appendChild(closePricing(me)); });
+  const fine=document.createElement("p"); fine.className="fine";
+  fine.textContent="Prices shown are your own, from Your details. Add-on prices are set by Reel Listing Studio. Nothing is charged when an agent sends the form: they approve an invoice first.";
+  box.appendChild(fine);
+}
+function closePricing(me){
+  const wrap=document.createElement("div");
+  const g=document.createElement("div"); g.className="tools-group"; g.textContent="Your prices, and which package to offer"; wrap.appendChild(g);
+  const c=document.createElement("div"); c.className="script";
+  const rows=[["Listing Reel",me.p1,"Up to 10 photos, all 3 versions (vertical, widescreen, MLS), a ready-to-post caption. 24 hours."],["Social Pack",me.p2,"Most listings. Up to 20 photos, all 3 versions, up to 3 empty rooms virtually staged, 2 extra reels, Just Listed and Open House cuts, 3 ad copy variations. 24 hours."],["Full Launch",me.p3,"Everything in the Social Pack, up to 40 photos, ads built and launched for you (ad spend separate), 5 extra reels, a Just Sold cut, 5 ad copy variations, top of the queue."]];
+  c.innerHTML=`<table class="close-table"><thead><tr><th>Package</th><th>Price</th><th>What the agent gets</th></tr></thead><tbody></tbody></table><pre></pre>`;
+  const tb=c.querySelector("tbody");
+  rows.forEach(r=>{ const tr=document.createElement("tr"); r.forEach(x=>{ const td=document.createElement("td"); td.textContent=x; tr.appendChild(td); }); tb.appendChild(tr); });
+  c.querySelector("pre").textContent=`Add-ons: extra reel $99 · 12-hour rush $149 · Airbnb or VRBO version $149.\n\nWhich package to offer:\n• Most listings: the Social Pack.\n• They want the ads run for them, or it's a high-end listing: Full Launch.\n• They want to start small: the Listing Reel.\n• A vacation rental: add the Airbnb or VRBO version.`;
+  wrap.appendChild(c); return wrap;
+}
+$("#closeCopyAll").onclick=async()=>{ const txt=closeScript(toolsMe()), n=$("#closeCopyNote"); try{ await navigator.clipboard.writeText(txt); n.textContent="Copied. Paste it into your notes before the call."; setTimeout(()=>n.textContent="",2400); }catch(e){ prompt("Copy your call script:",txt); } };
 function renderToolVideos(){
   const box=$("#toolsVideos"); if(box.dataset.done) return; box.dataset.done="1";
   const grid=document.createElement("div"); grid.className="vid-grid";
@@ -3564,8 +3653,9 @@ function openTools(){
   if(ACCT&&ACCT.user&&ACCT.user.refCode) $('#toolsSeg button[data-v="link"]').click();
 }
 $("#toolsPill").onclick=openTools;
+$("#newsClose").onclick=()=>{ $('#toolsSeg button[data-v="close"]').click(); setTimeout(()=>$("#toolsClose").scrollIntoView({behavior:"smooth",block:"start"}),60); };
 $("#newsScripts").onclick=()=>{ $('#toolsSeg button[data-v="scripts"]').click(); setTimeout(()=>{ const h=[...$$("#toolsScripts *")].find(e=>e.children.length===0&&/New music: announce/.test(e.textContent)); if(h) h.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
-$$("#toolsSeg button").forEach(b=>b.onclick=()=>{ segSync("toolsSeg",b.dataset.v); $("#toolsLink").hidden=b.dataset.v!=="link"; if(b.dataset.v==="link") renderMyLeads(); $("#toolsClients").hidden=b.dataset.v!=="clients"; if(b.dataset.v==="clients") renderOrders(); $("#toolsVideos").hidden=b.dataset.v!=="videos"; $("#toolsPlan").hidden=b.dataset.v!=="plan"; $("#toolsScripts").hidden=b.dataset.v!=="scripts"; $("#toolsMe").hidden=b.dataset.v!=="me"; });
+$$("#toolsSeg button").forEach(b=>b.onclick=()=>{ segSync("toolsSeg",b.dataset.v); $("#toolsLink").hidden=b.dataset.v!=="link"; if(b.dataset.v==="link") renderMyLeads(); $("#toolsClients").hidden=b.dataset.v!=="clients"; if(b.dataset.v==="clients") renderOrders(); $("#toolsVideos").hidden=b.dataset.v!=="videos"; $("#toolsPlan").hidden=b.dataset.v!=="plan"; $("#toolsClose").hidden=b.dataset.v!=="close"; $("#toolsScripts").hidden=b.dataset.v!=="scripts"; $("#toolsMe").hidden=b.dataset.v!=="me"; });
 ["tmName","tmPhone","tmEmail","tmP1","tmP2","tmP3","tmDemo","tmLinkMode"].forEach(id=>$("#"+id).addEventListener("input",saveToolsMe));
 $("#tmDemo").addEventListener("change",saveToolsMe); $("#tmLinkMode").addEventListener("change",saveToolsMe);
 function renderMyLink(){
