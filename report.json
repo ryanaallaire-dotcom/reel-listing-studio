@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "name": "signed in as the owner",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "owner: Your details opens, with the price boxes",
+      "ok": true,
+      "detail": "[\"My link & leads\",\"Clients\",\"Demo & ad videos\",\"Text, email & Messenger scripts\",\"Launch Plan\",\"Your details\"]"
+    },
+    {
+      "name": "owner: the package editor shows on the owner's account (report only)",
+      "ok": true,
+      "detail": "{\"boxShown\":false,\"cards\":0}"
+    },
+    {
+      "name": "owner creates a partner with Reel Business Studio on",
+      "ok": true,
+      "detail": "{\"s\":200,\"link\":\"http://127.0.0.1:18961/studio?setup=5ca809ff5314c233d2b9a8b034ece4355e5511ba1da74e87\",\"biz\":200}"
+    },
+    {
+      "name": "signed in as the partner",
+      "ok": true,
+      "detail": "{\"s\":200,\"partner\":true,\"ref\":\"y4hg2m\",\"biz\":true}"
+    },
+    {
+      "name": "partner-computer: Your packages shows under the prices, with a tab for each studio",
+      "ok": true,
+      "detail": "{\"boxShown\":true,\"rbs\":true,\"cards\":[\"Listing Reel:5\",\"Social Pack:8\",\"Full Launch:9\"]}"
+    },
+    {
+      "name": "partner-computer: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":1043,\"cw\":1043}"
+    },
+    {
+      "name": "partner-computer: the Reel Business Studio tab shows its 4 packages",
+      "ok": true,
+      "detail": "Intro First Video:4 | Single Ad Reel:4 | Social Pack:5 | Launch Pack:5"
+    },
+    {
+      "name": "partner-computer: changing a check-mark line and saving works",
+      "ok": true,
+      "detail": "Saved. Your sales page shows these lines now."
+    },
+    {
+      "name": "partner-computer: the partner's sales page shows the saved line",
+      "ok": true,
+      "detail": "\n      Listing ReelFor a quick, clean listing video.\n      Contact Jordan for pricing\n      Test line from the package checkAll 3 versions: vertical, widescreen, MLSReady-to-post captionUnlimited revi"
+    },
+    {
+      "name": "partner-phone: Your packages shows under the prices, with a tab for each studio",
+      "ok": true,
+      "detail": "{\"boxShown\":true,\"rbs\":true,\"cards\":[\"Listing Reel:5\",\"Social Pack:8\",\"Full Launch:9\"]}"
+    },
+    {
+      "name": "partner-phone: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"page\":true,\"dlg\":true,\"sw\":356,\"cw\":356}"
+    },
+    {
+      "name": "partner-phone: the Reel Business Studio tab shows its 4 packages",
+      "ok": true,
+      "detail": "Intro First Video:4 | Single Ad Reel:4 | Social Pack:5 | Launch Pack:5"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
