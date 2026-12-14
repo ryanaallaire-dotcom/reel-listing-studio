@@ -57,6 +57,13 @@ for (const [ctx, tag] of [[dctx, "desktop"], [pctx, "phone"]]) {
   const lay = await p.evaluate(() => { const d = document.querySelector("#toolsDlg"), tb = document.querySelector("#toolsClose .close-table").getBoundingClientRect(), seg = document.querySelector("#toolsSeg").getBoundingClientRect(), dl = d.querySelector(".dlg-in").getBoundingClientRect();
     return { sideways: document.documentElement.scrollWidth > innerWidth + 1, tableFits: tb.right <= dl.right + 1 && tb.left >= dl.left - 1, segFits: seg.right <= dl.right + 1, dlgW: Math.round(dl.width), tbW: Math.round(tb.width) }; });
   check(`${tag}: nothing runs off the side; table and tabs fit`, !lay.sideways && lay.tableFits && lay.segFits, lay);
+  // training replays
+  const rp = await p.evaluate(() => { const c = document.querySelector("#closeReplays"), f = document.querySelector("#replayFrame1"), r = c.getBoundingClientRect(), fr = f.getBoundingClientRect(), dl = document.querySelector("#toolsDlg .dlg-in").getBoundingClientRect(), links = [...c.querySelectorAll("a")].map(a => ({ h: a.href, t: a.target, rel: a.rel, txt: a.textContent.trim() }));
+    return { shown: r.height > 0 && getComputedStyle(c).display !== "none", src: f.src, fw: Math.round(fr.width), fh: Math.round(fr.height), fits: fr.right <= dl.right + 1 && fr.left >= dl.left - 1, before: !!(c.compareDocumentPosition(document.querySelector("#closeBody")) & Node.DOCUMENT_POSITION_FOLLOWING), links }; });
+  check(`${tag}: Training replays card shows above the scripts, with the Drive recording loaded in a 16:9 player that fits`, rp.shown && rp.before && rp.src === "https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/preview" && rp.fits && Math.abs(rp.fw / rp.fh - 16 / 9) < 0.05, rp);
+  check(`${tag}: 5 replay links, all direct, open in a new tab`, rp.links.length === 5 && rp.links.every(l => l.t === "_blank" && /noopener/.test(l.rel) && !/google\.com\/url/.test(l.h)) && rp.links.filter(l => /attendee\.gotowebinar\.com\/recording\/\d+$/.test(l.h)).length === 4, rp.links);
+  await p.locator("#closeReplays").scrollIntoViewIfNeeded(); await p.waitForTimeout(4000);
+  await p.locator("#closeReplays").screenshot({ path: path.join(OUT, `00-${tag}-replays.png`) }).catch(e => errs.push("replays shot " + e.message));
   await p.locator("#toolsClose").screenshot({ path: path.join(OUT, `01-${tag}-sell-and-close-full.png`) }).catch(e => errs.push("full shot " + e.message));
   await p.locator("#toolsClose .close-intro").scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(OUT, `02-${tag}-sell-and-close-top.png`) });
