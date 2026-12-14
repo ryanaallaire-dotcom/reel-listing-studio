@@ -356,6 +356,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .news-card li{margin:4px 0}
 .news-card .tools-group{margin-top:12px}
 .close-steps li b{color:var(--fg)}
+.close-start h3{margin:0 0 6px}.close-start .muted{color:var(--muted)}.close-start .pick{margin:8px 0 4px;padding-left:18px}.close-start .pick li{margin:0 0 5px}.close-start .step{margin:12px 0 0}.close-start .step b.n{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px;margin-right:6px}.close-start .step ul{margin:6px 0 0;padding-left:18px}.close-start .step li{margin:0 0 4px}
 .close-replays{margin-top:12px}.replay-frame{position:relative;width:100%;aspect-ratio:16/9;margin:8px 0 6px;border-radius:10px;overflow:hidden;background:#000}.replay-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .close-table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
 .close-table th,.close-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -540,19 +541,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
     <div id="toolsVideos" class="tools-pane"></div>
     <div id="toolsScripts" class="tools-pane" hidden></div>
     <div id="toolsClose" class="tools-pane" hidden>
-      <div class="news-card close-intro">
-        <h3>Sell &amp; close: the 6-step close</h3>
-        <p class="small" style="margin:0">This is the close we ran live in partner training on a $615K listing, with partners watching. One call, about 20 minutes. Your demo does the selling. Your job is to ask good questions, make one offer, ask for the order and then stop talking.</p>
-        <ol class="small close-steps">
-          <li><b>Open (2 min):</b> get their goals, in their words, before you show anything.</li>
-          <li><b>Show the clips (5 min):</b> play the demo made from their own listing photos.</li>
-          <li><b>Walk the plan (8 min):</b> tie every piece to what they told you.</li>
-          <li><b>Make one offer (3 min):</b> the Social Pack fits most listings.</li>
-          <li><b>Answer the question they asked:</b> one or two sentences, then back to the ask.</li>
-          <li><b>Ask, then stop talking:</b> &ldquo;Want us to start your Social Pack today?&rdquo;</li>
-        </ol>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="closeCopyAll">Copy the whole call script</button><span class="small" id="closeCopyNote" aria-live="polite"></span></div>
-      </div>
+      <div class="news-card close-start" id="closeStart"></div>
       <div class="news-card close-replays" id="closeReplays">
         <h3>Training replays</h3>
         <p class="small" style="margin:0 0 10px">Watch these before your first call. Then use the steps and scripts below on your own calls.</p>
@@ -569,6 +558,19 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           <a class="btn sm" href="https://attendee.gotowebinar.com/recording/4166565688455806468" target="_blank" rel="noopener">Live training replay 3</a>
           <a class="btn sm" href="https://attendee.gotowebinar.com/recording/4746379951401779115" target="_blank" rel="noopener">Live training replay 4</a>
         </div>
+      </div>
+      <div class="news-card close-intro">
+        <h3>Sell &amp; close: the 6-step close</h3>
+        <p class="small" style="margin:0">This is the close we ran live in partner training on a $615K listing, with partners watching. One call, about 20 minutes. Your demo does the selling. Your job is to ask good questions, make one offer, ask for the order and then stop talking.</p>
+        <ol class="small close-steps">
+          <li><b>Open (2 min):</b> get their goals, in their words, before you show anything.</li>
+          <li><b>Show the clips (5 min):</b> play the demo made from their own listing photos.</li>
+          <li><b>Walk the plan (8 min):</b> tie every piece to what they told you.</li>
+          <li><b>Make one offer (3 min):</b> the Social Pack fits most listings.</li>
+          <li><b>Answer the question they asked:</b> one or two sentences, then back to the ask.</li>
+          <li><b>Ask, then stop talking:</b> &ldquo;Want us to start your Social Pack today?&rdquo;</li>
+        </ol>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="closeCopyAll">Copy the whole call script</button><span class="small" id="closeCopyNote" aria-live="polite"></span></div>
       </div>
       <div id="closeBody"></div>
     </div>
@@ -3558,7 +3560,59 @@ function closeTraining(me){
     {t:"After every call, ask yourself 3 questions",w:"This is how the close gets better.",nocopy:true,b:`1. Did I get their goal, in their words, before I showed anything?\n2. Did I make one offer, not a menu?\n3. Did I ask for the order, and then stop talking?`}]}];
 }
 function closeScript(me){ const g=closeTraining(me).find(x=>/step by step/.test(x.g)); return g.items.map(it=>`${it.t}\n${it.b}`).join("\n\n"); }
+function closeStart(me){
+  return { title:"Start here: your first sale in 3 steps",
+    intro:"Every partner's market is a little different, but this is the path that's working right now. Do it in order, and don't skip ahead to the call.",
+    pick:[["Lead with the Social Pack ("+me.p2+").","It fits most listings, and it's the one offer we made on the live close. Make one offer, not three."],
+      ["Step up to Full Launch ("+me.p3+")","when the listing is $750K or more, or the agent wants the ads run for them."],
+      ["Step down to the Listing Reel ("+me.p1+")","only if they say the Social Pack is too much. Never open with it."],
+      ["Hold for now:","Reel Business Studio, add-ons and office or team deals. Get your first 3 listing agents to yes first. If an agent runs a team or an office, tell us that day and we'll build the demo and call plan with you."]],
+    steps:[["Get ready","Day 1, about an hour",["Check Your details (name, phone, email, prices) and your link under My link & leads.","Make one demo in the Studio from a real listing, 8 to 12 photos. Watch it on your phone.","Watch the training replay below."]],
+      ["Reach 10 agents","Days 2 to 7, 30 minutes a day",["Pick 10 listing agents: people you know first, then $500K+ listings that have sat 60+ days and had a price cut.","Check each listing on Zillow or the MLS before you write. A wrong price or date kills trust.","Send each one the new-listing or price-cut script from the Text, email & Messenger scripts tab, with their address filled in.","Follow up 3 to 5 days later with anyone who hasn't answered."]],
+      ["Book the call and close","When an agent answers",["Answer the same day and book a 20-minute call.","Before the call, make a sample from their own listing photos.","On the call, run the 6-step close below and offer the Social Pack.","When they say yes, make their client link in the Clients tab and send it before you hang up."]]],
+    plan:`My plan
+My market: [city or area]
+Listings I'm going after: $[price] and up
+My demo listing: [address]
+I lead with: the Social Pack, ${me.p2}
+
+My 10 agents (name · listing · sent · follow up)
+1. [Agent] · [address] · [date] · [date]
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+9.
+10.
+
+Every day:
+• 10 new-listing texts or DMs
+• Follow up with everyone from 3 to 5 days ago
+• 1 post with my link
+• Answer every request the same day
+
+My goal: 3 agents say yes by [date].` };
+}
+function renderCloseStart(me){
+  const box=$("#closeStart"); if(!box) return; const d=closeStart(me); box.innerHTML="";
+  const h=document.createElement("h3"); h.textContent=d.title; box.appendChild(h);
+  const p=document.createElement("p"); p.className="small"; p.style.margin="0"; p.textContent=d.intro; box.appendChild(p);
+  const g=document.createElement("div"); g.className="tools-group"; g.textContent="Which package to sell"; box.appendChild(g);
+  const ul=document.createElement("ul"); ul.className="small pick";
+  d.pick.forEach(([a,b])=>{ const li=document.createElement("li"), bb=document.createElement("b"); bb.textContent=a; li.appendChild(bb); li.appendChild(document.createTextNode(" "+b)); ul.appendChild(li); }); box.appendChild(ul);
+  d.steps.forEach(([t,w,items],i)=>{ const st=document.createElement("div"); st.className="step small";
+    const n=document.createElement("b"); n.className="n"; n.textContent=String(i+1); const tt=document.createElement("b"); tt.textContent=t; const ww=document.createElement("span"); ww.className="muted"; ww.textContent=" · "+w;
+    st.append(n,tt,ww); const l=document.createElement("ul"); items.forEach(x=>{ const li=document.createElement("li"); li.textContent=x; l.appendChild(li); }); st.appendChild(l); box.appendChild(st); });
+  const g2=document.createElement("div"); g2.className="tools-group"; g2.textContent="Your plan: copy it, fill it in, keep it by you"; box.appendChild(g2);
+  box.appendChild(scriptCard({t:"My plan",w:"Fill in the brackets. Check off each agent as you go.",b:d.plan}));
+  const help=document.createElement("p"); help.className="small"; help.style.margin="8px 0 0"; help.textContent="Stuck on a step? Call or text (715) 222-6776 or email support@advancemarketinggroup.net.";
+  box.appendChild(help);
+}
 function renderClose(){
+  renderCloseStart(toolsMe());
   const box=$("#closeBody"); if(!box) return; const me=toolsMe(); box.innerHTML="";
   const tip=document.createElement("p"); tip.className="small"; tip.style.marginTop="12px"; tip.textContent="Replace [Agent] and [address] before you use a script. Your name, phone, email and prices are already filled in (change them under Your details).";
   box.appendChild(tip);
