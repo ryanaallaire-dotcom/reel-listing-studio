@@ -356,6 +356,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
 .news-card li{margin:4px 0}
 .news-card .tools-group{margin-top:12px}
 .close-steps li b{color:var(--fg)}
+.close-replays{margin-top:12px}.replay-frame{position:relative;width:100%;aspect-ratio:16/9;margin:8px 0 6px;border-radius:10px;overflow:hidden;background:#000}.replay-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .close-table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
 .close-table th,.close-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .close-table th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -551,6 +552,23 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           <li><b>Ask, then stop talking:</b> &ldquo;Want us to start your Social Pack today?&rdquo;</li>
         </ol>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="closeCopyAll">Copy the whole call script</button><span class="small" id="closeCopyNote" aria-live="polite"></span></div>
+      </div>
+      <div class="news-card close-replays" id="closeReplays">
+        <h3>Training replays</h3>
+        <p class="small" style="margin:0 0 10px">Watch these before your first call. Then use the steps and scripts below on your own calls.</p>
+        <div class="replay-main">
+          <b>RLS partner training</b> <span class="small">(1 hr 21 min)</span>
+          <div class="replay-frame"><iframe id="replayFrame1" title="RLS partner training replay" loading="lazy" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <a class="small" href="https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/view" target="_blank" rel="noopener">Open it in a new tab</a>
+        </div>
+        <div class="tools-group" style="margin-top:14px">Earlier live trainings</div>
+        <p class="small" style="margin:0 0 8px">These play on GoToWebinar. It asks for your name and email the first time, then plays the replay.</p>
+        <div class="row replay-links" style="gap:8px;flex-wrap:wrap">
+          <a class="btn sm" href="https://attendee.gotowebinar.com/recording/5283746467292984413" target="_blank" rel="noopener">Live training replay 1</a>
+          <a class="btn sm" href="https://attendee.gotowebinar.com/recording/8489268165067403615" target="_blank" rel="noopener">Live training replay 2</a>
+          <a class="btn sm" href="https://attendee.gotowebinar.com/recording/4166565688455806468" target="_blank" rel="noopener">Live training replay 3</a>
+          <a class="btn sm" href="https://attendee.gotowebinar.com/recording/4746379951401779115" target="_blank" rel="noopener">Live training replay 4</a>
+        </div>
       </div>
       <div id="closeBody"></div>
     </div>
@@ -3655,7 +3673,7 @@ function openTools(){
 $("#toolsPill").onclick=openTools;
 $("#newsClose").onclick=()=>{ $('#toolsSeg button[data-v="close"]').click(); setTimeout(()=>$("#toolsClose").scrollIntoView({behavior:"smooth",block:"start"}),60); };
 $("#newsScripts").onclick=()=>{ $('#toolsSeg button[data-v="scripts"]').click(); setTimeout(()=>{ const h=[...$$("#toolsScripts *")].find(e=>e.children.length===0&&/New music: announce/.test(e.textContent)); if(h) h.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
-$$("#toolsSeg button").forEach(b=>b.onclick=()=>{ segSync("toolsSeg",b.dataset.v); $("#toolsLink").hidden=b.dataset.v!=="link"; if(b.dataset.v==="link") renderMyLeads(); $("#toolsClients").hidden=b.dataset.v!=="clients"; if(b.dataset.v==="clients") renderOrders(); $("#toolsVideos").hidden=b.dataset.v!=="videos"; $("#toolsPlan").hidden=b.dataset.v!=="plan"; $("#toolsClose").hidden=b.dataset.v!=="close"; $("#toolsScripts").hidden=b.dataset.v!=="scripts"; $("#toolsMe").hidden=b.dataset.v!=="me"; });
+$$("#toolsSeg button").forEach(b=>b.onclick=()=>{ segSync("toolsSeg",b.dataset.v); $("#toolsLink").hidden=b.dataset.v!=="link"; if(b.dataset.v==="link") renderMyLeads(); $("#toolsClients").hidden=b.dataset.v!=="clients"; if(b.dataset.v==="clients") renderOrders(); $("#toolsVideos").hidden=b.dataset.v!=="videos"; $("#toolsPlan").hidden=b.dataset.v!=="plan"; $("#toolsClose").hidden=b.dataset.v!=="close"; if(b.dataset.v==="close"){ const f=$("#replayFrame1"); if(f&&!f.src) f.src="https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/preview"; } $("#toolsScripts").hidden=b.dataset.v!=="scripts"; $("#toolsMe").hidden=b.dataset.v!=="me"; });
 ["tmName","tmPhone","tmEmail","tmP1","tmP2","tmP3","tmDemo","tmLinkMode"].forEach(id=>$("#"+id).addEventListener("input",saveToolsMe));
 $("#tmDemo").addEventListener("change",saveToolsMe); $("#tmLinkMode").addEventListener("change",saveToolsMe);
 function renderMyLink(){
