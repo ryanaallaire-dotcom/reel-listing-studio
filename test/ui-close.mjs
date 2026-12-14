@@ -30,8 +30,8 @@ for (const [ctx, tag] of [[dctx, "desktop"], [pctx, "phone"]]) {
   await p.locator('#toolsSeg button[data-v="close"]').click(); await p.waitForTimeout(400);
   const st = await p.evaluate(() => { const box = document.querySelector("#toolsClose"), t = box.textContent;
     const panes = [...document.querySelectorAll("#toolsDlg .tools-pane")].filter(e => !e.hidden).map(e => e.id);
-    const groups = [...box.querySelectorAll(".tools-group")].map(g => g.textContent);
-    const cards = [...box.querySelectorAll(".script")].map(c => (c.querySelector(".h b")||{}).textContent||"(pricing)");
+    const groups = [...box.querySelectorAll("#closeBody .tools-group")].map(g => g.textContent);
+    const cards = [...box.querySelectorAll("#closeBody .script")].map(c => (c.querySelector(".h b")||{}).textContent||"(pricing)");
     const rows = [...box.querySelectorAll(".close-table tbody tr")].map(r => r.textContent.replace(/\s+/g, " ").slice(0, 40));
     return { panes, groups, n: cards.length, cards, rows, pat: /Pat/.test(t) && /\(555\) 010-2000/.test(t), ask: /Want us to start your Social Pack today\?/.test(t), p2: /\$797/.test(t), p1: /\$497/.test(t), p3: /\$1,297/.test(t), noClaims: !/75%|sold faster/.test(t), steps: box.querySelectorAll(".close-steps li").length }; });
   check(`${tag}: only the Sell & close pane shows`, st.panes.length === 1 && st.panes[0] === "toolsClose", st.panes);
@@ -57,6 +57,12 @@ for (const [ctx, tag] of [[dctx, "desktop"], [pctx, "phone"]]) {
   const lay = await p.evaluate(() => { const d = document.querySelector("#toolsDlg"), tb = document.querySelector("#toolsClose .close-table").getBoundingClientRect(), seg = document.querySelector("#toolsSeg").getBoundingClientRect(), dl = d.querySelector(".dlg-in").getBoundingClientRect();
     return { sideways: document.documentElement.scrollWidth > innerWidth + 1, tableFits: tb.right <= dl.right + 1 && tb.left >= dl.left - 1, segFits: seg.right <= dl.right + 1, dlgW: Math.round(dl.width), tbW: Math.round(tb.width) }; });
   check(`${tag}: nothing runs off the side; table and tabs fit`, !lay.sideways && lay.tableFits && lay.segFits, lay);
+  // start here
+  const sh = await p.evaluate(() => { const c = document.querySelector("#closeStart"), all = [...document.querySelectorAll("#toolsClose > .news-card, #toolsClose > #closeBody")].map(e => e.id || e.className), r = c.getBoundingClientRect(), dl = document.querySelector("#toolsDlg .dlg-in").getBoundingClientRect();
+    return { order: all, title: c.querySelector("h3").textContent, picks: [...c.querySelectorAll(".pick li")].map(l => l.textContent.slice(0, 60)), steps: c.querySelectorAll(".step").length, plan: !!c.querySelector(".script pre") && /My 10 agents/.test(c.querySelector(".script pre").textContent), fits: r.right <= dl.right + 1 && r.left >= dl.left - 1 }; });
+  check(`${tag}: Start here comes first: lead with the Social Pack at $797, what to hold back, 3 steps, a fill-in plan`, sh.order[0] === "closeStart" && sh.order[1] === "closeReplays" && /^Start here/.test(sh.title) && /Social Pack \(\$797\)/.test(sh.picks[0]) && /Hold for now/.test(sh.picks[3]) && sh.steps === 3 && sh.plan && sh.fits, sh);
+  { const btn = p.locator("#closeStart .script button"); await btn.click(); await p.waitForTimeout(150); const c = await p.evaluate(() => navigator.clipboard.readText()); check(`${tag}: Copy on My plan copies the fill-in plan with their price`, /^My plan/.test(c) && /Social Pack, \$797/.test(c) && /My goal: 3 agents/.test(c), c.slice(0, 80)); }
+  await p.locator("#closeStart").screenshot({ path: path.join(OUT, `00a-${tag}-start-here.png`) }).catch(e => errs.push("start shot " + e.message));
   // training replays
   const rp = await p.evaluate(() => { const c = document.querySelector("#closeReplays"), f = document.querySelector("#replayFrame1"), r = c.getBoundingClientRect(), fr = f.getBoundingClientRect(), dl = document.querySelector("#toolsDlg .dlg-in").getBoundingClientRect(), links = [...c.querySelectorAll("a")].map(a => ({ h: a.href, t: a.target, rel: a.rel, txt: a.textContent.trim() }));
     return { shown: r.height > 0 && getComputedStyle(c).display !== "none", src: f.src, fw: Math.round(fr.width), fh: Math.round(fr.height), fits: fr.right <= dl.right + 1 && fr.left >= dl.left - 1, before: !!(c.compareDocumentPosition(document.querySelector("#closeBody")) & Node.DOCUMENT_POSITION_FOLLOWING), links }; });
