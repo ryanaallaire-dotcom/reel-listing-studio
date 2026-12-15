@@ -491,6 +491,18 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="tools-group">Reel Business Studio</div>
       <p class="small" style="margin:0 0 6px">Send local businesses (restaurants, salons, barbers, contractors, gyms) to your business page. It shows an example reel for their industry, and you get the same 90-day credit for every request and sign-up.</p>
       <div class="linkbox"><input id="myBizLink" readonly aria-label="Your business link"><button class="btn sm primary" id="copyBizLink" type="button">Copy link</button><a class="btn sm" id="openBizLink" target="_blank" rel="noopener">Open page</a></div>
+      <div class="tools-group" id="tidHead">Tracking links (TIDs)</div>
+      <div id="tidBox">
+        <p class="small" style="margin:0 0 8px">Sending people from different places? Pick where this link goes. It adds a tracking ID, so every request from it shows where it came from and who works the deal. You keep the same 90-day credit.</p>
+        <label class="tid-pick small" for="tidSel">Where you'll post or send it</label>
+        <select id="tidSel" style="width:100%;margin:4px 0 8px"></select>
+        <div id="tidOwnRow" class="linkbox" style="margin:0 0 8px" hidden><input id="tidOwn" maxlength="30" spellcheck="false" autocapitalize="off" placeholder="Name your tag, e.g. holiday-email" aria-label="Your own tag"></div>
+        <p class="small" id="tidWho" style="margin:0 0 8px"></p>
+        <p class="small" style="margin:0 0 4px">Agents page</p>
+        <div class="linkbox"><input id="tidLink" readonly aria-label="Your agents page link with this tracking ID"><button class="btn sm primary" id="copyTidLink" type="button">Copy link</button></div>
+        <p class="small" style="margin:8px 0 4px">Business page</p>
+        <div class="linkbox"><input id="tidBizLink" readonly aria-label="Your business page link with this tracking ID"><button class="btn sm primary" id="copyTidBizLink" type="button">Copy link</button></div>
+      </div>
       <div class="tools-group">Requests from agents</div><div id="myLeads" class="small">Loading…</div>
       <div class="tools-group">Agents who signed up through you</div><div id="mySignups" class="small"></div>
       <div class="tools-group">Partner leads</div>
@@ -3681,7 +3693,26 @@ function renderMyLink(){
   $("#myLink").value=url; $("#openMyLink").href=url; $("#codePrefix").textContent=`${siteURL().replace(/^https?:\/\//,"")}/`; $("#myCode").value=code||"";
   $("#codeForm").hidden=!code;
   const bz=code?`${siteURL()}/business/r/${code}`:`${siteURL()}/business`; $("#myBizLink").value=bz; $("#openBizLink").href=bz;
+  renderTidLinks();
 }
+/* tracking links (TIDs): the same partner link with ?tid=<source>, so each request shows where it came from and who works the deal */
+const tidClean=t=>String(t||"").toLowerCase().trim().replace(/[\s_]+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/^-+|-+$/g,"").slice(0,30);
+function renderTidLinks(){
+  const code=ACCT&&ACCT.user&&ACCT.user.refCode, list=(ACCT&&ACCT.tids)||[], sel=$("#tidSel");
+  $("#tidHead").hidden=$("#tidBox").hidden=!code||!list.length; if(!code||!list.length) return;
+  if(!sel.options.length){ list.forEach(t=>sel.add(new Option(t.label,t.key))); sel.add(new Option("Your own tag (you name it)","own")); }
+  const own=sel.value==="own", t=own?null:list.find(x=>x.key===sel.value)||list[0];
+  $("#tidOwnRow").hidden=!own;
+  const tid=own?tidClean($("#tidOwn").value):t.key;
+  $("#tidWho").textContent=own?(tid?"You work these deals, like a personal referral. You earn 80% of each sale.":"Type a short name for your tag (letters, numbers, dashes).")
+    :`${t.hint} ${t.works==="team"?"You earn":"You keep"} ${t.pay}% of each sale.`;
+  const q=tid?`?tid=${tid}`:"";
+  $("#tidLink").value=`${siteURL()}/${code}${q}`; $("#tidBizLink").value=`${siteURL()}/business/r/${code}${q}`;
+}
+$("#tidSel").addEventListener("change",renderTidLinks);
+$("#tidOwn").addEventListener("input",e=>{ const v=e.target.value.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,""); if(v!==e.target.value) e.target.value=v; renderTidLinks(); });
+const copyField=(btn,inp)=>$(btn).onclick=async()=>{ const b=$(btn); try{ await navigator.clipboard.writeText($(inp).value); b.textContent="Copied \u2713"; setTimeout(()=>b.textContent="Copy link",1600); }catch(e){ prompt("Copy your link:",$(inp).value); } };
+copyField("#copyTidLink","#tidLink"); copyField("#copyTidBizLink","#tidBizLink");
 $("#copyBizLink").onclick=async()=>{ const b=$("#copyBizLink"); try{ await navigator.clipboard.writeText($("#myBizLink").value); b.textContent="Copied \u2713"; setTimeout(()=>b.textContent="Copy link",1600); }catch(e){ prompt("Copy your link:",$("#myBizLink").value); } };
 $("#copyMyLink").onclick=async()=>{ const b=$("#copyMyLink"); try{ await navigator.clipboard.writeText($("#myLink").value); b.textContent="Copied \u2713"; setTimeout(()=>b.textContent="Copy link",1600); }catch(e){ prompt("Copy your link:",$("#myLink").value); } };
 $("#myCode").addEventListener("input",e=>{ e.target.value=e.target.value.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,""); });
@@ -3700,6 +3731,9 @@ function leadRow(l,showPartner){
   if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.replace(/[^\d+]/g,""); a.textContent=fmtPhone(l.phone); c.appendChild(a); c.append("  "); }
   if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
   const x=d.querySelector(".x"); x.textContent=[l.demo?`Free ${l.brand==="rbs"?"business":"listing"} demo`:"",l.listing,l.notes,l.utm_source||l.utm_campaign?`ad: ${[l.utm_source,l.utm_campaign].filter(Boolean).join(" / ")}`:""].filter(Boolean).join(" | ");
+  // where the request came from (the tracking ID on the partner's link) and who works the deal; requests from before tracking IDs show neither
+  if(l.works&&(!showPartner||l.partner)){ const w=document.createElement("div"); w.className="tid-src"; w.style.cssText="margin-top:6px;font-weight:600";
+    w.textContent=`Source: ${l.source||(showPartner?"Partner link (no tracking ID)":"Your link (no tracking ID)")} \u2013 ${l.works==="team"?(showPartner?"Our team works this deal":"Our team works this deal for you"):(showPartner?`${l.partner} works this deal`:"You work this deal")}`; d.insertBefore(w,x.nextSibling); }
   // photos sent with a free demo request: tap one to open it full size
   if(Array.isArray(l.photos)&&l.photos.length){ const ph=document.createElement("div"); ph.className="lead-photos"; ph.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px";
     l.photos.forEach((u,i)=>{ const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; const im=document.createElement("img"); im.src=u; im.alt=`Demo photo ${i+1}`; im.loading="lazy";

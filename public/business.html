@@ -717,7 +717,7 @@ const BIZ=/*__BIZ__*/null;   // industries, captions and the sample businesses (
     var indName=sel.value==="other"?"Other":(IND[sel.value]||sel.value), q={}; try{ q=Object.fromEntries(new URLSearchParams(location.search)); }catch(x){}
     var data={ brand:"rbs", demo:true, link:link, photos:photos.payload(), name:$("fName").value, phone:$("fPhone").value, email:$("fEmail").value,
       listing:[$("fBiz").value.trim(),link].filter(Boolean).join(" | "), package:($("fPkg").value||"Business video")+" · "+indName,
-      coupon:$("fCode").value.trim().toUpperCase(), notes:$("fNotes").value, ref:$("fRef").value, utm_source:q.utm_source||"", utm_campaign:q.utm_campaign||"", website:(form.website&&form.website.value)||"" };
+      coupon:$("fCode").value.trim().toUpperCase(), notes:$("fNotes").value, ref:$("fRef").value, tid:(REF&&REF.tid)||"", utm_source:q.utm_source||"", utm_campaign:q.utm_campaign||"", website:(form.website&&form.website.value)||"" };
     fetch("/api/leads",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error||"That didn't go through. Try again in a moment."); return j; }); })
       .then(function(){ try{ if(window.fbq) fbq("track","Lead",{content_category:"Reel Business Studio",content_name:indName}); }catch(e){} Array.prototype.forEach.call(form.querySelectorAll(".f, .or-row, .refnote, .btn, .under, .err"),function(el){ el.hidden=true; }); $("fDone").hidden=false; })

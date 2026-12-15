@@ -694,6 +694,53 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     check("Demo: both sales pages, and each partner's copy, show the Claim FREE demo form with photos (4 listing, 6 business)", demoPage(rp, 4) && demoPage(mp, 4) && demoPage(bp, 6) && demoPage(mb, 6) && /"code":"gary"/.test(rp) && /"code":"gary"/.test(bp)
       && !/Get my listing video|Get my video ad|Send my listing<|Send my request</.test(rp + bp));
   }
+  // tracking IDs (TIDs): ?tid=<source> on a partner link tags each request with where it came from and who works the deal
+  {
+    const { tidInfo, cleanTid } = await import("../lib/tids.js");
+    const { crmPayload } = await import("../lib/crm.js");
+    check("TIDs: the standard sources say who works the deal (our team for Facebook ads, Muse and team referrals; the partner for their own)",
+      tidInfo("fb").works === "team" && tidInfo("muse").works === "team" && tidInfo("team").works === "team" && tidInfo("me").works === "partner" && tidInfo("FB").tid === "fb"
+      && tidInfo("Holiday Email!").tid === "holiday-email" && tidInfo("Holiday Email!").works === "partner" && tidInfo("") === null && cleanTid("<b>x</b>") === "bxb");
+    const gid0 = (await (await api(Gp, "/api/me", undefined, { as: "gary3" })).json()).user.refCode;
+    const open = await fetch(`http://127.0.0.1:${Gp}/${gid0}?tid=fb`), html = await open.text(), sc = open.headers.getSetCookie();
+    const ck = sc.map(c => c.split(";")[0]).join("; ");
+    check("TIDs: a partner link with ?tid= credits the partner, remembers the tracking ID and puts it on the page", open.status === 200 && /rls_ref=/.test(ck) && /rls_tid=\d+%3Afb/.test(ck) && /"tid":"fb"/.test(html), ck);
+    const bOpen = await fetch(`http://127.0.0.1:${Gp}/business/r/${gid0}?tid=muse`), bHtml = await bOpen.text();
+    check("TIDs: the business page link takes a tracking ID too", bOpen.status === 200 && /"tid":"muse"/.test(bHtml) && /tid:\(REF&&REF\.tid\)/.test(bHtml));
+    const L = (body, cookie) => fetch(`http://127.0.0.1:${Gp}/api/leads`, { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const fbLead = await L({ name: "Fay Facebook", email: "fay@realty.test", phone: "5550107001", tid: "fb" }, ck);
+    const ckOnly = await L({ name: "Cole Cookie", email: "cole@realty.test", phone: "5550107002" }, ck);
+    const own = await L({ name: "Oli Own", email: "oli@realty.test", phone: "5550107003", ref: gid0, tid: "Holiday Email" });
+    const plain = await L({ name: "Pam Plain", email: "pam@realty.test", phone: "5550107004", ref: gid0 });
+    const other = await L({ name: "Ozzy Other", email: "ozzy@realty.test", phone: "5550107005" }, `rls_ref=${gid0}; rls_tid=99999%3Afb`);
+    const direct = await L({ name: "Dan Direct", email: "dan@realty.test", phone: "5550107006", tid: "fb" });
+    const mineT = (await (await api(Gp, "/api/partner/leads", undefined, { as: "gary3" })).json()).leads;
+    const g = e => mineT.find(l => l.email === e) || {};
+    check("TIDs: each request keeps its tracking ID, source and who works the deal (from the form or the remembered link)",
+      [fbLead, ckOnly, own, plain, other, direct].every(r => r.status === 200)
+      && g("fay@realty.test").tid === "fb" && g("fay@realty.test").works === "team" && g("fay@realty.test").source === "Facebook ad"
+      && g("cole@realty.test").tid === "fb" && g("cole@realty.test").works === "team"
+      && g("oli@realty.test").tid === "holiday-email" && g("oli@realty.test").works === "partner" && /holiday-email/.test(g("oli@realty.test").source)
+      && g("pam@realty.test").tid === "" && g("pam@realty.test").works === "partner"
+      && g("ozzy@realty.test").tid === "" && g("ozzy@realty.test").works === "partner", JSON.stringify(mineT.slice(0, 6).map(l => [l.email, l.tid, l.works])));
+    const allT = (await (await api(Gp, "/api/account/admin/leads")).json()).leads, dan = allT.find(l => l.email === "dan@realty.test");
+    check("TIDs: a request with no partner keeps no tracking ID and our team works it; the owner sees the source on every lead",
+      dan && dan.tid === "" && dan.works === "team" && !dan.partner && allT.find(l => l.email === "fay@realty.test")?.source === "Facebook ad", JSON.stringify(dan));
+    const again = await fetch(`http://127.0.0.1:${Gp}/${gid0}?tid=muse`, { headers: { cookie: ck } }), againCk = again.headers.getSetCookie().join("; ");
+    check("TIDs: the same partner's link with a new tracking ID updates it and leaves the credit alone", again.status === 200 && /rls_tid=\d+%3Amuse/.test(againCk) && !/rls_ref=/.test(againCk) && /"tid":"muse"/.test(await again.text()), againCk);
+    const pay = crmPayload({ name: "Fay Facebook", tid: "fb", source: "Facebook ad", works: "team" }, { name: "Gary Test" });
+    const pay0 = crmPayload({ name: "Dan Direct", tid: "", works: "team" }, null);
+    check("TIDs: the CRM gets the tracking ID, the source and who works the deal, with tags to route it", pay.tid === "fb" && pay.lead_source === "Facebook ad" && pay.works_deal === "team" && /tid-fb/.test(pay.tags) && /team-works-deal/.test(pay.tags)
+      && pay0.tid === "" && pay0.works_deal === "" && !/works-deal/.test(pay0.tags), JSON.stringify(pay));
+    await new Promise(r => setTimeout(r, 300));
+    const fayMail = mails.map(m => m.body).find(m => /Fay Facebook/.test(m.subject || "") && (m.to || []).includes("gary.partner@test.com"));
+    check("TIDs: the lead alert says where the request came from and who works the deal", !!fayMail && /Source<\/td><td><b>Facebook ad/.test(fayMail.html) && /Who works the deal<\/td><td><b>Our team/.test(fayMail.html), fayMail?.subject);
+    const meT = await (await api(Gp, "/api/me", undefined, { as: "gary3" })).json(), meU = await (await api(Gp, "/api/me", undefined, { as: "u" })).json();
+    const ixT = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+    check("TIDs: partners get the tracking ID choices (customers don't) and My link & leads builds the links and shows each lead's source",
+      Array.isArray(meT.tids) && meT.tids.map(t => t.key).join() === "me,team,fb,muse" && !meU.tids && /id="tidSel"/.test(ixT) && /id="tidLink"/.test(ixT) && /id="tidBizLink"/.test(ixT)
+      && /\?tid=\$\{tid\}/.test(ixT) && /Our team works this deal/.test(ixT) && /tid:\(REF&&REF\.tid\)/.test(fs.readFileSync(path.join(DIR, "..", "public", "agents.html"), "utf8")));
+  }
   check("Credits: customers can't grant themselves credits", nonAdmin.status === 403);
   const r = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
   const { id, credits: left } = await r.json();

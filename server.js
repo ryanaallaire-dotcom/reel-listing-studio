@@ -20,6 +20,7 @@ import { musicFile, warmMusic } from "./lib/music.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
+import { cleanTid, tidInfo, tidsPublic } from "./lib/tids.js";
 import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
 import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
@@ -49,27 +50,40 @@ const GUIDE = path.join(DIR, "private", "partner-launch-plan.pdf");
 const START = path.join(DIR, "public", "start.html");   // the client's private order page: agreement, photos, review
 const REF_DAYS = 90;
 const cookieVal = (req, k) => { const m = new RegExp(`(?:^|;\\s*)${k}=([^;]+)`).exec(req.headers.cookie || ""); return m ? decodeURIComponent(m[1]) : ""; };
-// first partner to refer someone keeps the credit for 90 days
-function refCookie(req, res, code) {
+// first partner to refer someone keeps the credit for 90 days.
+// tid: the tracking ID on their link (?tid=fb). It's remembered with the partner it belongs to, and only while that
+// partner keeps the credit, so a later visit from another partner's link never changes it.
+function refCookie(req, res, code, tid) {
   const p = acct.partnerByRef(code); if (!p) return null;
   const cur = acct.partnerByRef(cookieVal(req, "rls_ref"));
-  if (cur) return cur;
-  res.setHeader("set-cookie", `rls_ref=${p.code}; Max-Age=${REF_DAYS * 86400}; Path=/; SameSite=Lax${SECURE ? "; Secure" : ""}`);
-  return p;
+  if (cur && cur.id !== p.id) return cur;
+  const t = cleanTid(tid), opts = `; Max-Age=${REF_DAYS * 86400}; Path=/; SameSite=Lax${SECURE ? "; Secure" : ""}`, set = [];
+  if (!cur) set.push(`rls_ref=${p.code}${opts}`);
+  if (t) set.push(`rls_tid=${encodeURIComponent(`${p.id}:${t}`)}${opts}`);
+  if (set.length) res.setHeader("set-cookie", set);
+  return cur || p;
+}
+// the tracking ID for this visitor and partner: the link's own tid when it is the credited partner's link, else the one remembered
+function visitTid(req, partner, code, tid) {
+  if (!partner) return "";
+  const link = code ? acct.partnerByRef(code) : null;
+  if (link && link.id === partner.id && cleanTid(tid)) return cleanTid(tid);
+  const m = /^(\d+):([a-z0-9-]{1,30})$/.exec(cookieVal(req, "rls_tid"));
+  return m && +m[1] === partner.id ? m[2] : "";
 }
 // Meta pixel on every page: one pixel for both brands, so audiences can be split by page and reused by any Page in the ad account.
 // META_PIXEL_ID overrides the default; META_PIXEL_ID=off removes it.
 const PIXEL_ID = process.env.META_PIXEL_ID === "off" ? "" : /^\d{6,20}$/.test(process.env.META_PIXEL_ID || "") ? process.env.META_PIXEL_ID : "368338623373140";
 const PIXEL_TAG = PIXEL_ID ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${PIXEL_ID}');fbq('track','PageView');</script>` : "";
 const withPixel = html => PIXEL_TAG ? html.replace("</head>", PIXEL_TAG + "</head>") : html;
-const agentsPage = partner => withPixel(fs.readFileSync(AGENTS, "utf8").replace("/*__REF__*/null", JSON.stringify(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, prices: partner.prices, offer: partner.offer, packages: (partner.packages && partner.packages.rls) || null } : null).replace(/</g, "\\u003c")));
+const agentsPage = (partner, tid) => withPixel(fs.readFileSync(AGENTS, "utf8").replace("/*__REF__*/null", JSON.stringify(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, prices: partner.prices, offer: partner.offer, packages: (partner.packages && partner.packages.rls) || null, tid: tid || "" } : null).replace(/</g, "\\u003c")));
 // Reel Business Studio: its own sales page, and the same studio in business mode (window.RBS switches it)
 const BUSINESS = path.join(DIR, "public", "business.html");
 const BIZ_LOCK = path.join(DIR, "public", "business-lock.html");
 const bizPublic = () => ({ industries: Object.fromEntries(Object.entries(INDUSTRIES).map(([k, v]) => [k, v.name])), examples: bizExamplesPublic() });
 const safeJson = v => JSON.stringify(v).replace(/</g, "\\u003c");
-const businessPage = partner => withPixel(fs.readFileSync(BUSINESS, "utf8")
-  .replace("/*__REF__*/null", safeJson(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, offer: partner.offer, packages: (partner.packages && partner.packages.rbs) || null } : null))
+const businessPage = (partner, tid) => withPixel(fs.readFileSync(BUSINESS, "utf8")
+  .replace("/*__REF__*/null", safeJson(partner ? { name: partner.name, phone: partner.phone, email: partner.email, code: partner.code, offer: partner.offer, packages: (partner.packages && partner.packages.rbs) || null, tid: tid || "" } : null))
   .replace("/*__BIZ__*/null", safeJson(bizPublic())));
 // the sign-in screen people see at /business/studio until their account has Reel Business Studio access
 const bizLockPage = me => withPixel(fs.readFileSync(BIZ_LOCK, "utf8").replace("/*__ME__*/null", safeJson(me ? { email: me.email } : null)));
@@ -187,9 +201,9 @@ export const server = http.createServer(async (req, res) => {
     // Reel Business Studio: sales page (/business, /business/r/<partner>), studio (/business/studio), example clips
     if (req.method === "GET" && (u.pathname === "/business" || u.pathname === "/business/" || u.pathname.startsWith("/business/r/"))) {
       const code = u.pathname.startsWith("/business/r/") ? u.pathname.slice(12).replace(/\/$/, "") : u.searchParams.get("ref");
-      const partner = (code && refCookie(req, res, code)) || acct.partnerByRef(cookieVal(req, "rls_ref"));
+      const tid = u.searchParams.get("tid"), partner = (code && refCookie(req, res, code, tid)) || acct.partnerByRef(cookieVal(req, "rls_ref"));
       warmBizExamples();
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(businessPage(partner));
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(businessPage(partner, visitTid(req, partner, code, tid)));
     }
     if (req.method === "GET" && (u.pathname === "/business/studio" || u.pathname === "/business/studio/")) {
       // locked: only accounts with Reel Business Studio access (and the owner) get the studio; everyone else gets the sign-in screen
@@ -219,8 +233,8 @@ export const server = http.createServer(async (req, res) => {
     const shortCode = req.method === "GET" && /^\/[a-z0-9][a-z0-9-]{1,28}[a-z0-9]\/?$/i.test(u.pathname) && acct.partnerByRef(u.pathname.replace(/\//g, "")) ? u.pathname.replace(/\//g, "") : null;
     if (req.method === "GET" && (u.pathname === "/agents" || u.pathname.startsWith("/r/") || shortCode)) {
       const code = shortCode || (u.pathname.startsWith("/r/") ? u.pathname.slice(3) : u.searchParams.get("ref"));
-      const partner = (code && refCookie(req, res, code)) || acct.partnerByRef(cookieVal(req, "rls_ref"));
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(agentsPage(partner));
+      const tid = u.searchParams.get("tid"), partner = (code && refCookie(req, res, code, tid)) || acct.partnerByRef(cookieVal(req, "rls_ref"));
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(agentsPage(partner, visitTid(req, partner, code, tid)));
     }
     // short link for the video (TinyURL): viewers can't click a video, so the link has to be easy to read and type
     if (req.method === "POST" && u.pathname === "/api/shorten") {
@@ -250,7 +264,9 @@ export const server = http.createServer(async (req, res) => {
       if (body.demo === true && !photos.length && !link)
         return json(res, 400, { error: brand === "rbs" ? "Add a link to a social media post, or a few photos, so we can make your demo." : `Add the MLS or listing link, or up to ${MAX_LEAD_PHOTOS.rls} photos of the listing, so we can make your demo.` });
       if (photos.length && !allow(clientIp(req), photoLeadHits, 30)) return json(res, 429, { error: "Too many photos sent from here. Try again in a few minutes, or call us." });
-      const saved = acct.addLead(body, cookieVal(req, "rls_ref") || body.ref);
+      // the tracking ID goes with the partner who gets the credit: the one the page showed, else the one remembered for them
+      const refCode = cookieVal(req, "rls_ref") || body.ref, refP = acct.partnerByRef(refCode);
+      const saved = acct.addLead(body, refCode, refP ? cleanTid(body.tid) || visitTid(req, refP) : "");
       const base = siteBase(req);
       saved.lead.photos = saveLeadPhotos(saved.id, photos).map(p => base + p);
       saved.lead.link = link;
@@ -272,7 +288,7 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && (u.pathname === "/" || u.pathname === "/index.html")) {
       const partner = acct.partnerByRef(cookieVal(req, "rls_ref"));
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(agentsPage(partner));
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(agentsPage(partner, visitTid(req, partner)));
     }
     if (req.method === "GET" && (u.pathname === "/studio" || u.pathname === "/studio/")) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }); return res.end(withPixel(page()));
@@ -321,8 +337,9 @@ export const server = http.createServer(async (req, res) => {
         const vip = { price: process.env.VIP_RELOAD_PRICE || "", videos: +process.env.VIP_RELOAD_VIDEOS || 25 };
         // self-serve plan prices are only shown to the owner; everyone else sees done-for-you packages (or VIP Reload for partners)
         const pkgs = me && (me.partner || acct.isAdmin(me)) ? PACKAGES : undefined;   // our standard lines, the starting point for a partner's own
-        return json(res, 200, me && acct.isAdmin(me) ? { user: meJson(me), tiers: acct.TIERS, topup: acct.TOPUP, paypal, vip, packageDefaults: pkgs, inviteRequired: !!ACCESS_KEY }
-          : { user: meJson(me), vip, packageDefaults: pkgs, inviteRequired: !!ACCESS_KEY });
+        const tids = me && (me.partner || acct.isAdmin(me)) ? tidsPublic() : undefined;   // tracking ID choices for Agency tools > My link & leads
+        return json(res, 200, me && acct.isAdmin(me) ? { user: meJson(me), tiers: acct.TIERS, topup: acct.TOPUP, paypal, vip, packageDefaults: pkgs, tids, inviteRequired: !!ACCESS_KEY }
+          : { user: meJson(me), vip, packageDefaults: pkgs, tids, inviteRequired: !!ACCESS_KEY });
       }
       if (req.method === "POST" && (u.pathname === "/api/account/signup" || u.pathname === "/api/account/login")) {
         const body = await readJson(req);
