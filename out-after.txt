@@ -1,0 +1,7 @@
+PASS  set up a partner, then signed out  ({"owner":200,"partner":200,"biz":200,"setup":200,"signedOut":true})
+PASS  computer: right after signing in, Your details shows Your packages (both studios, 3 packages)  ({"boxShown":true,"rbsTab":true,"cards":["Listing Reel:5","Social Pack:8","Full Launch:9"]})
+PASS  computer: saving a changed line works  (Saved. Your sales page shows these lines now.)
+PASS  phone: right after signing in, Your details shows Your packages (both studios, 3 packages)  ({"boxShown":true,"rbsTab":true,"cards":["Listing Reel:5","Social Pack:8","Full Launch:9"]})
+PASS  no page errors
+
+5/5 passed

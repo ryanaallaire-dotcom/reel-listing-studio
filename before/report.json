@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "name": "set up a partner, then signed out",
+      "ok": true,
+      "detail": "{\"owner\":200,\"partner\":200,\"biz\":200,\"setup\":200,\"signedOut\":true}"
+    },
+    {
+      "name": "computer: right after signing in, Your details shows Your packages (both studios, 3 packages)",
+      "ok": false,
+      "detail": "{\"boxShown\":false,\"rbsTab\":false,\"cards\":[]}"
+    },
+    {
+      "name": "the run finished",
+      "ok": false,
+      "detail": "Error: TypeError: Cannot set properties of null (setting 'value')\n    at <anonymous>:1:95\n    at <anonymous>:1:223\n    at ev (file:///home/runner/work/reel-listing-studio/reel-listing-studio/test/ui-signin.mjs:39:33)\n    at async file:///home/runner/work/reel-listing-studio/reel-listing-studio/test/ui-signin.mjs:84:7"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,9 @@
+PASS  set up a partner, then signed out  ({"owner":200,"partner":200,"biz":200,"setup":200,"signedOut":true})
+FAIL  computer: right after signing in, Your details shows Your packages (both studios, 3 packages)  ({"boxShown":false,"rbsTab":false,"cards":[]})
+FAIL  the run finished  (Error: TypeError: Cannot set properties of null (setting 'value')
+    at <anonymous>:1:95
+    at <anonymous>:1:223
+    at ev (file:///home/runner/work/reel-listing-studio/reel-listing-studio/test/ui-signin.mjs:39:33)
+    at async file:///home/runner/work/reel-listing-studio/reel-listing-studio/test/)
+
+1/3 passed

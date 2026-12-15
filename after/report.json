@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "name": "set up a partner, then signed out",
+      "ok": true,
+      "detail": "{\"owner\":200,\"partner\":200,\"biz\":200,\"setup\":200,\"signedOut\":true}"
+    },
+    {
+      "name": "computer: right after signing in, Your details shows Your packages (both studios, 3 packages)",
+      "ok": true,
+      "detail": "{\"boxShown\":true,\"rbsTab\":true,\"cards\":[\"Listing Reel:5\",\"Social Pack:8\",\"Full Launch:9\"]}"
+    },
+    {
+      "name": "computer: saving a changed line works",
+      "ok": true,
+      "detail": "Saved. Your sales page shows these lines now."
+    },
+    {
+      "name": "phone: right after signing in, Your details shows Your packages (both studios, 3 packages)",
+      "ok": true,
+      "detail": "{\"boxShown\":true,\"rbsTab\":true,\"cards\":[\"Listing Reel:5\",\"Social Pack:8\",\"Full Launch:9\"]}"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
