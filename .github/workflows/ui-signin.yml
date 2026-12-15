@@ -1,0 +1,37 @@
+name: ui-signin
+on:
+  push:
+    branches: [pk-signin-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: With the fix
+        id: after
+        continue-on-error: true
+        run: node test/ui-signin.mjs 2>&1 | tee out-after.txt; exit ${PIPESTATUS[0]}
+        timeout-minutes: 4
+        env: { UI_OUT: ui-out/after }
+      - name: Live code (main), for comparison
+        continue-on-error: true
+        run: |
+          git fetch -q --depth=1 origin main && git checkout FETCH_HEAD -- public/index.html
+          node test/ui-signin.mjs 2>&1 | tee out-before.txt; exit ${PIPESTATUS[0]}
+        timeout-minutes: 4
+        env: { UI_OUT: ui-out/before }
+      - if: always()
+        name: Save the screenshots to a throwaway branch
+        run: |
+          cp out-*.txt ui-out/ 2>/dev/null || true
+          mkdir /tmp/o && cp -r ui-out/. /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "UI test output [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/pk-signin-uitest-out
+      - if: steps.after.outcome != 'success'
+        run: exit 1
