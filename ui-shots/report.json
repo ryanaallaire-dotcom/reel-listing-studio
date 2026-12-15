@@ -1,0 +1,172 @@
+{
+  "passed": 33,
+  "total": 33,
+  "results": [
+    {
+      "name": "desktop: Sell & close tab sits beside Launch Plan",
+      "ok": true,
+      "detail": "[\"My link & leads\",\"Clients\",\"Demo & ad videos\",\"Text, email & Messenger scripts\",\"Sell & close\",\"Launch Plan\",\"Your details\"]"
+    },
+    {
+      "name": "desktop: only the Sell & close pane shows",
+      "ok": true,
+      "detail": "[\"toolsClose\"]"
+    },
+    {
+      "name": "desktop: 6-step overview, then prep, the steps, pricing, objections, follow-up and rules",
+      "ok": true,
+      "detail": "[\"Before the call (10 minutes)\",\"The close, step by step: what to say\",\"Your prices, and which package to offer\",\"Objections: what they say, and what you say\",\"Follow-up: when they don't say yes on the call\",\"Rules for every call\"]"
+    },
+    {
+      "name": "desktop: 24 cards (1 prep, 7 steps, pricing, 9 objections, 5 follow-ups... ) and 3 price rows",
+      "ok": true,
+      "detail": "{\"n\":25,\"rows\":[\"Listing Reel$497Up to 10 photos, all 3 v\",\"Social Pack$797Most listings. Up to 20 p\",\"Full Launch$1,297Everything in the Socia\"]}"
+    },
+    {
+      "name": "desktop: partner's name and phone filled in, prices shown, the ask is there, no sales claims",
+      "ok": true,
+      "detail": "{\"panes\":[\"toolsClose\"],\"groups\":[\"Before the call (10 minutes)\",\"The close, step by step: what to say\",\"Your prices, and which package to offer\",\"Objections: what they say, and what you say\",\"Follow-up: when they don't say yes on the call\",\"Rules for every call\"],\"n\":25,\"cards\":[\"Your prep checklist\",\"Step 1. Open: get their goals first (2 minutes)\",\"Step 2. Show the clips (5 minutes)\",\"Step 3. Walk the plan (8 minutes)\",\"Step 4. Make one offer (3 minutes)\",\"Step 5. Answer the question they asked\",\"Step 6. Ask, then stop talking\",\"After the yes: send their client link before you hang up\",\"(pricing)\",\"“Is it fake?” or “Is it AI?”\",\"“Will the MLS take it?”\",\"“I don't have time right now”\",\"“How much?” or “That's a lot”\",\"“Let me think about it”\",\"“I need to ask my seller”\",\"“I already have a videographer”\",\"“Will it look like a slideshow?”\",\"“My photos aren't great”\",\"Same day: email after the call\",\"Day 1: text\",\"Day 3: email\",\"Day 7: last text\",\"After delivery: ask for the next listing\",\"Leads, credit and what never to say\",\"After every call, ask yourself 3 questions\"],\"rows\":[\"Listing Reel$497Up to 10 photos, all 3 v\",\"Social Pack$797Most listings. Up to 20 p\",\"Full Launch$1,297Everything in the Socia\"],\"pat\":true,\"ask\":true,\"p2\":true,\"p1\":true,\"p3\":true,\"noClaims\":true,\"steps\":6}"
+    },
+    {
+      "name": "desktop: Copy on a step copies its script",
+      "ok": true,
+      "detail": "Want us to start your Social Pack today?\n\n[Stop talking. Wait for their answer.]"
+    },
+    {
+      "name": "desktop: Copy on the follow-up email includes its subject and signature",
+      "ok": true,
+      "detail": "Subject: Your [address] video, plan and pricing\n\nHi [Agent],\n\nThanks for taking the time today. Here's everything from o"
+    },
+    {
+      "name": "desktop: Copy the whole call script copies all steps",
+      "ok": true,
+      "detail": "2287"
+    },
+    {
+      "name": "desktop: rule cards have no Copy button",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "desktop: nothing runs off the side; table and tabs fit",
+      "ok": true,
+      "detail": "{\"sideways\":false,\"tableFits\":true,\"segFits\":true,\"dlgW\":1058,\"tbW\":984}"
+    },
+    {
+      "name": "desktop: Start here comes first: lead with the Social Pack at $797, what to hold back, 3 steps, a fill-in plan",
+      "ok": true,
+      "detail": "{\"order\":[\"closeStart\",\"closeReplays\",\"news-card close-intro\",\"closeBody\"],\"title\":\"Start here: your first sale in 3 steps\",\"picks\":[\"Lead with the Social Pack ($797). It fits most listings, and\",\"Step up to Full Launch ($1,297) when the listing is $750K or\",\"Step down to the Listing Reel ($497) only if they say the So\",\"Hold for now: Reel Business Studio, add-ons and office or te\"],\"steps\":3,\"plan\":true,\"fits\":true}"
+    },
+    {
+      "name": "desktop: Copy on My plan copies the fill-in plan with their price",
+      "ok": true,
+      "detail": "My plan\nMy market: [city or area]\nListings I'm going after: $[price] and up\nMy d"
+    },
+    {
+      "name": "desktop: Training replays card shows above the scripts, with the Drive recording loaded in a 16:9 player that fits",
+      "ok": true,
+      "detail": "{\"shown\":true,\"src\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/preview\",\"fw\":976,\"fh\":549,\"fits\":true,\"before\":true,\"links\":[{\"h\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/view\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Open it in a new tab\"},{\"h\":\"https://attendee.gotowebinar.com/recording/5283746467292984413\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 1\"},{\"h\":\"https://attendee.gotowebinar.com/recording/8489268165067403615\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 2\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4166565688455806468\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 3\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4746379951401779115\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 4\"}]}"
+    },
+    {
+      "name": "desktop: 5 replay links, all direct, open in a new tab",
+      "ok": true,
+      "detail": "[{\"h\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/view\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Open it in a new tab\"},{\"h\":\"https://attendee.gotowebinar.com/recording/5283746467292984413\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 1\"},{\"h\":\"https://attendee.gotowebinar.com/recording/8489268165067403615\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 2\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4166565688455806468\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 3\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4746379951401779115\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 4\"}]"
+    },
+    {
+      "name": "desktop: Launch Plan's button opens Sell & close",
+      "ok": true,
+      "detail": "{\"close\":true,\"plan\":false,\"pressed\":\"true\"}"
+    },
+    {
+      "name": "desktop: Scripts tab still shows its scripts with Copy buttons",
+      "ok": true,
+      "detail": "{\"scripts\":true,\"close\":true,\"copy\":30}"
+    },
+    {
+      "name": "phone: Sell & close tab sits beside Launch Plan",
+      "ok": true,
+      "detail": "[\"My link & leads\",\"Clients\",\"Demo & ad videos\",\"Text, email & Messenger scripts\",\"Sell & close\",\"Launch Plan\",\"Your details\"]"
+    },
+    {
+      "name": "phone: only the Sell & close pane shows",
+      "ok": true,
+      "detail": "[\"toolsClose\"]"
+    },
+    {
+      "name": "phone: 6-step overview, then prep, the steps, pricing, objections, follow-up and rules",
+      "ok": true,
+      "detail": "[\"Before the call (10 minutes)\",\"The close, step by step: what to say\",\"Your prices, and which package to offer\",\"Objections: what they say, and what you say\",\"Follow-up: when they don't say yes on the call\",\"Rules for every call\"]"
+    },
+    {
+      "name": "phone: 24 cards (1 prep, 7 steps, pricing, 9 objections, 5 follow-ups... ) and 3 price rows",
+      "ok": true,
+      "detail": "{\"n\":25,\"rows\":[\"Listing Reel$497Up to 10 photos, all 3 v\",\"Social Pack$797Most listings. Up to 20 p\",\"Full Launch$1,297Everything in the Socia\"]}"
+    },
+    {
+      "name": "phone: partner's name and phone filled in, prices shown, the ask is there, no sales claims",
+      "ok": true,
+      "detail": "{\"panes\":[\"toolsClose\"],\"groups\":[\"Before the call (10 minutes)\",\"The close, step by step: what to say\",\"Your prices, and which package to offer\",\"Objections: what they say, and what you say\",\"Follow-up: when they don't say yes on the call\",\"Rules for every call\"],\"n\":25,\"cards\":[\"Your prep checklist\",\"Step 1. Open: get their goals first (2 minutes)\",\"Step 2. Show the clips (5 minutes)\",\"Step 3. Walk the plan (8 minutes)\",\"Step 4. Make one offer (3 minutes)\",\"Step 5. Answer the question they asked\",\"Step 6. Ask, then stop talking\",\"After the yes: send their client link before you hang up\",\"(pricing)\",\"“Is it fake?” or “Is it AI?”\",\"“Will the MLS take it?”\",\"“I don't have time right now”\",\"“How much?” or “That's a lot”\",\"“Let me think about it”\",\"“I need to ask my seller”\",\"“I already have a videographer”\",\"“Will it look like a slideshow?”\",\"“My photos aren't great”\",\"Same day: email after the call\",\"Day 1: text\",\"Day 3: email\",\"Day 7: last text\",\"After delivery: ask for the next listing\",\"Leads, credit and what never to say\",\"After every call, ask yourself 3 questions\"],\"rows\":[\"Listing Reel$497Up to 10 photos, all 3 v\",\"Social Pack$797Most listings. Up to 20 p\",\"Full Launch$1,297Everything in the Socia\"],\"pat\":true,\"ask\":true,\"p2\":true,\"p1\":true,\"p3\":true,\"noClaims\":true,\"steps\":6}"
+    },
+    {
+      "name": "phone: Copy on a step copies its script",
+      "ok": true,
+      "detail": "Want us to start your Social Pack today?\n\n[Stop talking. Wait for their answer.]"
+    },
+    {
+      "name": "phone: Copy on the follow-up email includes its subject and signature",
+      "ok": true,
+      "detail": "Subject: Your [address] video, plan and pricing\n\nHi [Agent],\n\nThanks for taking the time today. Here's everything from o"
+    },
+    {
+      "name": "phone: Copy the whole call script copies all steps",
+      "ok": true,
+      "detail": "2287"
+    },
+    {
+      "name": "phone: rule cards have no Copy button",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone: nothing runs off the side; table and tabs fit",
+      "ok": true,
+      "detail": "{\"sideways\":false,\"tableFits\":true,\"segFits\":true,\"dlgW\":351,\"tbW\":277}"
+    },
+    {
+      "name": "phone: Start here comes first: lead with the Social Pack at $797, what to hold back, 3 steps, a fill-in plan",
+      "ok": true,
+      "detail": "{\"order\":[\"closeStart\",\"closeReplays\",\"news-card close-intro\",\"closeBody\"],\"title\":\"Start here: your first sale in 3 steps\",\"picks\":[\"Lead with the Social Pack ($797). It fits most listings, and\",\"Step up to Full Launch ($1,297) when the listing is $750K or\",\"Step down to the Listing Reel ($497) only if they say the So\",\"Hold for now: Reel Business Studio, add-ons and office or te\"],\"steps\":3,\"plan\":true,\"fits\":true}"
+    },
+    {
+      "name": "phone: Copy on My plan copies the fill-in plan with their price",
+      "ok": true,
+      "detail": "My plan\nMy market: [city or area]\nListings I'm going after: $[price] and up\nMy d"
+    },
+    {
+      "name": "phone: Training replays card shows above the scripts, with the Drive recording loaded in a 16:9 player that fits",
+      "ok": true,
+      "detail": "{\"shown\":true,\"src\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/preview\",\"fw\":269,\"fh\":151,\"fits\":true,\"before\":true,\"links\":[{\"h\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/view\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Open it in a new tab\"},{\"h\":\"https://attendee.gotowebinar.com/recording/5283746467292984413\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 1\"},{\"h\":\"https://attendee.gotowebinar.com/recording/8489268165067403615\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 2\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4166565688455806468\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 3\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4746379951401779115\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 4\"}]}"
+    },
+    {
+      "name": "phone: 5 replay links, all direct, open in a new tab",
+      "ok": true,
+      "detail": "[{\"h\":\"https://drive.google.com/file/d/1GL6cE5MZAwTtpAbq81GcW8fTEEIpNUc0/view\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Open it in a new tab\"},{\"h\":\"https://attendee.gotowebinar.com/recording/5283746467292984413\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 1\"},{\"h\":\"https://attendee.gotowebinar.com/recording/8489268165067403615\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 2\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4166565688455806468\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 3\"},{\"h\":\"https://attendee.gotowebinar.com/recording/4746379951401779115\",\"t\":\"_blank\",\"rel\":\"noopener\",\"txt\":\"Live training replay 4\"}]"
+    },
+    {
+      "name": "phone: Launch Plan's button opens Sell & close",
+      "ok": true,
+      "detail": "{\"close\":true,\"plan\":false,\"pressed\":\"true\"}"
+    },
+    {
+      "name": "phone: Scripts tab still shows its scripts with Copy buttons",
+      "ok": true,
+      "detail": "{\"scripts\":true,\"close\":true,\"copy\":30}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "errs": []
+}
