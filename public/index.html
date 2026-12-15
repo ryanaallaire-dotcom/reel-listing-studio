@@ -3122,6 +3122,9 @@ $("#authForm").addEventListener("submit",async e=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok){ st.className="status bad"; st.textContent=j.error||"That didn't work. Try again."; return; }
     $("#authPass").value=""; setUser(j.user); $("#authDlg").close();
+    // what /api/me sends only to a signed-in account (the standard package lines for the partner package editor, plans
+    // for the owner) wasn't loaded while signed out: load it now, or Your packages stays hidden until a reload
+    await loadMe();
     const then=afterSignIn; afterSignIn=null; if(then) then();
   }catch(err){ st.className="status bad"; st.textContent="Couldn't reach the studio. Check your connection and try again."; }
   finally{ go.disabled=false; }
