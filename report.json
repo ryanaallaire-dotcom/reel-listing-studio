@@ -1,0 +1,145 @@
+{
+  "results": [
+    {
+      "name": "signed in as the owner",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "owner creates a partner",
+      "ok": true,
+      "detail": "{\"s\":200,\"link\":\"http://127.0.0.1:18961/studio?setup=8c3cff60f5b2716f450e6781668fe75c6390088ddc4f56ad\",\"biz\":200}"
+    },
+    {
+      "name": "signed in as the partner, with the tracking sources",
+      "ok": true,
+      "detail": "{\"s\":200,\"partner\":true,\"ref\":\"ud5sfy\",\"tids\":[\"me\",\"team\",\"fb\",\"muse\"]}"
+    },
+    {
+      "name": "partner-computer: Tracking links shows, with 4 sources and your own tag",
+      "ok": true,
+      "detail": "me=Personal referral | team=Personal referral, our team works it | fb=Facebook ad | muse=Muse lead | own=Your own tag (you name it)"
+    },
+    {
+      "name": "partner-computer: first source is personal referral, you keep 80%",
+      "ok": true,
+      "detail": "People you know. You work the deal. You keep 80% of each sale. http://127.0.0.1:18961/ud5sfy?tid=me"
+    },
+    {
+      "name": "partner-computer: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":1043,\"cw\":1043}"
+    },
+    {
+      "name": "partner-computer: Facebook ad: our team works it, 50%, link has tid=fb",
+      "ok": true,
+      "detail": "Leads from a Facebook ad. Our team works the deal for you, 100%. You earn 50% of each sale. http://127.0.0.1:18961/ud5sfy?tid=fb"
+    },
+    {
+      "name": "partner-computer: Muse lead: link has tid=muse",
+      "ok": true,
+      "detail": "Leads from Muse. Our team works the deal for you, 100%. You earn 50% of each sale. http://127.0.0.1:18961/ud5sfy?tid=muse"
+    },
+    {
+      "name": "partner-computer: own tag asks for a name first",
+      "ok": true,
+      "detail": "Type a short name for your tag (letters, numbers, dashes). http://127.0.0.1:18961/ud5sfy"
+    },
+    {
+      "name": "partner-computer: own tag cleans the name and builds the link",
+      "ok": true,
+      "detail": "You work these deals, like a personal referral. You earn 80% of each sale. http://127.0.0.1:18961/ud5sfy?tid=holiday-email"
+    },
+    {
+      "name": "partner-computer: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":1043,\"cw\":1043}"
+    },
+    {
+      "name": "partner-phone: Tracking links shows, with 4 sources and your own tag",
+      "ok": true,
+      "detail": "me=Personal referral | team=Personal referral, our team works it | fb=Facebook ad | muse=Muse lead | own=Your own tag (you name it)"
+    },
+    {
+      "name": "partner-phone: first source is personal referral, you keep 80%",
+      "ok": true,
+      "detail": "People you know. You work the deal. You keep 80% of each sale. http://127.0.0.1:18961/ud5sfy?tid=me"
+    },
+    {
+      "name": "partner-phone: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":356,\"cw\":356}"
+    },
+    {
+      "name": "partner-phone: Facebook ad: our team works it, 50%, link has tid=fb",
+      "ok": true,
+      "detail": "Leads from a Facebook ad. Our team works the deal for you, 100%. You earn 50% of each sale. http://127.0.0.1:18961/ud5sfy?tid=fb"
+    },
+    {
+      "name": "partner-phone: Muse lead: link has tid=muse",
+      "ok": true,
+      "detail": "Leads from Muse. Our team works the deal for you, 100%. You earn 50% of each sale. http://127.0.0.1:18961/ud5sfy?tid=muse"
+    },
+    {
+      "name": "partner-phone: own tag asks for a name first",
+      "ok": true,
+      "detail": "Type a short name for your tag (letters, numbers, dashes). http://127.0.0.1:18961/ud5sfy"
+    },
+    {
+      "name": "partner-phone: own tag cleans the name and builds the link",
+      "ok": true,
+      "detail": "You work these deals, like a personal referral. You earn 80% of each sale. http://127.0.0.1:18961/ud5sfy?tid=holiday-email"
+    },
+    {
+      "name": "partner-phone: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":356,\"cw\":356}"
+    },
+    {
+      "name": "visitor on the Facebook ad link: the page knows tid=fb",
+      "ok": true,
+      "detail": "{\"tid\":\"fb\",\"cookie\":\"rls_ref=ud5sfy; rls_tid=2%3Afb; _fbp=fb.3.1797294235271.323872988927835383\"}"
+    },
+    {
+      "name": "visitor's demo request goes through",
+      "ok": true,
+      "detail": "{\"done\":true,\"err\":\"\"}"
+    },
+    {
+      "name": "partner signs back in",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "partner-computer: the request shows Source: Facebook ad and that our team works it",
+      "ok": true,
+      "detail": "Source: Facebook ad – Our team works this deal for you"
+    },
+    {
+      "name": "partner-computer: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":1043,\"cw\":1043}"
+    },
+    {
+      "name": "partner-phone: the request shows Source: Facebook ad and that our team works it",
+      "ok": true,
+      "detail": "Source: Facebook ad – Our team works this deal for you"
+    },
+    {
+      "name": "partner-phone: nothing runs off the side of the dialog",
+      "ok": true,
+      "detail": "{\"dlg\":true,\"sw\":356,\"cw\":356}"
+    },
+    {
+      "name": "owner's lead list has the source and who works it",
+      "ok": true,
+      "detail": "{\"tid\":\"fb\",\"source\":\"Facebook ad\",\"works\":\"team\",\"partner\":\"Jordan Lee\"}"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
