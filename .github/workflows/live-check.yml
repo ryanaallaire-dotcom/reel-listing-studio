@@ -1,0 +1,25 @@
+name: live-check
+on:
+  push:
+    branches: [pk-live-check]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Wait for the live Studio to serve the sign-in fix
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsSL -H 'cache-control: no-cache' "https://www.reellistingstudio.com/studio?x=$i" -o studio.html && grep -q "await loadMe();" studio.html; then
+              echo "LIVE: fix found (try $i)" | tee result.txt; grep -c "Sell &amp; close" studio.html | sed 's/^/Sell and close mentions: /' | tee -a result.txt; break; fi
+            echo "try $i: not yet"; sleep 15
+          done
+          [ -f result.txt ] || echo "NOT LIVE after 10 minutes" | tee result.txt
+      - if: always()
+        name: Save the result to a throwaway branch
+        run: |
+          mkdir /tmp/o && cp result.txt /tmp/o/ && cd /tmp/o && git init -q && git add -A
+          git -c user.name=ui-test -c user.email=ui-test@users.noreply.github.com commit -qm "live check [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/pk-live-check-out
