@@ -13,7 +13,7 @@ const save = () => fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringif
 
 // fake fal.ai: every clip is the same moving test video; /fail makes the next submit fail
 const vid = path.join(os.tmpdir(), "fx-clip.mp4");
-spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=960x640:rate=24", "-t", "5", "-c:v", "libx264", "-pix_fmt", "yuv420p", vid]);
+spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=960x640:rate=24", "-t", "5", "-c:v", "libvpx-vp9", "-b:v", "1M", "-pix_fmt", "yuv420p", vid]);
 const calls = []; let failNext = false;
 const fal = http.createServer(async (req, res) => { let b = ""; for await (const c of req) b += c;
   const send = (o, s = 200) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
@@ -36,10 +36,12 @@ page.on("dialog", d => d.accept().catch(() => {}));
 page.on("pageerror", e => errs.push("pageerror: " + e.message));
 page.on("console", m => { if (m.type() === "error" && !/favicon|ERR_|404|Failed to load resource/.test(m.text())) errs.push("console: " + m.text()); });
 const URL0 = `http://127.0.0.1:${PORT}/studio`;
-const ready = async () => { await page.waitForFunction(() => window.__LR && !document.body.classList.contains("booting") && !document.querySelector(`#pipe li[data-s="clips"]`).hidden, null, { timeout: 30000 }); await page.waitForTimeout(1500); };
+const ready = async () => { await page.waitForFunction(() => window.__LR && !document.body.classList.contains("booting") && !document.querySelector(`#pipe li[data-s="clips"]`).hidden, null, { timeout: 30000 }); await page.waitForTimeout(1500); await openAll(); };
 const card = (n = 1) => `#photos > :nth-child(${n})`;
-const shot = async (sel, name) => { const el = await page.$(sel); if (!el) { errs.push("missing " + sel); return; } await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await el.screenshot({ path: path.join(OUT, name) }).catch(e => errs.push(name + " " + e.message)); };
+const openAll = () => page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
+const shot = async (sel, name) => { await openAll(); const el = await page.$(sel); if (!el) { errs.push("missing " + sel); return; } await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await el.screenshot({ path: path.join(OUT, name) }).catch(e => errs.push(name + " " + e.message)); };
 const P0 = () => page.evaluate(() => { const p = __LR.S.photos.filter(x => !x.sample)[0]; return p && { id: p.id, video: !!p.isVideo, ai: !!p.aiClip, src: !!(p.srcPhoto && p.srcPhoto.origBlob), live: (p.srcPhoto || p).live || [] }; });
+const vis = (n = 1) => page.evaluate(s => { const e = document.querySelector(s); return e ? { w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, sec: e.closest("section,details")?.tagName, open: e.closest("details")?.open } : null; }, card(n));
 const chips = (n = 1) => page.evaluate(s => [...document.querySelectorAll(s + " .ph-moves button[data-m]")].map(b => ({ m: b.dataset.m, on: b.getAttribute("aria-pressed"), hidden: b.hidden })), card(n));
 const actText = () => page.evaluate(() => ({ a: document.querySelector("#actText")?.textContent || "", b: document.querySelector("#actSub")?.textContent || "" }));
 const unlocked = () => page.waitForFunction(() => !document.body.classList.contains("locked"), null, { timeout: 600000 });
@@ -54,7 +56,7 @@ try {
   // 1. make an AI motion shot of a room with a fireplace (the way the Studio does after its labels)
   const made = await page.evaluate(async () => { const L = __LR, P = L.S.photos.filter(p => !p.sample); L.S.photos = P; P[0].kind = "int"; P[0].live = ["fireplace"]; P[0].caption = "Great Room"; L.build(); L.renderPhotos();
     const r = await L.makeClips(1, null, [P[0]]); return r; });
-  const m1 = await P0();
+  const m1 = await P0(); console.log("card", JSON.stringify(await vis()));
   check("AI motion shot made for the fireplace room", made.ok === 1 && m1.video && m1.ai && m1.src && m1.live.includes("fireplace"), { made, m1 });
   await shot(card(1), "01-ai-shot-same-visit.png");
   // 2. come back later (Alan editing Thomas's video): the shot keeps Fan / Fire / Water and its photo
