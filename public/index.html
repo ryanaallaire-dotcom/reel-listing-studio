@@ -2835,7 +2835,7 @@ function renderPhotos(){
           // the re-make didn't work: keep the moving shot that was there before, not a still photo
           if(!r||!r.ok){ const k=S.photos.indexOf(base); if(p!==base&&k>=0) S.photos[k]=p; }
           renderReport(); build(); renderPhotos(); refresh();
-          activity(r&&r.ok?"Shot re-made \u2713":"This shot couldn't be re-made",r&&r.ok?"Updating your video\u2026":(r&&r.err?r.err+" ":"")+(p!==base?"The shot you had stays in the video.":"It stays a still photo."),r&&r.ok?"done":"warn");
+          activity(r&&r.ok?"Shot re-made \u2713":"This shot couldn't be re-made",r&&r.ok?"Updating your video\u2026":(r&&r.err?(p!==base?r.err.replace(/\s*(It|The photo) will stay as a still shot\.?/,""):r.err)+" ":"")+(p!==base?"The shot you had stays in the video.":"It stays a still photo."),r&&r.ok?"done":"warn");
           if(r&&r.ok) await renderForTarget(false); }
         finally{ lock(false); }
       });
