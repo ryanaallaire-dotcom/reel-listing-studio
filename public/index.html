@@ -1151,7 +1151,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p)}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),...(p.aiClip&&p.srcPhoto&&p.srcPhoto.origBlob?{ai:true,src:p.srcPhoto.origBlob,srcFixed:p.srcPhoto.useFixed!==false,live:p.srcPhoto.live||[],movers:p.srcPhoto.movers||"",userMoves:!!p.srcPhoto.userMoves}:{})}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,src:typeof S.srcUrl==="string"?S.srcUrl:"",items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -2824,10 +2824,19 @@ function renderPhotos(){
           if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":"hot_tub"):k);
           base.live=L; base.movers=""; base.userMoves=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
           mv.querySelector(".remake").hidden=false; saveSession(); return; }
-        if(building||busy) return; b.disabled=true; b.textContent="Re-making\u2026"; lock(true);
-        try{ const j=S.photos.indexOf(p); if(p!==base&&j>=0) S.photos[j]=base;
-          await makeClips(1,(d,n,note)=>activity("Re-making this shot\u2026",note?`Quality check: ${note}`:"Takes 1\u20133 minutes."),[base]);
-          renderReport(); build(); renderPhotos(); refresh(); await renderForTarget(false); }
+        if(building||busy) return;
+        // say why nothing can happen, instead of a button that does nothing
+        if(IMPORT&&IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make this shot with AI motion.","login"); return; }
+        if(IMPORT&&IMPORT.accounts&&credits()<1){ openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to re-make this shot.":"You're out of AI credits, so this shot can't be re-made right now."); return; }
+        b.disabled=true; b.textContent="Re-making\u2026"; lock(true);
+        const j=S.photos.indexOf(p); let r=null;
+        try{ if(p!==base&&j>=0) S.photos[j]=base;
+          r=await makeClips(1,(d,n,note)=>activity("Re-making this shot\u2026",note?`Quality check: ${note}`:"Takes 1\u20133 minutes."),[base]);
+          // the re-make didn't work: keep the moving shot that was there before, not a still photo
+          if(!r||!r.ok){ const k=S.photos.indexOf(base); if(p!==base&&k>=0) S.photos[k]=p; }
+          renderReport(); build(); renderPhotos(); refresh();
+          activity(r&&r.ok?"Shot re-made \u2713":"This shot couldn't be re-made",r&&r.ok?"Updating your video\u2026":(r&&r.err?r.err+" ":"")+(p!==base?"The shot you had stays in the video.":"It stays a still photo."),r&&r.ok?"done":"warn");
+          if(r&&r.ok) await renderForTarget(false); }
         finally{ lock(false); }
       });
       el.querySelector(".ph-body").appendChild(mv);
@@ -4845,7 +4854,10 @@ async function restoreSession(){
     if(Array.isArray(sess.items)&&sess.items.length){
       lock(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
-        try{ const p=it.video?await makeVideoPhoto(it.blob,{caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
+        try{ const live=Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[], kind=["ext","int","detail"].includes(it.kind)?it.kind:"int";
+          // an AI motion shot comes back with the photo it was made from, so Fan / Fire / Water and Re-make still work on it
+          const src=it.video&&it.ai&&it.src instanceof Blob?await materialize({blob:it.src,kind},it.srcFixed===false?"off":S.o.enh,{live,movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind,userMoves:!!it.userMoves}).catch(()=>null):null;
+          const p=it.video?await makeVideoPhoto(it.blob,{...(src?{aiClip:true,srcPhoto:src,live:src.live,movers:src.movers}:{}),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       // the user may have started a new listing while this was loading: never put the old photos over it
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
       else if(out.length){ S.photos=out; S.srcUrl=typeof sess.src==="string"?sess.src:""; /* "" = unknown listing: any link in the box asks before these shots are reused */ S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
@@ -4949,7 +4961,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={loadLib,pickSong,MUSIC_LIB,FMT,get libPrev(){ return libPrev; },get lastBlob(){ return lastBlob; },get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={renderPhotos,loadLib,pickSong,MUSIC_LIB,FMT,get libPrev(){ return libPrev; },get lastBlob(){ return lastBlob; },get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
