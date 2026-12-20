@@ -36,7 +36,7 @@ page.on("dialog", d => d.accept().catch(() => {}));
 page.on("pageerror", e => errs.push("pageerror: " + e.message));
 page.on("console", m => { if (m.type() === "error" && !/favicon|ERR_|404|Failed to load resource/.test(m.text())) errs.push("console: " + m.text()); });
 const URL0 = `http://127.0.0.1:${PORT}/studio`;
-const ready = async () => { await page.waitForFunction(() => window.__LR && __LR.IMPORT && __LR.IMPORT.clips && !document.body.classList.contains("booting"), null, { timeout: 30000 }); await page.waitForTimeout(1500); };
+const ready = async () => { await page.waitForFunction(() => window.__LR && !document.body.classList.contains("booting") && !document.querySelector(`#pipe li[data-s="clips"]`).hidden, null, { timeout: 30000 }); await page.waitForTimeout(1500); };
 const card = (n = 1) => `#photos > :nth-child(${n})`;
 const shot = async (sel, name) => { const el = await page.$(sel); if (!el) { errs.push("missing " + sel); return; } await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await el.screenshot({ path: path.join(OUT, name) }).catch(e => errs.push(name + " " + e.message)); };
 const P0 = () => page.evaluate(() => { const p = __LR.S.photos.filter(x => !x.sample)[0]; return p && { id: p.id, video: !!p.isVideo, ai: !!p.aiClip, src: !!(p.srcPhoto && p.srcPhoto.origBlob), live: (p.srcPhoto || p).live || [] }; });
