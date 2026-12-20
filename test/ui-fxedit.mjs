@@ -14,11 +14,11 @@ const save = () => fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringif
 // fake fal.ai: every clip is the same moving test video; /fail makes the next submit fail
 const vid = path.join(os.tmpdir(), "fx-clip.mp4");
 spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=960x640:rate=24", "-t", "5", "-c:v", "libvpx-vp9", "-b:v", "1M", "-pix_fmt", "yuv420p", vid]);
-const calls = []; let failNext = false;
+const calls = []; let failNext = 0;
 const fal = http.createServer(async (req, res) => { let b = ""; for await (const c of req) b += c;
   const send = (o, s = 200) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
   if (req.method === "POST") { const j = JSON.parse(b); calls.push({ live: j.prompt, neg: j.negative_prompt });
-    if (failNext) { failNext = false; return send({ detail: "test failure" }, 500); }
+    if (failNext > 0) { failNext--; return send({ detail: "test failure" }, 500); }
     const id = "r" + calls.length; return send({ request_id: id, status_url: `http://127.0.0.1:${FALP}/st/${id}`, response_url: `http://127.0.0.1:${FALP}/res/${id}` }); }
   if (req.url.startsWith("/st/")) return send({ status: "COMPLETED" });
   if (req.url.startsWith("/res/")) return send({ video: { url: `http://127.0.0.1:${FALP}/v.mp4` } });
@@ -80,7 +80,7 @@ try {
   await page.reload({ waitUntil: "networkidle" }); await ready();
   await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length >= 2, null, { timeout: 60000 });
   // 4. a re-make that fails keeps the moving shot (it used to turn back into a still photo)
-  const before4 = await P0(); failNext = true;
+  const before4 = await P0(); failNext = 2;   // the first try and the automatic second try both fail
   const c4 = await chips(); if (!c4.some(c => c.m === "ceiling_fan" && c.on === "true")) await page.click(`${card(1)} .ph-moves button[data-m=ceiling_fan]`);
   await page.click(`${card(1)} .ph-moves button[data-m=remake]`);
   await page.waitForFunction(() => /couldn't be re-made/.test(document.querySelector("#actText")?.textContent || ""), null, { timeout: 120000 }).catch(() => {});
