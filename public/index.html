@@ -971,7 +971,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <label class="toggle"><input type="checkbox" id="optBars"> Cinema bars (16:9)</label>
       </div>
     </section>
-    <div class="update-row"><button class="btn primary big" id="updateBtn">Update my video</button><span class="status" id="updateStatus" aria-live="polite">Re-renders with your changes. AI motion clips you already made are kept.</span></div>
+    <div class="update-row"><button class="btn primary big" id="updateBtn">Update my video</button><span class="status" id="updateStatus" aria-live="polite">Re-renders with your changes. AI motion clips you already made are kept, except shots where you changed Fan, Fire or Water: those are made again (1 AI credit each).</span></div>
     </details>
   </div>
 
@@ -1152,7 +1152,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),...(p.aiClip&&p.srcPhoto&&p.srcPhoto.origBlob?{ai:true,src:p.srcPhoto.origBlob,srcFixed:p.srcPhoto.useFixed!==false,live:p.srcPhoto.live||[],movers:p.srcPhoto.movers||"",userMoves:!!p.srcPhoto.userMoves}:{})}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),...(p.aiClip&&p.srcPhoto&&p.srcPhoto.origBlob?{ai:true,src:p.srcPhoto.origBlob,srcFixed:p.srcPhoto.useFixed!==false,live:p.srcPhoto.live||[],movers:p.srcPhoto.movers||"",userMoves:!!p.srcPhoto.userMoves,movesDirty:!!p.srcPhoto.movesDirty}:{})}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",userMoves:!!p.userMoves,movesDirty:!!p.movesDirty,staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,src:typeof S.srcUrl==="string"?S.srcUrl:"",items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -2818,13 +2818,14 @@ function renderPhotos(){
       const mv=document.createElement("div"); mv.className="ph-moves";
       const WATER=["pool","water","hot_tub"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
-        +`<button type="button" class="remake" data-m="remake" hidden>Re-make this shot (1 AI credit)</button>`;
+        +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
+        +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
       mv.querySelectorAll("button[data-m]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.m;
         if(k!=="remake"){
           let L=(base.live||[]).filter(x=>k==="water"?!WATER.includes(x):x!==k);
           if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":"hot_tub"):k);
-          base.live=L; base.movers=""; base.userMoves=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
-          mv.querySelector(".remake").hidden=false; saveSession(); return; }
+          base.live=L; base.movers=""; base.userMoves=true; base.movesDirty=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
+          mv.querySelector(".remake").hidden=false; mv.querySelector(".moves-note").hidden=false; saveSession(); return; }
         if(building||busy) return;
         // say why nothing can happen, instead of a button that does nothing
         if(IMPORT&&IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make this shot with AI motion.","login"); return; }
@@ -4301,10 +4302,25 @@ $$("#targetSeg button").forEach(b=>b.onclick=()=>{ if(busy||building) return; if
 $("#styleSel").onchange=e=>{ if(busy||building){ e.target.value=S.o.tpl; return; } setTpl(e.target.value); };
 $("#quickLogo").onclick=()=>$("#logoFile").click();
 $("#aiModel").onchange=e=>{ S.o.aiModel=e.target.value; persist(); };
+// shots whose Fan / Fire / Water the client changed: make them again; any that can't be re-made keep the moving shot they had
+async function remakeChanged(st){
+  const L=S.photos.filter(p=>!p.sample&&(p.aiClip&&p.srcPhoto?p.srcPhoto:p).movesDirty);
+  if(!L.length||!(IMPORT&&IMPORT.clips)) return "";
+  if(IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make the shots you changed.","login"); return "Sign in to re-make the shots where you changed Fan, Fire or Water."; }
+  if(IMPORT.accounts&&credits()<L.length){ return credits()<1?(isPartner()?"You've used all your videos, so shots with Fan, Fire or Water changes weren't re-made. Request a VIP Reload to re-make them.":"You're out of AI credits, so shots with Fan, Fire or Water changes weren't re-made."):`You have ${credits()} AI credit${credits()>1?"s":""} for ${L.length} changed shots; press Re-make on the ones you want most.`; }
+  const back=new Map(); L.forEach(p=>{ if(p.aiClip&&p.srcPhoto){ const i=S.photos.indexOf(p); if(i>=0){ S.photos[i]=p.srcPhoto; back.set(p.srcPhoto,p); } } });
+  const bases=L.map(p=>p.aiClip&&p.srcPhoto?p.srcPhoto:p);
+  lock(true); let r=null;
+  try{ st.textContent=`Re-making ${bases.length} shot${bases.length>1?"s":""} with your Fan / Fire / Water changes\u2026`;
+    r=await makeClips(bases.length,(d,n,note)=>activity(`Re-making changed shots \u00b7 ${d} of ${n} done\u2026`,note?`Quality check: ${note}`:"Takes 1\u20133 minutes."),bases); }
+  finally{ back.forEach((clip,base)=>{ const k=S.photos.indexOf(base); if(k>=0) S.photos[k]=clip; }); lock(false); build(); renderPhotos(); renderReport(); refresh(); }
+  return r&&r.fail?`${r.fail} changed shot${r.fail>1?"s":""} couldn't be re-made and kept the shot you had: ${String(r.err||"").replace(/\s*(It|The photo) will stay as a still shot\.?/,"")}`:"";
+}
 $("#updateBtn").onclick=async ()=>{
-  if(busy||building) return; const st=$("#updateStatus"); st.className="status"; st.textContent="Rendering your updated video\u2026";
+  if(busy||building) return; const st=$("#updateStatus"); st.className="status";
+  const note=await remakeChanged(st); st.textContent="Rendering your updated video\u2026";
   build(); const ok=await renderForTarget(false);
-  st.className=ok?"status ok":"status warn"; st.textContent=ok?"Updated. Your new video is ready at the top.":"The video couldn't render. See the message by the preview.";
+  st.className=ok&&!note?"status ok":"status warn"; st.textContent=(ok?"Updated. Your new video is ready at the top.":"The video couldn't render. See the message by the preview.")+(note?" "+note:"");
   if(ok) $("#heroResults").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("#renderBoth").onclick=async ()=>{
@@ -4414,8 +4430,8 @@ Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|
     let used=0;
     if(Array.isArray(r.labels)) P.forEach((p,i)=>{ const l=aStr(r.labels[i],40); if(l){ if(!p.userCap) p.caption=l; used++; } });   // a label the agent typed stays
     if(Array.isArray(r.kinds)) P.forEach((p,i)=>{ const k=r.kinds[i]; if(["ext","int","detail"].includes(k)) p.kind=k; });
-    if(Array.isArray(r.live)) P.forEach((p,i)=>{ const L=Array.isArray(r.live[i])?r.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; });
-    if(Array.isArray(r.movers)) P.forEach((p,i)=>{ p.movers=cleanMovers(r.movers[i]); });
+    if(Array.isArray(r.live)) P.forEach((p,i)=>{ if(p.userMoves) return; const L=Array.isArray(r.live[i])?r.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; });
+    if(Array.isArray(r.movers)) P.forEach((p,i)=>{ if(!p.userMoves) p.movers=cleanMovers(r.movers[i]); });
     if(!used && !Array.isArray(r.order)) throw {code:"invalid_json"};
     if(Array.isArray(r.order)&&!BUILD_USER_ORDER){ const idx=r.order.map(n=>Math.round(+n)-1).filter((n,i,a)=>n>=0&&n<P.length&&a.indexOf(n)===i);
       if(idx.length){ const used=new Set(idx); const ordered=[...idx.map(i=>P[i]),...P.filter((_,i)=>!used.has(i))]; S.photos=[...ordered,...S.photos.slice(P.length)]; } }
@@ -4425,7 +4441,7 @@ Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|
 For each: a 2-4 word Title Case label; "ext"|"int"|"detail"; which of "ceiling_fan","fireplace","pool","hot_tub","faucet","water","curtains","trees","sky" are clearly visible (trees/sky only for outdoor photos); and ONE short sentence (max 20 words) saying exactly what visibly moves and where (only fans, fireplaces, pools, hot tubs, curtains — never faucets or running water; and for outdoor photos trees and clouds; never trees seen through a window; "" if nothing). Only list what you can clearly see; when unsure, leave it out. A light fixture is not a ceiling fan; a TV, heater or reflection is not a fireplace.
 Reply with only JSON: {"labels":[...],"kinds":[...],"live":[[...], ...],"movers":[...]}`,{images:B.map(p=>p.aiBlob),modelTier:"default"});
         if(r2&&typeof r2==="object"){ B.forEach((p,i)=>{ const l=aStr(r2.labels?.[i],40); if(l&&!p.userCap) p.caption=l; const kd=r2.kinds?.[i]; if(["ext","int","detail"].includes(kd)) p.kind=kd;
-          const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ break; } }
+          if(p.userMoves) return; const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ break; } }
     build(); renderPhotos(); refresh(); st.className="status ok"; st.textContent="Labeled, classified and ordered into a tour. Tweak anything you like.";
     busyBtn(btn,false,"Label & order with AI"); return true;
   }catch(e){ st.className="status bad"; st.textContent=aiErr(e); }
@@ -4711,7 +4727,7 @@ async function makeClips(n,onProg,only){
       try{ const v2=await clipOne(p,null,true); const g2=await clipLooksGood(v2), s2=await clipScore(v2); if(!vp||g2&&!good||s2>score){ vp=v2; score=s2; good=g2; why=""; } }catch(e){ if(!vp) why=e.message; }
     }
     const i=S.photos.indexOf(p);
-    if(vp&&i>=0){ S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
+    if(vp&&i>=0){ p.movesDirty=false; S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?"ok":"low",remade,locked:!!vp.mustMove}]); }
     else { fail++; err=why||"The AI clip failed."; p.aiFail=err;
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:p,status:"failed",reason:err,remade}]); }
@@ -4860,7 +4876,7 @@ async function restoreSession(){
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
         try{ const live=Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[], kind=["ext","int","detail"].includes(it.kind)?it.kind:"int";
           // an AI motion shot comes back with the photo it was made from, so Fan / Fire / Water and Re-make still work on it
-          const src=it.video&&it.ai&&it.src instanceof Blob?await materialize({blob:it.src,kind},it.srcFixed===false?"off":S.o.enh,{live,movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind,userMoves:!!it.userMoves}).catch(()=>null):null;
+          const src=it.video&&it.ai&&it.src instanceof Blob?await materialize({blob:it.src,kind},it.srcFixed===false?"off":S.o.enh,{live,movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind,userMoves:!!it.userMoves,movesDirty:!!it.movesDirty}).catch(()=>null):null;
           const p=it.video?await makeVideoPhoto(it.blob,{...(src?{aiClip:true,srcPhoto:src,live:src.live,movers:src.movers}:{}),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       // the user may have started a new listing while this was loading: never put the old photos over it
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
