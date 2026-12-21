@@ -1,0 +1,51 @@
+{
+  "passed": 9,
+  "total": 9,
+  "results": [
+    {
+      "name": "desktop: Banner shows in step 2 with Just Sold",
+      "ok": true,
+      "detail": "{\"opts\":[\"Just Listed\",\"Open House\",\"Coming Soon\",\"Price Improved\",\"Under Contract\",\"Just Sold\"],\"visible\":true,\"val\":\"Just Listed\"}"
+    },
+    {
+      "name": "desktop: picking Just Sold sets the video's banner and the Fine-tune box",
+      "ok": true,
+      "detail": "{\"d\":\"Just Sold\",\"fine\":\"Just Sold\"}"
+    },
+    {
+      "name": "desktop: changing it in Fine-tune updates step 2",
+      "ok": true,
+      "detail": "\"Open House\""
+    },
+    {
+      "name": "desktop: Just Sold is remembered after a reload",
+      "ok": true,
+      "detail": "\"Just Sold\""
+    },
+    {
+      "name": "phone: Banner shows in step 2 with Just Sold",
+      "ok": true,
+      "detail": "{\"opts\":[\"Just Listed\",\"Open House\",\"Coming Soon\",\"Price Improved\",\"Under Contract\",\"Just Sold\"],\"visible\":true,\"val\":\"Just Listed\"}"
+    },
+    {
+      "name": "phone: picking Just Sold sets the video's banner and the Fine-tune box",
+      "ok": true,
+      "detail": "{\"d\":\"Just Sold\",\"fine\":\"Just Sold\"}"
+    },
+    {
+      "name": "phone: changing it in Fine-tune updates step 2",
+      "ok": true,
+      "detail": "\"Open House\""
+    },
+    {
+      "name": "phone: Just Sold is remembered after a reload",
+      "ok": true,
+      "detail": "\"Just Sold\""
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
