@@ -1,0 +1,61 @@
+{
+  "passed": 10,
+  "total": 11,
+  "results": [
+    {
+      "name": "AI motion shot made for the fireplace room",
+      "ok": true,
+      "detail": "{\"made\":{\"ok\":1,\"fail\":0,\"err\":\"\"},\"m1\":{\"id\":10,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\"]}}"
+    },
+    {
+      "name": "After a reload: the AI shot is still an AI shot with its photo behind it",
+      "ok": true,
+      "detail": "{\"id\":7,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\"]}"
+    },
+    {
+      "name": "After a reload: Fan / Fire / Water show on it, Fire on",
+      "ok": true,
+      "detail": "[{\"m\":\"ceiling_fan\",\"on\":\"false\",\"hidden\":false},{\"m\":\"fireplace\",\"on\":\"true\",\"hidden\":false},{\"m\":\"water\",\"on\":\"false\",\"hidden\":false},{\"m\":\"remake\",\"on\":null,\"hidden\":true}]"
+    },
+    {
+      "name": "Signed out: Re-make opens sign-in and keeps the moving shot",
+      "ok": true,
+      "detail": "{\"a3\":true,\"m3\":{\"id\":7,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\",\"ceiling_fan\"]},\"calls\":1}"
+    },
+    {
+      "name": "Re-make fails: the moving shot stays and the Studio says so",
+      "ok": true,
+      "detail": "{\"m4\":{\"id\":7,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\",\"ceiling_fan\"]},\"t4\":{\"a\":\"This shot couldn't be re-made\",\"b\":\"The AI video service couldn't take that photo (test failure). The shot you had stays in the video.\"},\"before4\":{\"id\":7,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\"]}}"
+    },
+    {
+      "name": "Re-make works: the new clip asks for the fan and the fire",
+      "ok": true,
+      "detail": "{\"calls\":4,\"prompt\":\"The ceiling fan blades spin steadily and visibly the entire time. The camera is locked off on a tripod and does not move at all: no pan, no zoom, no dolly. Only the moving things in the room move. Walls and vertical lines stay perfectly straight. Furniture, windows and decor stay exactly as they are\"}"
+    },
+    {
+      "name": "Re-make works: the new moving shot is in the video with Fan and Fire kept",
+      "ok": true,
+      "detail": "{\"m5\":{\"id\":9,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\",\"ceiling_fan\"]},\"t5\":{\"a\":\"Rendering your video · 0%…\",\"b\":\"Keep this tab open until it finishes.\"}}"
+    },
+    {
+      "name": "Changed Fan: the shot says Update re-makes it, and still says so after the cards redraw",
+      "ok": true,
+      "detail": "{\"note7\":true,\"kept7\":true}"
+    },
+    {
+      "name": "Update my video: the changed shot is made again with the new choice (fire, no fan)",
+      "ok": true,
+      "detail": "{\"calls\":5,\"m7\":{\"id\":9,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\"]},\"prompt\":\"The camera is locked off on a tripod and does not move at all: no pan, no zoom, no dolly. Only the moving things in the room move. Walls and vertical lines stay perfectly straight. Furniture, windows \"}"
+    },
+    {
+      "name": "Next visit: Fire on, Fan off, nothing waiting to re-make",
+      "ok": true,
+      "detail": "{\"m6\":{\"id\":7,\"video\":true,\"ai\":true,\"src\":true,\"live\":[\"fireplace\"]},\"c6\":[{\"m\":\"ceiling_fan\",\"on\":\"false\",\"hidden\":false},{\"m\":\"fireplace\",\"on\":\"true\",\"hidden\":false},{\"m\":\"water\",\"on\":\"false\",\"hidden\":false},{\"m\":\"remake\",\"on\":null,\"hidden\":true}]}"
+    },
+    {
+      "name": "No page errors",
+      "ok": false,
+      "detail": "[\"console: wasm streaming compile failed: TypeError: WebAssembly compilation aborted: Network error: Response body loading was aborted\",\"console: falling back to ArrayBuffer instantiation\"]"
+    }
+  ]
+}
