@@ -779,6 +779,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         </div>
         <div class="opt-row lockable">
           <label class="f"><span>Style</span><select id="styleSel"><option value="walk">Walkthrough (real camera pans)</option><option value="luxe">Estate (slow, elegant)</option><option value="bold">Momentum (fast, punchy)</option><option value="stay">Getaway (bright, airy)</option></select></label>
+          <label class="f" id="bannerQuick"><span>Banner</span><select id="status2" aria-label="Banner on the video (Just Listed, Just Sold and more)"></select></label>
           <div class="f"><span>Pace</span>
             <div class="seg" role="group" aria-label="Pace" id="paceSeg"><button data-v="auto">Auto</button><button data-v="relaxed">Relaxed</button><button data-v="standard">Standard</button><button data-v="fast">Fast</button></div>
             <small class="small" id="paceHint" style="display:block;margin-top:6px"></small>
@@ -3973,6 +3974,8 @@ $("#url").addEventListener("keydown",e=>{ if(e.key==="Enter"&&IMPORT){ e.prevent
 function syncType(){
   const ty=S.d.type; $$("#typeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===ty));
   const sel=$("#status"); const opts=STATUS[ty]; sel.innerHTML=opts.map(o=>`<option>${o}</option>`).join(""); if(!opts.includes(S.d.status)) S.d.status=opts[0]; sel.value=S.d.status;
+  // the same banner choice up in step 2, so Just Sold, Open House and the rest are easy to find
+  const s2=$("#status2"); if(s2){ s2.innerHTML=sel.innerHTML; s2.value=S.d.status; $("#bannerQuick").hidden=!!RBS; }
   $$(".stay-only").forEach(e=>e.hidden=ty!=="stay"); $$(".sale-only").forEach(e=>e.hidden=ty==="stay");
   $("#priceLbl").textContent=ty==="stay"?"Nightly rate":ty==="rental"?"Monthly rent":"Price";
   $("#bedsLbl").textContent=ty==="stay"?"Bedrooms":"Beds";
@@ -3981,7 +3984,8 @@ function syncType(){
 }
 function fillFields(){ $$("[data-k]").forEach(el=>{ el.value=S.d[el.dataset.k]??""; }); $("#eho").checked=!!S.d.eho; syncType(); $("#sampleChip").hidden=!S.sampleDetails; setTimeout(()=>{ try{ autoPaceCheck(); }catch(e){} },0); }
 $$("[data-k]").forEach(el=>el.addEventListener("input",()=>{ S.d[el.dataset.k]=el.value; if(el.dataset.k==="url") urlChanged(); persist(); refresh(); clearTimeout(window._apT); window._apT=setTimeout(autoPaceCheck,600); }));
-$("#status").onchange=e=>{ S.d.status=e.target.value; persist(); refresh(); };
+$("#status").onchange=e=>{ S.d.status=e.target.value; $("#status2").value=S.d.status; persist(); refresh(); };
+$("#status2").onchange=e=>{ S.d.status=e.target.value; $("#status").value=S.d.status; persist(); refresh(); };
 $("#eho").onchange=e=>{ S.d.eho=e.target.checked; persist(); refresh(); };
 $$("#typeSeg button").forEach(b=>b.onclick=()=>{ S.d.type=b.dataset.v; syncType(); persist(); refresh(); autoPaceCheck(); });
 $("#clearSample").onclick=()=>{ S.d={...EMPTY_D,type:S.d.type,url:S.d.url}; S.sampleDetails=false; fillFields(); persist(); refresh(); };
