@@ -958,6 +958,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
             <input type="file" id="trackFile" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
             <span class="small" id="trackName"></span>
           </div>
+          <p class="small" id="musicOffNote" hidden style="color:var(--warn);margin:6px 0 0">Music is Off, so your videos will have no sound.</p>
           <div class="mlib" id="musicLib" hidden>
             <div class="seg" role="group" aria-label="Song mood" id="moodSeg"></div>
             <div class="songs" id="musicSongs"></div>
@@ -4011,7 +4012,7 @@ function syncTarget(){
   const ql=$("#quickLogo"); if(ql) ql.textContent=S.logo?"Logo added \u2713 (change)":"Add logo";
   const ss=$("#styleSel"); if(ss) ss.value=S.o.tpl;
 }
-function syncStyle(){
+function syncStyle(){ syncMusicOff();
   syncTarget();
   $$("#tpls .tpl").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.o.tpl));
   segSync("fmtSeg",S.o.fmt); segSync("fmtSeg2",S.o.fmt); segSync("paceSeg",S.o.pace); segSync("paceSeg2",S.o.pace); syncPaceHint(); if(typeof syncBrand==="function") syncBrand(); segSync("clipSeg",S.o.clips); syncClipNote(); syncCountNote();
@@ -4043,7 +4044,9 @@ $("#holGreet").onchange=e=>{ if(busy||building){ e.target.value=S.o.holGreet; re
 ["paceSeg","paceSeg2"].forEach(id=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o.pace=b.dataset.v; S.o.dur=paceDur(S.o.tpl,effPace()); lastAutoPace=autoPace().pace; syncStyle(); persist(); build(); renderPhotos(); refresh(); })); segBind("clipSeg","clips",Number); segBind("motionSeg","motion"); segBind("fpsSeg","fps",Number);
 $$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music=b.dataset.v;
   if(S.o.music==="lib"){ if(!songOf(S.o.libSong)) S.o.libSong=MUSIC_FOR_STYLE[S.o.tpl]||"bright"; libMood=songOf(S.o.libSong)[1]; loadLib(); } else stopLibPreview();
-  syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
+  syncStyle(); persist(); syncMusicOff(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
+function syncMusicOff(){ const n=$("#musicOffNote"); if(n) n.hidden=S.o.music!=="off"; }
+syncMusicOff();
 /* ---------- music library: pick a song, hear it first, then it plays under the video ---------- */
 var libJob=null, libMood="upbeat", libPrev=null, libPrevId="", libFallback=false;   // var: syncStyle may run before this line
 function loadLib(){ const id=S.o.libSong; if(!songOf(id)) return Promise.resolve(null);
@@ -4231,6 +4234,8 @@ async function renderVideo(){
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
     : doneText();
   if(usedScore){ st.className="status warn"; st.textContent+=" Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."; }
+  // a silent video should never be a surprise: say so when Music is Off
+  if(!audioOn()){ st.className="status warn"; st.textContent+=" This video has no sound because Music is set to Off. To add music, open Fine-tune, pick Original score or Music library under Music, then render again."; }
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
   return true;
 }
