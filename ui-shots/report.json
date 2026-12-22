@@ -1,0 +1,40 @@
+{
+  "engine": "chrome",
+  "results": [
+    {
+      "name": "Browser",
+      "ok": true,
+      "detail": "{\"ua\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36\",\"AudioEncoder\":true,\"VideoEncoder\":true,\"MediaRecorder\":true,\"aac\":true,\"opus\":true}"
+    },
+    {
+      "name": "AI motion shots made",
+      "ok": true,
+      "detail": "{\"ok\":2,\"fail\":0,\"err\":\"\"}"
+    },
+    {
+      "name": "1-render-after-ai-motion: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Done: your branded 16:9 video for YouTube, Facebook and your website.\",\"blob\":true,\"size\":21400134,\"type\":\"video/mp4\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.21283990815770162,\"dur\":15.637333333333334,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":15.535714285714286,\"ac\":[]}"
+    },
+    {
+      "name": "Reopened: music still Original score",
+      "ok": true,
+      "detail": "\"score\""
+    },
+    {
+      "name": "2-update-after-changing-fan: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Updated. Your new video is ready at the top.\",\"blob\":true,\"size\":20758890,\"type\":\"video/mp4\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.21376367491558426,\"dur\":16.72533333333333,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":16.607142857142858,\"ac\":[]}"
+    },
+    {
+      "name": "3-update-no-changes: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Updated. Your new video is ready at the top.\",\"blob\":true,\"size\":20765981,\"type\":\"video/mp4\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.21355889439231993,\"dur\":16.72533333333333,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":16.607142857142858,\"ac\":[]}"
+    },
+    {
+      "name": "Console notes",
+      "ok": true,
+      "detail": "[\"warning: Allow attribute will take precedence over 'allowfullscreen'.\",\"warning: Allow attribute will take precedence over 'allowfullscreen'.\",\"warning: Allow attribute will take precedence over 'allowfullscreen'.\"]"
+    }
+  ]
+}
