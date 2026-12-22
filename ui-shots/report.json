@@ -1,0 +1,40 @@
+{
+  "engine": "chrome",
+  "results": [
+    {
+      "name": "Browser",
+      "ok": true,
+      "detail": "{\"ua\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36\",\"AudioEncoder\":false,\"VideoEncoder\":true,\"MediaRecorder\":true,\"aac\":\"TypeError: Cannot read properties of undefined (reading 'isC\",\"opus\":\"TypeError: Cannot read properties of undefined (reading 'isC\"}"
+    },
+    {
+      "name": "AI motion shots made",
+      "ok": true,
+      "detail": "{\"ok\":2,\"fail\":0,\"err\":\"\"}"
+    },
+    {
+      "name": "1-render-after-ai-motion: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Done: your branded 16:9 video for YouTube, Facebook and your website.\",\"blob\":true,\"size\":1053741,\"type\":\"video/mp4;codecs=avc1.64002a,mp4a.40.2\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.21256995282080032,\"dur\":15.637,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":15.535714285714286,\"ac\":[{\"state\":\"running\",\"state0\":\"running\",\"activation\":true,\"made\":12426}]}"
+    },
+    {
+      "name": "Reopened: music still Original score",
+      "ok": true,
+      "detail": "\"score\""
+    },
+    {
+      "name": "2-update-after-changing-fan: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Updated. Your new video is ready at the top.\",\"blob\":true,\"size\":816731,\"type\":\"video/mp4;codecs=avc1.64002a,mp4a.40.2\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.2126261402944132,\"dur\":16.853,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":16.607142857142858,\"ac\":[{\"state\":\"running\",\"state0\":\"running\",\"activation\":true,\"made\":9853}]}"
+    },
+    {
+      "name": "3-update-no-changes: saved video has sound",
+      "ok": true,
+      "detail": "{\"st\":\"Updated. Your new video is ready at the top.\",\"blob\":true,\"size\":855429,\"type\":\"video/mp4;codecs=avc1.64002a,mp4a.40.2\",\"tracks\":{\"mp4a\":true,\"opus\":false,\"avc1\":true,\"webm\":false},\"rms\":0.21330108061160916,\"dur\":16.789,\"err\":null,\"music\":\"score\",\"aiShots\":2,\"total\":16.607142857142858,\"ac\":[{\"state\":\"running\",\"state0\":\"running\",\"activation\":true,\"made\":9853}]}"
+    },
+    {
+      "name": "Console notes",
+      "ok": true,
+      "detail": "[\"warning: Allow attribute will take precedence over 'allowfullscreen'.\",\"warning: Allow attribute will take precedence over 'allowfullscreen'.\",\"warning: Allow attribute will take precedence over 'allowfullscreen'.\"]"
+    }
+  ]
+}
