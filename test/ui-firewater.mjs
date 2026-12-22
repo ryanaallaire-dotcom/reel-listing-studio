@@ -78,7 +78,7 @@ try {
   await page.waitForTimeout(3000); await page.reload({ waitUntil: "networkidle" }); await ready();
   await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length >= 3, null, { timeout: 60000 });
   const w2 = await page.evaluate(() => [...document.querySelectorAll("#photos .ph-moves")].map(m => m.querySelector("button[data-m=water]").getAttribute("aria-pressed")));
-  check("After a reload: Water still on for the bathroom shot", w2.includes("true"), w2);
+  check("After a reload: Water still on for the bathroom shot only (the kitchen's spotted faucet stays off)", w2.filter(x => x === "true").length === 1, w2);
   await page.screenshot({ path: path.join(OUT, "06-after-reload.png"), fullPage: false });
 } catch (e) { check("run finished", false, e.stack || String(e)); }
 check("No page errors", errs.length === 0, errs.slice(0, 8));
