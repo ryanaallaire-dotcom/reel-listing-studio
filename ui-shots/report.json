@@ -1,0 +1,61 @@
+{
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "name": "Fire chosen but missing from the clip: made again automatically",
+      "ok": true,
+      "detail": "{\"calls\":2,\"a\":{\"r\":{\"ok\":1,\"fail\":0,\"err\":\"\"},\"rep\":{\"check\":{\"moving\":false,\"scores\":[],\"items\":[],\"missing\":[\"fire\"]},\"name\":\"Great Room\",\"status\":\"low\",\"remade\":true,\"locked\":true,\"mustMove\":true,\"opener\":false},\"asked\":2,\"q\":\"These 4 images are frames from ONE short video clip of a room, taken at 0.0s, 0.08s, 0.16s and about 2 seconds.\\nWhat should be moving: real flames in the fireplace.\\n1) Find EVERY ceiling fan, EVERY fireplace (lit or not) and pool/hot tub water visible in the first image (ignore faucets and sinks). For each, give a box that fully contains it (for a fan, include all blade tips), as fractions of the image width and height: [left, top, right, bottom], each 0 to 1.\\n2) For each, compare the frames: a spinning fan shows its blades at different angles between frames or blurred; a frozen fan shows the blades in exactly the same position. A fireplace is moving only if real flames are visible and flicker; a dark, empty or unlit fireplace is \\\"moving\\\":false. A faucet is moving only if a stream of water visibly runs from it.\\nReply with only JSON: {\\\"items\\\":[{\\\"thing\\\":\\\"ceiling fan\\\",\\\"box\\\":[0.4,0.05,0.62,0\"}}"
+    },
+    {
+      "name": "Fire chosen but missing: the report says the fire didn't show up",
+      "ok": true,
+      "detail": "{\"check\":{\"moving\":false,\"scores\":[],\"items\":[],\"missing\":[\"fire\"]},\"name\":\"Great Room\",\"status\":\"low\",\"remade\":true,\"locked\":true,\"mustMove\":true,\"opener\":false}"
+    },
+    {
+      "name": "The clip check asks about every fireplace, lit or not",
+      "ok": true,
+      "detail": "These 4 images are frames from ONE short video clip of a room, taken at 0.0s, 0.08s, 0.16s and about 2 seconds.\nWhat should be moving: real flames in the fireplace.\n1) Find EVERY ceiling fan, EVERY fireplace (lit or not) and pool/hot tub water visible in the first image (ignore faucets and sinks). F"
+    },
+    {
+      "name": "Unlit fireplace in the clip: made again and reported",
+      "ok": true,
+      "detail": "{\"calls\":2,\"rep\":{\"check\":{\"moving\":false,\"scores\":[5.986736260888411],\"items\":[\"fireplace\"],\"missing\":[]},\"name\":\"Family Room\",\"status\":\"low\",\"remade\":true,\"locked\":true,\"mustMove\":true,\"opener\":false}}"
+    },
+    {
+      "name": "Burning fire in the clip: kept on the first try",
+      "ok": true,
+      "detail": "{\"calls\":1,\"rep\":{\"check\":{\"moving\":true,\"scores\":[6.134628632081249],\"items\":[\"fireplace fire\"],\"missing\":[]},\"name\":\"Family Room\",\"status\":\"ok\",\"remade\":false,\"locked\":true,\"mustMove\":true,\"opener\":true}}"
+    },
+    {
+      "name": "Water pressed on a bathroom shot: the shot asks for the faucet, chip shows on",
+      "ok": true,
+      "detail": "{\"live\":[\"faucet\"],\"user\":true,\"on\":\"true\"}"
+    },
+    {
+      "name": "Water on: the video model is asked for water running from the faucet, counters dry",
+      "ok": true,
+      "detail": "The camera is locked off on a tripod and does not move at all: no pan, no zoom, no dolly. Only the moving things in the room move. Walls and vertical lines stay perfectly straight. Furniture, windows and decor stay exact"
+    },
+    {
+      "name": "Water on: the clip check looks for water running from the faucet",
+      "ok": true,
+      "detail": "{\"rep\":{\"check\":{\"moving\":true,\"scores\":[1.9311689395043585],\"items\":[\"bathroom faucet\"],\"missing\":[]},\"name\":\"Primary Bath\",\"status\":\"ok\",\"remade\":false,\"locked\":true,\"mustMove\":true,\"opener\":false},\"calls\":1}"
+    },
+    {
+      "name": "Faucet spotted by the AI but Water not pressed: kitchens stay dry",
+      "ok": true,
+      "detail": "The camera is locked off on a tripod and does not move at all: no pan, no zoom, no dolly. Only the moving things in the room move. Walls and vertical lines stay perfectly straight. Furniture, windows "
+    },
+    {
+      "name": "After a reload: Water still on for the bathroom shot only (the kitchen's spotted faucet stays off)",
+      "ok": true,
+      "detail": "[\"false\",\"false\",\"true\",\"false\"]"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
