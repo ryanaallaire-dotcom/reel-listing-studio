@@ -2754,6 +2754,9 @@ function buildAudio(ac,dest,fromT,offline){
 }
 let AC=null;
 function ensureAC(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000}); if(AC.state==="suspended") AC.resume(); return AC; }
+// Browsers only let sound start right after a click. Update my video and AI motion can run for minutes before the
+// video is recorded, so switch the sound on at the click itself; otherwise a recorded video can come out silent.
+document.addEventListener("click",e=>{ if(e.target&&e.target.closest&&e.target.closest("button")&&audioOn()){ try{ ensureAC(); }catch(err){} } },true);
 const audioOn=()=>S.o.music==="score"||libFallback||(S.o.music==="lib"&&S.lib&&S.libId===S.o.libSong)||(S.o.music==="track"&&S.track)||S.o.sfx;
 
 /* ---------- editor lock ---------- */
@@ -2816,7 +2819,7 @@ function renderPhotos(){
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
     if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
       const mv=document.createElement("div"); mv.className="ph-moves";
-      const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
+      const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?liveFor(base).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
         +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
         +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
@@ -4171,7 +4174,9 @@ async function exportRealtime(onProg){
   const types=[['video/mp4;codecs="avc1.640028,mp4a.40.2"',"mp4"],["video/mp4","mp4"],["video/webm;codecs=vp9,opus","webm"],["video/webm","webm"]].filter(([m])=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
   if(!types.length||!cv.captureStream) return null;
   const vs=cv.captureStream(S.o.fps); const tracks=[...vs.getVideoTracks()]; let stopA=null, dest=null;
-  if(audioOn()){ const ac=ensureAC(); dest=ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); }
+  let audioBlocked=false;
+  if(audioOn()){ const ac=ensureAC(); if(ac.state!=="running"){ try{ await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,1500))]); }catch(e){} }
+    audioBlocked=ac.state!=="running"; dest=ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); }
   let rec=null, ext="mp4"; for(const [m,e] of types){ try{ rec=new MediaRecorder(new MediaStream(tracks),{mimeType:m,videoBitsPerSecond:14e6}); ext=e; break; }catch(err){} }
   if(!rec) return null;
   const chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); }; const done=new Promise(r=>rec.onstop=r);
@@ -4179,7 +4184,7 @@ async function exportRealtime(onProg){
   const start=performance.now();
   await new Promise(res=>{ const step=()=>{ const t=(performance.now()-start)/1000; syncClipsLive(Math.min(t,TOTAL)); renderFrame(Math.min(t,TOTAL),1/120); onProg(clamp(t/TOTAL),"Recording in real time… keep this tab in front."); if(t>=TOTAL+.15) return res(); requestAnimationFrame(step); }; requestAnimationFrame(step); });
   rec.stop(); await done; pauseClips(); if(stopA) stopA(); vs.getTracks().forEach(t=>t.stop());
-  return {blob:new Blob(chunks,{type:chunks[0]?.type||"video/"+ext}), ext, note:ext==="webm"?"webm":""};
+  return {blob:new Blob(chunks,{type:chunks[0]?.type||"video/"+ext}), ext, note:ext==="webm"?"webm":"", audioBlocked};
 }
 $("#render").onclick=()=>renderVideo();
 // If the graphics card stops drawing (it happens on some computers under load), frames come out black.
@@ -4230,6 +4235,7 @@ async function renderVideo(){
     : res.audioFailed ? "Done, without audio: the score couldn't be mixed in this browser. Try Chrome or Edge on a computer."
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
     : doneText();
+  if(res.audioBlocked){ st.className="status warn"; st.textContent="Done, but without sound: the browser paused the sound while your video was being made. Press Render video to make it again with the music."; }
   if(usedScore){ st.className="status warn"; st.textContent+=" Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."; }
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
   return true;
