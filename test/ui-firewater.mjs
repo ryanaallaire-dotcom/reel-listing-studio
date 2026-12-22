@@ -45,7 +45,7 @@ try {
   await setAI({ items: [] }); let n = calls.length;
   const a = await run(0, ["fireplace"], { caption: "Great Room", userMoves: true });
   check("Fire chosen but missing from the clip: made again automatically", calls.length - n === 2, { calls: calls.length - n, a });
-  check("Fire chosen but missing: the report says the fire didn't show up", a.rep && a.rep.status === "low" && /fire you chose didn't show up/.test(await page.evaluate(() => document.querySelector("#clipReport")?.textContent || document.body.textContent)), a.rep);
+  check("Fire chosen but missing: the report says the fire didn't show up", a.rep && a.rep.status === "low" && /fire you chose didn't show up/.test(await page.evaluate(() => { __LR.renderReport(); return document.querySelector("#shotReport")?.textContent || ""; })), a.rep);
   check("The clip check asks about every fireplace, lit or not", /EVERY fireplace \(lit or not\)/.test(a.q) && /real flames in the fireplace/.test(a.q), a.q.slice(0, 300));
   await page.screenshot({ path: path.join(OUT, "01-fire-missing.png") });
   // 2. Fire chosen, the AI sees the fireplace but no flames
