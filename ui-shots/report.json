@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "walk: 154s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"walk\",\"hol\":false,\"total\":154,\"mixMs\":407095,\"err\":null,\"rms10s\":[0.184,0.239,0.238,0.237,0.238,0.237,0.237,0.239,0.238,0.237,0.237,0.237,0.237,0.239,0.239,0.186],\"silentWindows\":0}"
+    },
+    {
+      "name": "walk + holiday: 156s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"walk\",\"hol\":true,\"total\":156,\"mixMs\":683435,\"err\":null,\"rms10s\":[0.167,0.235,0.238,0.236,0.237,0.237,0.237,0.239,0.238,0.236,0.237,0.237,0.237,0.238,0.238,0.209],\"silentWindows\":0}"
+    },
+    {
+      "name": "luxe: 163s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"luxe\",\"hol\":false,\"total\":163,\"mixMs\":117062,\"err\":null,\"rms10s\":[0.182,0.181,0.181,0.181,0.18,0.181,0.181,0.18,0.18,0.18,0.181,0.181,0.18,0.181,0.181,0.183,0.125],\"silentWindows\":0}"
+    },
+    {
+      "name": "luxe + holiday: 165s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"luxe\",\"hol\":true,\"total\":165,\"mixMs\":183520,\"err\":null,\"rms10s\":[0.182,0.18,0.181,0.181,0.18,0.181,0.181,0.18,0.18,0.181,0.181,0.18,0.18,0.181,0.181,0.183,0.154],\"silentWindows\":0}"
+    },
+    {
+      "name": "bold: 114s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"bold\",\"hol\":false,\"total\":114,\"mixMs\":201094,\"err\":null,\"rms10s\":[0.19,0.252,0.249,0.252,0.251,0.252,0.248,0.252,0.25,0.251,0.251,0.2],\"silentWindows\":0}"
+    },
+    {
+      "name": "bold + holiday: 116s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"bold\",\"hol\":true,\"total\":116,\"mixMs\":504591,\"err\":null,\"rms10s\":[0.169,0.25,0.248,0.252,0.251,0.25,0.249,0.251,0.249,0.251,0.25,0.222],\"silentWindows\":0}"
+    },
+    {
+      "name": "stay: 143s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"stay\",\"hol\":false,\"total\":143,\"mixMs\":290299,\"err\":null,\"rms10s\":[0.16,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.162,0.124],\"silentWindows\":0}"
+    },
+    {
+      "name": "stay + holiday: 146s score mixes with sound all the way through",
+      "ok": true,
+      "detail": "{\"tpl\":\"stay\",\"hol\":true,\"total\":146,\"mixMs\":501997,\"err\":null,\"rms10s\":[0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.159,0.162,0.139],\"silentWindows\":0}"
+    },
+    {
+      "name": "Console notes",
+      "ok": true,
+      "detail": "[\"warning: Allow attribute will take precedence over 'allowfullscreen'.\",\"warning: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost\"]"
+    }
+  ]
+}
