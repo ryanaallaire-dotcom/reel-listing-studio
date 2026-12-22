@@ -730,6 +730,15 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   check("Clips: fan shots lock the AI camera so it only animates the fan (our engine adds the pan)", /locked off on a tripod/.test(lk.prompt || "") && !/sideways/.test(lk.prompt || "") && /camera pan/.test(lk.negative_prompt || "") && /fan blades turn/.test(lk.prompt || ""), (lk.prompt || "").slice(0, 160));
   check("Clips: a locked-camera re-make insists the fan visibly spins, on a second model (Kling 2.6)", /the fan blades are clearly spinning/.test(lk2.prompt || "") && !/flames are clearly/.test(lk2.prompt || "") && !/camera keeps moving/.test(lk2.prompt || "") && /v2\.6\/pro/.test(falCalls[1]?.path || "") && /v2\.5-turbo/.test(falCalls[0]?.path || ""), `${falCalls[0]?.path} | ${falCalls[1]?.path}`);
   falCalls.length = 0;
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["faucet"], lockCam: true }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["faucet"], lockCam: true, retry: true }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["fireplace"], lockCam: true }, { headers: {} });
+  await new Promise(r => setTimeout(r, 250));
+  const fw = falCalls[0]?.body || {}, fw2 = falCalls[1]?.body || {}, fp = falCalls[2]?.body || {};
+  check("Clips: Water turned on for a bathroom asks for the faucet to run, keeps the counter dry, and doesn't forbid the stream", /water runs from the faucet/i.test(fw.prompt || "") && !/No water runs or pours anywhere/.test(fw.prompt || "") && /counter|countertop/.test(fw.prompt || "")
+    && !/running water|water pouring|faucet turning on/.test(fw.negative_prompt || "") && /puddles/.test(fw.negative_prompt || "") && /water is clearly running from the faucet/.test(fw2.prompt || ""), (fw.prompt || "").slice(0, 200));
+  check("Clips: a fireplace shot leads with real flames", (fp.prompt || "").includes("Real flames burn and flicker in the fireplace") && !/fire, flames, fireplace/.test(fp.negative_prompt || ""), (fp.prompt || "").slice(0, 160));
+  falCalls.length = 0;
   await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["trees", "sky", "ceiling_fan"] }, { headers: {} });
   await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", live: ["trees", "sky", "pool"] }, { headers: {} });
   await new Promise(r => setTimeout(r, 250));

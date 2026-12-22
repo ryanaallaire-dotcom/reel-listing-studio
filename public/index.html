@@ -2816,14 +2816,14 @@ function renderPhotos(){
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
     if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
       const mv=document.createElement("div"); mv.className="ph-moves";
-      const WATER=["pool","water","hot_tub"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
+      const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
         +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
         +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
       mv.querySelectorAll("button[data-m]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.m;
         if(k!=="remake"){
           let L=(base.live||[]).filter(x=>k==="water"?!WATER.includes(x):x!==k);
-          if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":"hot_tub"):k);
+          if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":/hot tub|spa|pool/i.test(base.caption||"")?"hot_tub":"faucet"):k);
           base.live=L; base.movers=""; base.userMoves=true; base.movesDirty=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
           mv.querySelector(".remake").hidden=false; mv.querySelector(".moves-note").hidden=false; saveSession(); return; }
         if(building||busy) return;
@@ -4571,7 +4571,7 @@ async function camDrift(vp){
 async function clipOne(p,onState,retry,modelOverride){
   const headers={"content-type":"application/json"}; if(IMPORT.keyRequired) headers["x-access-key"]=$("#accessKey").value.trim();
   const seg=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")), move=seg&&["rpan","rtilt","rdiag","truck","arc","tilt","glide","macro"].includes(seg.move)?seg.move:"rpan";
-  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:p.live||[],movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p)})});
+  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:liveFor(p),movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p)})});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||"The AI video service couldn't start.");
   const t0=Date.now(), usedModel=modelOverride??(S.o.aiModel||"");
   for(;;){
@@ -4604,7 +4604,7 @@ function renderReport(){
   const ul=box.querySelector("ul");
   CLIP_REPORT.forEach(r=>{ const li=document.createElement("li"); const icon=r.status==="ok"?"\u2713":r.status==="low"?"!":"\u2715";
     li.innerHTML=`<span class="${r.status==="ok"?"ok":r.status==="low"?"low":"bad"}">${icon}</span><span></span>`;
-    li.lastChild.textContent=r.name+(r.status==="ok"?(r.locked?(r.remade?": fan/fire/water moving (re-made once)":": fan/fire/water moving"):(r.remade?": moving (re-made once)":": moving")):r.status==="low"?(r.locked?": the fan/fire/water barely moves, even after a re-make":": barely moves, even after a re-make"):`: no AI clip (${String(r.reason||"").replace(/\s*The photo will stay as a still shot\.?/,"").replace(/\.$/,"")})`);
+    li.lastChild.textContent=r.name+(r.status==="ok"?(r.locked?(r.remade?": fan/fire/water moving (re-made once)":": fan/fire/water moving"):(r.remade?": moving (re-made once)":": moving")):r.status==="low"?(r.photo.aiCheck&&r.photo.aiCheck.missing&&r.photo.aiCheck.missing.length?`: the ${r.photo.aiCheck.missing.join(" and ")} you chose didn't show up, even after a re-make`:r.locked?": the fan/fire/water barely moves, even after a re-make":": barely moves, even after a re-make"):`: no AI clip (${String(r.reason||"").replace(/\s*The photo will stay as a still shot\.?/,"").replace(/\.$/,"")})`);
     if(r.opener) li.lastChild.textContent+=" \u2014 moved to the opening shot";
     ul.appendChild(li); });
   const rb=$("#retryWeak"); if(rb) rb.onclick=async ()=>{
@@ -4668,30 +4668,40 @@ const BOX_MOVING=2.4;
 // (A small white fan on a white ceiling barely changes the whole picture, so whole-frame pixel counts can't be trusted.)
 async function aiSaysMoving(vp){
   if(!SAMPLE||!vp.video) return null;
+  const want=liveFor(vp.srcPhoto||vp), wantFire=want.includes("fireplace")||/fire|flame/i.test(vp.movers||""), wantFan=want.includes("ceiling_fan")||/\bfans?\b/i.test(vp.movers||""), wantTap=want.includes("faucet");
   const v=vp.video, d=v.duration, imgs=[];
   for(const t of [d*.3,d*.3+.08,d*.3+.16,d*.7]){ await seekTo(v,Math.min(d-.05,t)); const c=snapVideo(v,1024,vp.crop); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }
   await seekTo(v,vp.inPoint||0);
   let r; try{
     r=await SAMPLE.json(`These 4 images are frames from ONE short video clip of a room, taken at 0.0s, 0.08s, 0.16s and about 2 seconds.
-What should be moving: ${vp.movers||"any ceiling fan, fireplace flames or pool/hot tub water"}.
-1) Find EVERY ceiling fan, fireplace fire and pool/hot tub water visible in the first image (ignore faucets and sinks). For each, give a box that fully contains it (for a fan, include all blade tips), as fractions of the image width and height: [left, top, right, bottom], each 0 to 1.
-2) For each, compare the frames: a spinning fan shows its blades at different angles between frames or blurred; a frozen fan shows the blades in exactly the same position.
+What should be moving: ${vp.movers||[wantFan&&"the ceiling fan",wantFire&&"real flames in the fireplace",wantTap&&"water running from the faucet"].filter(Boolean).join(", ")||"any ceiling fan, fireplace flames or pool/hot tub water"}.
+1) Find EVERY ceiling fan, EVERY fireplace (lit or not) and pool/hot tub water visible in the first image${wantTap?", and the faucet that should have water running from it":" (ignore faucets and sinks)"}. For each, give a box that fully contains it (for a fan, include all blade tips), as fractions of the image width and height: [left, top, right, bottom], each 0 to 1.
+2) For each, compare the frames: a spinning fan shows its blades at different angles between frames or blurred; a frozen fan shows the blades in exactly the same position. A fireplace is moving only if real flames are visible and flicker; a dark, empty or unlit fireplace is "moving":false. A faucet is moving only if a stream of water visibly runs from it.
 Reply with only JSON: {"items":[{"thing":"ceiling fan","box":[0.4,0.05,0.62,0.2],"moving":true|false}]}  (use {"items":[]} if none are visible)`,{images:imgs,modelTier:"default"});
   }catch(e){ return null; }
-  const items=(r&&Array.isArray(r.items)?r.items:[]).filter(it=>it&&Array.isArray(it.box)&&it.box.length===4&&it.box.every(x=>typeof x==="number"&&x>=0&&x<=1)&&it.box[2]>it.box[0]&&it.box[3]>it.box[1]).slice(0,4);
-  if(!items.length) return null;
+  if(!r||!Array.isArray(r.items)) return null;
+  const items=r.items.filter(it=>it&&Array.isArray(it.box)&&it.box.length===4&&it.box.every(x=>typeof x==="number"&&x>=0&&x<=1)&&it.box[2]>it.box[0]&&it.box[3]>it.box[1]).slice(0,4);
+  const thing=it=>String(it.thing||""), isFire=it=>/fire|flame/i.test(thing(it)), isFan=it=>/\bfans?\b/i.test(thing(it)), isTap=it=>/faucet|tap|sink|water running/i.test(thing(it))&&!/pool|tub/i.test(thing(it));
+  // what the client chose must be in the clip: an unlit fireplace or a dry faucet used to slip through as "nothing to check"
+  const missing=[wantFire&&!items.some(isFire)&&"fire",wantFan&&!items.some(isFan)&&"fan",wantTap&&!items.some(isTap)&&"water"].filter(Boolean);
+  if(!items.length) return missing.length?{moving:false,scores:[],items:[],missing}:null;
   // every fan/flame must move: one spinning fan next to a frozen one is still a giveaway
-  let all=true; const scores=[];
-  for(const it of items){ const m=await boxMotion(vp,it.box).catch(()=>null); scores.push(m); const moving=m==null?it.moving===true:m>=BOX_MOVING; if(!moving) all=false; }
-  return {moving:all, scores, items:items.map(it=>aStr(it.thing||"",30))};
+  let all=!missing.length; const scores=[];
+  for(const it of items){ const m=await boxMotion(vp,it.box).catch(()=>null); scores.push(m);
+    // flames and a faucet: also the AI's own word (a dark fireplace or a dry tap can still change a few pixels)
+    const moving=isTap(it)?it.moving===true||(m!=null&&m>=BOX_MOVING&&it.moving!==false):m==null?it.moving===true:m>=BOX_MOVING&&!(isFire(it)&&it.moving===false);
+    if(!moving) all=false; }
+  return {moving:all, scores, items:items.map(it=>aStr(it.thing||"",30)), missing};
 }
 const clipLooksGood=async vp=>{ if(vp.camLocked&&vp.mustMove){ const a=await aiSaysMoving(vp); vp.aiCheck=a; if(a) return a.moving; } return vp.camLocked&&!vp.mustMove?true:await pixelGood(vp); };
 const pixelGood=async vp=>vp.camLocked?(await activityScore(vp).catch(()=>1))>=ACTIVITY_MIN:(await motionScore(vp).catch(()=>99))>=MOTION_MIN;
 const clipScore=async vp=>vp.aiCheck?(vp.aiCheck.moving?1e6:0):vp.camLocked?(await activityScore(vp).catch(()=>1))*1000:await motionScore(vp).catch(()=>99);
 let CLIP_REPORT=[];   // shot-by-shot result of the last AI motion run
-const INDOOR_MOVERS=["ceiling_fan","fireplace","pool","hot_tub"];
+const INDOOR_MOVERS=["ceiling_fan","fireplace","pool","hot_tub","faucet"];
+// the labeler spots faucets in most kitchens; water only runs when the client turned Water on for that shot
+const liveFor=p=>(p.live||[]).filter(k=>k!=="faucet"||p.userMoves);
 const lockFor=p=>(p.kind||"int")!=="ext"||hasMovers(p);
-const hasMovers=p=>(p.live||[]).some(k=>INDOOR_MOVERS.includes(k))||/fan|flame|fire|pool|hot tub/i.test(p.movers||"");
+const hasMovers=p=>liveFor(p).some(k=>INDOOR_MOVERS.includes(k))||/fan|flame|fire|pool|hot tub/i.test(p.movers||"");
 // the labeler's "what moves" sentence: plain words only, short
 const cleanMovers=x=>typeof x==="string"?x.replace(/<[^>]*>?/g," ").replace(/[^\p{L}\p{N}\s,.'\-]/gu,"").replace(/\s+/g," ").trim().slice(0,140):"";
 // things in a photo that move in real life: the AI clip brings them to life (fans spin, fires flicker, water ripples)
