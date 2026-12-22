@@ -68,6 +68,8 @@ try {
   check("Water on: the video model is asked for water running from the faucet, counters dry", /water runs from the faucet/i.test(last.prompt || "") && /stay completely dry/.test(last.prompt || "") && !/running water|faucet turning on/.test(last.neg || "") && /puddles/.test(last.neg || ""), (last.prompt || "").slice(0, 220));
   check("Water on: the clip check looks for water running from the faucet", /water running from the faucet/.test(d.q) && d.rep && d.rep.status === "ok" && calls.length - n === 1, { rep: d.rep, calls: calls.length - n });
   // 5. A faucet the labeler spotted on its own (Water not pressed): no running water, as before
+  await page.setInputFiles("#file", [path.join(DIR, "fixtures", "photo4.jpg")]);
+  await page.waitForFunction(() => __LR.S.photos.some(p => !p.sample && !p.isVideo), null, { timeout: 30000 });
   n = calls.length; await setAI({ items: [] });
   await page.evaluate(async () => { const p = __LR.S.photos.filter(x => !x.sample && !x.isVideo)[0]; Object.assign(p, { kind: "int", caption: "Kitchen", live: ["faucet"], movers: "", userMoves: false }); await __LR.makeClips(1, null, [p]); });
   const k = calls[n] || {};
