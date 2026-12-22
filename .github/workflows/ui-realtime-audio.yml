@@ -1,0 +1,27 @@
+name: ui-realtime-audio
+on: { push: { branches: [rls-realtime-audio-check] } }
+permissions: { contents: write }
+jobs:
+  ui:
+    strategy: { fail-fast: false, matrix: { code: [live, fix] } }
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - if: matrix.code == 'live'
+        shell: bash
+        run: git show origin/main:public/index.html > public/index.html
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1
+      - run: node test/ui-update-audio.mjs
+        env: { ENGINE: chrome, NO_AUDIO_ENCODER: "1" }
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-realtime-audio-shots-${{ matrix.code }}
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin rls-realtime-audio-shots-${{ matrix.code }}
