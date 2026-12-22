@@ -1,0 +1,25 @@
+name: ui-update-audio
+on: { push: { branches: [rls-update-audio-check] } }
+permissions: { contents: write }
+jobs:
+  ui:
+    strategy: { fail-fast: false, matrix: { include: [ { os: windows-latest, engine: chrome }, { os: macos-latest, engine: webkit } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1
+      - if: matrix.engine == 'webkit'
+        run: npx playwright install webkit
+      - run: node test/ui-update-audio.mjs
+        env: { ENGINE: "${{ matrix.engine }}" }
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-update-audio-shots-${{ matrix.engine }}
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin rls-update-audio-shots-${{ matrix.engine }}
