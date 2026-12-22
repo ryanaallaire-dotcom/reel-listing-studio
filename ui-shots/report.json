@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "name": "Default: music on, no warning",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"music\":\"score\"}"
+    },
+    {
+      "name": "Music Off: the warning shows",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"music\":\"off\"}"
+    },
+    {
+      "name": "After a reload with Music Off saved: the warning still shows",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"music\":\"off\"}"
+    },
+    {
+      "name": "Back to Original score: warning gone",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
