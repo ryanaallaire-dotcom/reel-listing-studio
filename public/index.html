@@ -2819,7 +2819,7 @@ function renderPhotos(){
     const base=p.aiClip&&p.srcPhoto?p.srcPhoto:p;
     if(!(p.isVideo&&!p.aiClip)&&IMPORT&&IMPORT.clips){
       const mv=document.createElement("div"); mv.className="ph-moves";
-      const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?(base.live||[]).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
+      const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?liveFor(base).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
         +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
         +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
