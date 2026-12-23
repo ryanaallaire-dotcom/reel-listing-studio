@@ -1,0 +1,76 @@
+{
+  "passed": 6,
+  "total": 14,
+  "results": [
+    {
+      "name": "Setup: partner signed in",
+      "ok": true,
+      "detail": "{\"ok\":true,\"_cookie\":\"rls=0QVHoeKL6-LxM4JfxFS0MRWGV-clUff4sArainzMUtA\"}"
+    },
+    {
+      "name": "Setup: leads file loaded",
+      "ok": true,
+      "detail": "{\"counts\":[{\"partner\":\"Gary\",\"contact\":3,\"responded\":1,\"declined\":0,\"closed\":0,\"coop\":0,\"private\":4},{\"partner\":\"Kim\",\"contact\":32,\"responded\":2,\"declined\":0,\"closed\":0,\"coop\":7,\"private\":0}],\"_cookie\":\"rls=fiUcHYzKNoDFompcMJXURXSTdFq_IclCAIbtcGN3gKE\"}"
+    },
+    {
+      "name": "desktop: order is In process, Responded / demo made, Leads in contact, Co-op leads, Closed by you",
+      "ok": false,
+      "detail": "[\"Partner leads\",\"In process\",\"Co-op leads\",\"Responded / demo made\",\"Leads in contact\",\"Closed by you\"]"
+    },
+    {
+      "name": "desktop: Co-op has the MUSE note",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no shared-lead wording",
+      "ok": false,
+      "detail": "nd sign-up from them is credited to you. Those requests are yours alone."
+    },
+    {
+      "name": "desktop: the partner's own leads come first in Leads in contact, marked Your lead",
+      "ok": false,
+      "detail": "[[\"Shared LeadE4\",\"Shared LeadF5\",\"Shared LeadG6\",\"Shared LeadH7\",\"Shared LeadI8\",\"Shared LeadJ9\"],[\"\",\"\",\"\",\"\"]]"
+    },
+    {
+      "name": "desktop: own demo first in Responded",
+      "ok": true,
+      "detail": "[\"Ana Demo\",\"Nat Demo\"]"
+    },
+    {
+      "name": "desktop: no sideways scroll, no script errors",
+      "ok": true,
+      "detail": "1280/1280 "
+    },
+    {
+      "name": "phone: order is In process, Responded / demo made, Leads in contact, Co-op leads, Closed by you",
+      "ok": false,
+      "detail": "[\"Partner leads\",\"In process\",\"Co-op leads\",\"Responded / demo made\",\"Leads in contact\",\"Closed by you\"]"
+    },
+    {
+      "name": "phone: Co-op has the MUSE note",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "phone: no shared-lead wording",
+      "ok": false,
+      "detail": "nd sign-up from them is credited to you. Those requests are yours alone."
+    },
+    {
+      "name": "phone: the partner's own leads come first in Leads in contact, marked Your lead",
+      "ok": false,
+      "detail": "[[\"Shared LeadE4\",\"Shared LeadF5\",\"Shared LeadG6\",\"Shared LeadH7\",\"Shared LeadI8\",\"Shared LeadJ9\"],[\"\",\"\",\"\",\"\"]]"
+    },
+    {
+      "name": "phone: own demo first in Responded",
+      "ok": true,
+      "detail": "[\"Ana Demo\",\"Nat Demo\"]"
+    },
+    {
+      "name": "phone: no sideways scroll, no script errors",
+      "ok": true,
+      "detail": "525/525 "
+    }
+  ]
+}

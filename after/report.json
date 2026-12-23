@@ -1,0 +1,76 @@
+{
+  "passed": 12,
+  "total": 14,
+  "results": [
+    {
+      "name": "Setup: partner signed in",
+      "ok": true,
+      "detail": "{\"ok\":true,\"_cookie\":\"rls=g6tVV7UYRv1qXmRzBts0eJWw0-PP1-J0WsNBg1p7dVo\"}"
+    },
+    {
+      "name": "Setup: leads file loaded",
+      "ok": true,
+      "detail": "{\"counts\":[{\"partner\":\"Gary\",\"contact\":3,\"responded\":1,\"declined\":0,\"closed\":0,\"coop\":0,\"private\":4},{\"partner\":\"Kim\",\"contact\":32,\"responded\":2,\"declined\":0,\"closed\":0,\"coop\":7,\"private\":0}],\"_cookie\":\"rls=25pCff9K8BNFu2xpenVinfg1bHK5-MLZWbXxKgKNueE\"}"
+    },
+    {
+      "name": "desktop: order is In process, Responded / demo made, Leads in contact, Co-op leads, Closed by you",
+      "ok": true,
+      "detail": "[\"Partner leads\",\"In process\",\"Responded / demo made\",\"Leads in contact\",\"Co-op leads\",\"Closed by you\"]"
+    },
+    {
+      "name": "desktop: Co-op has the MUSE note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no shared-lead wording",
+      "ok": false,
+      "detail": "nd sign-up from them is credited to you. Those requests are yours alone."
+    },
+    {
+      "name": "desktop: the partner's own leads come first in Leads in contact, marked Your lead",
+      "ok": true,
+      "detail": "[[\"Fay Divas\",\"Eve Divas\",\"Dana Divas\",\"Shared LeadE4\",\"Shared LeadF5\",\"Shared LeadG6\"],[\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"\"]]"
+    },
+    {
+      "name": "desktop: own demo first in Responded",
+      "ok": true,
+      "detail": "[\"Ana Demo\",\"Nat Demo\"]"
+    },
+    {
+      "name": "desktop: no sideways scroll, no script errors",
+      "ok": true,
+      "detail": "1280/1280 "
+    },
+    {
+      "name": "phone: order is In process, Responded / demo made, Leads in contact, Co-op leads, Closed by you",
+      "ok": true,
+      "detail": "[\"Partner leads\",\"In process\",\"Responded / demo made\",\"Leads in contact\",\"Co-op leads\",\"Closed by you\"]"
+    },
+    {
+      "name": "phone: Co-op has the MUSE note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: no shared-lead wording",
+      "ok": false,
+      "detail": "nd sign-up from them is credited to you. Those requests are yours alone."
+    },
+    {
+      "name": "phone: the partner's own leads come first in Leads in contact, marked Your lead",
+      "ok": true,
+      "detail": "[[\"Fay Divas\",\"Eve Divas\",\"Dana Divas\",\"Shared LeadE4\",\"Shared LeadF5\",\"Shared LeadG6\"],[\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"Your lead | New partner campaign lead. Offer: free Reel Listing Studio listing demo.\",\"\"]]"
+    },
+    {
+      "name": "phone: own demo first in Responded",
+      "ok": true,
+      "detail": "[\"Ana Demo\",\"Nat Demo\"]"
+    },
+    {
+      "name": "phone: no sideways scroll, no script errors",
+      "ok": true,
+      "detail": "525/525 "
+    }
+  ]
+}
