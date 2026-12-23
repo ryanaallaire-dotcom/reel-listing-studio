@@ -1,0 +1,66 @@
+{
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "name": "Outdoor shots offer Add life with boat, sailboat, canoe, kayak, paddleboard, lake and pool swimmers, dog, people, birds; rooms don't",
+      "ok": true,
+      "detail": "[[\"+ Add life (social only)\",\"+ Boat\",\"+ Sailboat\",\"+ Canoe\",\"+ Kayak\",\"+ Paddleboard\",\"+ Swimmers (lake)\",\"+ Swimmers (pool)\",\"+ Dog\",\"+ People walking\",\"+ Birds\"],[\"+ Add life (social only)\",\"+ Boat\",\"+ Sailboat\",\"+ Canoe\",\"+ Kayak\",\"+ Paddleboard\",\"+ Swimmers (lake)\",\"+ Swimmers (pool)\",\"+ Dog\",\"+ People walking\",\"+ Birds\"],null]"
+    },
+    {
+      "name": "Picking Canoe: the shot is marked to re-make, with the 'Digitally enhanced, not in MLS videos' note",
+      "ok": true,
+      "detail": "{\"addFx\":\"canoe\",\"dirty\":true,\"note\":\"Uses 2 AI credits. Shows something the home doesn't have, so the shot is labeled “Digitally enhanced” and left out of MLS videos.\",\"remake\":true}"
+    },
+    {
+      "name": "Canoe clip: one try on the effects model with the canoe prompt, kept and marked enhanced",
+      "ok": true,
+      "detail": "{\"calls\":1,\"path\":\"/fal-ai/kling-video/v3/pro/image-to-video\",\"a\":{\"r\":{\"ok\":1,\"fail\":0,\"err\":\"\"},\"rep\":{\"check\":null,\"name\":\"Lake View\",\"status\":\"ok\",\"remade\":false,\"locked\":false,\"mustMove\":false,\"opener\":false},\"fxAdded\":\"canoe\",\"isClip\":true,\"asked\":1,\"q\":\"Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move, and one thing was asked to be added: \\\"canoe\\\".\\nYou are the final quality check before this video goes to a paying client. Flag ONLY clear, visible problems:\\n- \\\"warp\\\": walls, floors, windows, the house, the dock or the shoreline bend, melt, stretch or change shape\\n\"}}"
+    },
+    {
+      "name": "Canoe clip: the flaw check compares the photo with the clip and asks about the canoe",
+      "ok": true,
+      "detail": "Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move, and one thing was asked to be added: \"canoe\".\nYou are the final"
+    },
+    {
+      "name": "The card shows an ENHANCED badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Social video: the canoe shot is in and labeled DIGITALLY ENHANCED",
+      "ok": true,
+      "detail": "{\"has\":true,\"label\":\"DIGITALLY ENHANCED\"}"
+    },
+    {
+      "name": "MLS video: the canoe shot goes back to its original photo",
+      "ok": true,
+      "detail": "{\"clipIn\":false,\"photoIn\":true}"
+    },
+    {
+      "name": "Pool swimmers with a flaw on try 1: re-made, good second clip kept, first one handed back",
+      "ok": true,
+      "detail": "{\"calls\":2,\"b\":{\"r\":{\"ok\":1,\"fail\":0,\"err\":\"\"},\"rep\":{\"check\":null,\"name\":\"Backyard Pool\",\"status\":\"ok\",\"remade\":true,\"locked\":true,\"mustMove\":true,\"opener\":false},\"fxAdded\":\"swimmers\",\"isClip\":true,\"asked\":2,\"q\":\"Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move, and one thing was asked to be added: \\\"swimmers (pool)\\\".\\nYou are the final quality check before this video goes to a paying client. Flag ONLY clear, visible problems:\\n- \\\"warp\\\": walls, floors, windows, the house, the dock or the shoreline bend, melt, stretch or cha\"},\"rejects\":1}"
+    },
+    {
+      "name": "Flawed twice: both clips handed back for their credits, the shot isn't used, the report says why",
+      "ok": true,
+      "detail": "{\"calls\":2,\"c\":{\"isClip\":false,\"rep\":{\"check\":null,\"name\":\"Backyard Pool\",\"status\":\"failed\",\"remade\":true,\"reason\":\"The quality check found a cut-off or broken subject (paddler cut in half) in the swimmers (pool) add-on, so it was left out and the AI credits for it were given back.\",\"mustMove\":false,\"opener\":false}},\"rejects\":2,\"repTxt\":\"AI motion: 1 of 2 shots look right2 shots use camera moves instead of AI footage.✓Lake View: moving✕Backyard Pool: no AI clip (The quality check found a cut-off or broken subject (paddler cut in half) in the swimmers (pool) add-on, so it was left out and the AI credits for it were given back)Re-make\"}"
+    },
+    {
+      "name": "A room never gets an add-on; with MLS picked, the swimmers shot is made without them",
+      "ok": true,
+      "detail": "{\"indoor\":\"\",\"path\":\"/fal-ai/kling-video/v2.5-turbo/pro/image-to-video\"}"
+    },
+    {
+      "name": "After a reload: the canoe shot is still enhanced and the picker still shows Canoe",
+      "ok": true,
+      "detail": "{\"fxAdded\":\"canoe\",\"srcAdd\":\"canoe\",\"sel\":\"canoe\",\"badge\":true}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
