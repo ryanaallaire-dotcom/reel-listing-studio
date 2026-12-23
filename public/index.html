@@ -494,14 +494,10 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <div class="tools-group">Requests from agents</div><div id="myLeads" class="small">Loading…</div>
       <div class="tools-group">Agents who signed up through you</div><div id="mySignups" class="small"></div>
       <div class="tools-group">Partner leads</div>
-      <p class="small" style="margin:0 0 6px">Call, text or email any of them, earn extra and keep the closer % as well. Requests from your own link are yours alone, and so is any lead marked <b>Private</b>. No other partner sees those.</p>
+      <p class="small" style="margin:0 0 6px">Leads our team brought in for you. Call, text or email them, and keep the closer % when you close one.</p>
       <div class="tools-group">In process <span id="prProcN"></span></div>
-      <p class="small" style="margin:0 0 6px">Leads a partner is working right now. Tap <b>Mark in process</b> when you start on a lead. It's a label only, so you can still reach out to any lead here. Tap <b>Mark closed</b> when the sale is made.</p>
+      <p class="small" style="margin:0 0 6px">Leads being worked right now. Tap <b>Mark in process</b> when you start on a lead, and <b>Mark closed</b> when the sale is made.</p>
       <div id="myInProcess" class="small"></div>
-      <div class="tools-group">Co-op leads <span id="prCoopN"></span></div>
-      <p class="small" style="margin:0 0 6px">People who answered are at the top.</p>
-      <input id="prCoopSearch" type="search" placeholder="Search by name, business or city" aria-label="Search co-op leads" style="width:100%;margin:0 0 8px" hidden>
-      <div id="myCoop" class="small"></div>
       <div class="tools-group">Responded / demo made <span id="prRespN"></span></div>
       <p class="small" style="margin:0 0 6px">People who answered, asked for a price or got a demo. Reach out to these first. Anyone marked <b>Said no</b> asked not to be contacted.</p>
       <div id="myResponded" class="small">Loading…</div>
@@ -509,8 +505,12 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <p class="small" style="margin:0 0 6px">Agents and business owners our team has already emailed. A call or text is the next step.</p>
       <input id="prSearch" type="search" placeholder="Search by name, business or city" aria-label="Search leads in contact" style="width:100%;margin:0 0 8px" hidden>
       <div id="myContact" class="small"></div>
+      <div class="tools-group">Co-op leads <span id="prCoopN"></span></div>
+      <p class="small" style="margin:0 0 6px"><b>NOTE:</b> Some of this lead flow came in from our MUSE outreach. People who answered are at the top.</p>
+      <input id="prCoopSearch" type="search" placeholder="Search by name, business or city" aria-label="Search co-op leads" style="width:100%;margin:0 0 8px" hidden>
+      <div id="myCoop" class="small"></div>
       <div class="tools-group">Closed by you <span id="prClosedN"></span></div>
-      <p class="small" style="margin:0 0 6px">Leads you marked closed. They're gone from every partner's lists. Tap <b>Reopen</b> if you marked one by mistake.</p>
+      <p class="small" style="margin:0 0 6px">Leads you marked closed. Tap <b>Reopen</b> if you marked one by mistake.</p>
       <div id="myClosed" class="small"></div>
     </div>
     <div id="toolsClients" class="tools-pane" hidden>
@@ -3571,7 +3571,7 @@ function closeTraining(me){
     {t:"Day 7: last text",w:"Leave the door open, then stop.",b:`Hi [Agent], ${first} here. I'll stop following up on [address]. If you'd like a video for it or for your next listing, just reply here and I'll take it from there.\n${name} · ${phone}`},
     {t:"After delivery: ask for the next listing",w:"Happy agents order again and bring their office.",b:`Hi [Agent], how did the [address] video go over with your seller? Do you have a listing coming up that should get one too? And if someone in your office could use it, I'd be glad to show them the same demo.\n${name} · ${phone}\n${page}`}]},
    {g:"Rules for every call",items:[
-    {t:"Leads, credit and what never to say",w:"Read before you dial.",nocopy:true,b:`• Partner leads: call, text or email any of them. Close it and you keep the closer %.\n• Never tell a lead which partner it came from.\n• Tap Mark in process when you start on a lead, and Mark closed when the sale is made.\n• Don't promise a video sells a home faster or for more. Say it gets the home seen and gets the seller excited.\n• If anyone asks you to stop contacting them, stop, and don't contact them again.`},
+    {t:"Leads, credit and what never to say",w:"Read before you dial.",nocopy:true,b:`• Partner leads: call, text or email them. Close it and you keep the closer %.\n• Never tell a lead where their name came from.\n• Tap Mark in process when you start on a lead, and Mark closed when the sale is made.\n• Don't promise a video sells a home faster or for more. Say it gets the home seen and gets the seller excited.\n• If anyone asks you to stop contacting them, stop, and don't contact them again.`},
     {t:"After every call, ask yourself 3 questions",w:"This is how the close gets better.",nocopy:true,b:`1. Did I get their goal, in their words, before I showed anything?\n2. Did I make one offer, not a menu?\n3. Did I ask for the order, and then stop talking?`}]}];
 }
 function closeScript(me){ const g=closeTraining(me).find(x=>/step by step/.test(x.g)); return g.items.map(it=>`${it.t}\n${it.b}`).join("\n\n"); }
@@ -3746,14 +3746,14 @@ function prospectRow(l){
   const c=d.querySelector(".c");
   if(l.phone){ const a=document.createElement("a"); a.href="tel:"+l.phone.split(/[;(]|\bext\b/i)[0].replace(/[^\d+]/g,""); a.textContent=l.phone; c.appendChild(a); c.append("  "); }
   if(l.email){ const a=document.createElement("a"); a.href="mailto:"+l.email; a.textContent=l.email; c.appendChild(a); }
-  d.querySelector(".x").textContent=[l.private?"Private: only you see this":"",l.closed?"Closed":l.in_process?(l.in_process_mine?"In process: you":"In process"):"",l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
+  d.querySelector(".x").textContent=[l.private?"Your lead":"",l.closed?"Closed":l.in_process?(l.in_process_mine?"In process: you":"In process"):"",l.stage==="declined"?"Said no":"",l.listing,l.note].filter(Boolean).join(" | ");
   const act=(label,url,on,ask)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.style.margin="8px 8px 0 0"; b.textContent=label;
     b.onclick=async()=>{ if(ask&&!confirm(ask)) return; b.disabled=true; const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({on})}); const j=await r.json().catch(()=>({}));
       if(!r.ok){ b.disabled=false; b.textContent=j.error||"Couldn't save. Try again."; return; } drawProspects(j); };
     d.appendChild(b); };
   if(l.closed){ act("Reopen",`/api/partner/prospects/${l.id}/closed`,false); return d; }
   if(l.stage!=="declined") act(l.in_process_mine?"Take my in process mark off":"Mark in process",`/api/partner/prospects/${l.id}/in-process`,!l.in_process_mine);
-  act("Mark closed",`/api/partner/prospects/${l.id}/closed`,true,l.private?`Mark ${l.name||l.business} as closed?`:`Mark ${l.name||l.business} as closed? It leaves every partner's lists.`);
+  act("Mark closed",`/api/partner/prospects/${l.id}/closed`,true,`Mark ${l.name||l.business} as closed?`);
   return d;
 }
 let prContact=[], prCoop=[];
