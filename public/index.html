@@ -2834,7 +2834,7 @@ function renderPhotos(){
       // Add life: something the photo doesn't show (a boat going by, a dog, swimmers). Outdoor shots, social videos only.
       const AL=ADD_FX(), addKeys=(base.kind||"int")==="ext"&&!RBS?Object.keys(AL):[];
       if(addKeys.length){ const cur=addFor(base);
-        mv.insertAdjacentHTML("beforeend",`<select class="ph-add${cur?" on":""}" aria-label="Add life to this shot (social videos only)"><option value="">+ Add life (social videos only)</option>${addKeys.map(k=>`<option value="${k}"${cur===k?" selected":""}></option>`).join("")}</select><span class="add-note" ${cur?"":"hidden"}></span>`);
+        mv.insertAdjacentHTML("beforeend",`<select class="ph-add${cur?" on":""}" aria-label="Add life to this shot (social videos only)"><option value="">+ Add life (social only)</option>${addKeys.map(k=>`<option value="${k}"${cur===k?" selected":""}></option>`).join("")}</select><span class="add-note" ${cur?"":"hidden"}></span>`);
         const sel=mv.querySelector(".ph-add"), note=mv.querySelector(".add-note");
         addKeys.forEach((k,n)=>{ sel.options[n+1].textContent="+ "+AL[k]; });
         note.textContent=S.o.target==="mls"?"MLS videos show the home as it is, so this is left out. Pick Social or YouTube to use it.":"Shows something the home doesn't have, so the shot is labeled \u201cDigitally enhanced\u201d and left out of MLS videos.";
@@ -4640,7 +4640,7 @@ async function clipFlaws(vp,src){
     r=await SAMPLE.json(`Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move, and one thing was asked to be added: "${what}".
 You are the final quality check before this video goes to a paying client. Flag ONLY clear, visible problems:
 - "warp": walls, floors, windows, the house, the dock or the shoreline bend, melt, stretch or change shape
-- "popin": an object, person or animal appears or disappears that is not the asked-for addition, or the addition itself suddenly pops into existence in the middle of the frame instead of moving in naturally
+- "popin": an object, person or animal appears or disappears that is not the asked-for addition, or the addition itself suddenly pops into existence out of thin air (entering from the edge of the frame, rising up from under the water or diving in is natural, not a problem)
 - "cutoff": a person, animal or boat looks wrong: half a body, a missing head, extra or missing legs, arms or faces, a boat on land or in the air, a person standing on the water
 - "garble": text, signs or numbers in the photo turn to gibberish
 - "other": anything else a buyer would notice as fake or broken
@@ -4807,7 +4807,7 @@ async function makeClips(n,onProg,only){
         else if(flawed(f2)) rejectClip(v2); }catch(e){ if(!vp) why=e.message; }
     }
     // never ship a flawed add-on clip: it goes back for its credit and the shot stays as it was
-    if(vp&&flawed(flaw)){ why=`The quality check found ${flawText(flaw)} in the ${(ADD_FX()[vp.fxAdded]||"add-on").toLowerCase()} shot, so it was left out and its AI credit was given back.`; rejectClip(vp); vp=null; }
+    if(vp&&flawed(flaw)){ why=`The quality check found ${flawText(flaw)} in the ${(ADD_FX()[vp.fxAdded]||"add-on").toLowerCase()} add-on, so it was left out and the AI credit${remade?"s":""} for it ${remade?"were":"was"} given back.`; rejectClip(vp); vp=null; }
     const i=S.photos.indexOf(p);
     if(vp&&i>=0){ p.movesDirty=false; S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?"ok":"low",remade,locked:!!vp.mustMove}]); }
