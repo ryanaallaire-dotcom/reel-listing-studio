@@ -20,7 +20,8 @@ import { musicFile, warmMusic } from "./lib/music.js";
 import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
-import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled } from "./lib/clips.js";
+import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled, clipReject, effectModel } from "./lib/clips.js";
+import { EFFECTS } from "./lib/effects.js";
 import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
@@ -35,7 +36,10 @@ const PER_HOUR = +process.env.IMPORTS_PER_HOUR || 20;       // per visitor
 const MAX_PARALLEL = +process.env.MAX_PARALLEL_IMPORTS || 3;
 const CACHE_HOURS = +process.env.CACHE_HOURS || 24;
 const AI_PER_HOUR = +process.env.AI_PER_HOUR || 60;            // per visitor
-const CLIPS_PER_HOUR = +process.env.CLIPS_PER_HOUR || 60;       // per visitor — each clip costs you money (a 40-photo video makes 40)
+const CLIPS_PER_HOUR = +process.env.CLIPS_PER_HOUR || 60;
+const REJECTS_PER_HOUR = +process.env.REJECTS_PER_HOUR || 8;   // add-on clips the quality check can hand back for a credit
+const rejectHits = new Map(), clipCharges = new Map();      // clip id -> who paid for it (kept 30 min)
+setInterval(() => { const t = Date.now() - 30 * 60e3; for (const [k, v] of clipCharges) if (v.at < t) clipCharges.delete(k); }, 60e3).unref();       // per visitor — each clip costs you money (a 40-photo video makes 40)
 const MAX_CLIPS_PER_VIDEO = +process.env.MAX_CLIPS_PER_VIDEO || 6;
 const STAGES_PER_HOUR = +process.env.STAGES_PER_HOUR || 40;     // per account — each staged room costs you money
 const DEPTH_MODEL = path.join(DIR, "public", "models", "depth_q8.onnx");
@@ -503,7 +507,7 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && u.pathname === "/api/health") {
       return json(res, 200, { emailOn: emailEnabled(), publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, "") || null, ok: true, service: "reel-listing", import: true, provider: providerInfo() || "none", keyRequired: false, accounts: true, accountsSaved: acct.dbPersistent(), payments: paypalEnabled(), ai: aiEnabled(),
-        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
+        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, effects: clipsEnabled() ? { model: effectModel(), list: Object.fromEntries(Object.entries(EFFECTS).map(([k, v]) => [k, v.label])) } : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
         staging: stagingEnabled() ? { styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.name])), rooms: Object.fromEntries(Object.entries(ROOMS).map(([k, v]) => [k, v.name])) } : null });
     }
     if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/api/clip-src/")) {      // the photo fal downloads; unguessable, expires in 30 min
@@ -558,7 +562,18 @@ export const server = http.createServer(async (req, res) => {
         const publicBase = process.env.PUBLIC_URL || (process.env.TRUST_PROXY === "1" && /^[\w.-]+(:\d+)?$/.test(host) ? `${String(req.headers["x-forwarded-proto"] || "http").split(",")[0]}://${host}` : "");
         try { id = startClip(body, owner, { publicBase, admin: acct.isAdmin(user), onFail: jid => acct.refund(user.id, charge, "clip_refund", jid) }); }
         catch (e) { acct.refund(user.id, charge, "clip_refund", "start-" + crypto.randomUUID()); throw e; }
+        clipCharges.set(id, { userId: user.id, charge, at: Date.now() });
         return json(res, 200, { id, credits: acct.publicUser(acct.getUser(user.id)).credits });
+      }
+      // the quality check threw out an add-on clip (warping, a cut-off dog) after its re-make: give that credit back
+      const rj = u.pathname.match(/^\/api\/clips\/([0-9a-f-]{36})\/reject$/);
+      if (req.method === "POST" && rj) {
+        const c = clipCharges.get(rj[1]);
+        if (!c || c.userId !== user.id) return json(res, 404, { error: "That AI clip has expired." });
+        if (!acct.isAdmin(user) && !allow(owner, rejectHits, REJECTS_PER_HOUR)) return json(res, 429, { error: "Too many shots handed back this hour." });
+        if (clipReject(rj[1], owner)) acct.refund(user.id, c.charge, "clip_refund", "reject-" + rj[1]);
+        clipCharges.delete(rj[1]);
+        return json(res, 200, { ok: true, credits: acct.publicUser(acct.getUser(user.id)).credits });
       }
       const m = u.pathname.match(/^\/api\/clips\/([0-9a-f-]{36})(\/video)?$/);
       if (req.method === "GET" && m) {

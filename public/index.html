@@ -139,6 +139,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .ph-moves button{flex:1;background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 6px;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.2;white-space:nowrap}
 .ph-moves button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .ph-moves .remake{flex-basis:100%;border-radius:7px;color:var(--fg);border-color:var(--accent)}
+.ph-moves .ph-add{width:100%;margin-top:4px;background:transparent;border:1px dashed var(--line);border-radius:7px;padding:4px 6px;color:var(--fg);font-size:12px}
+.ph-moves .ph-add.on{border-style:solid;border-color:var(--gold)}
+.ph-moves .add-note{width:100%;font-size:11px;color:var(--muted);line-height:1.3}
+.ph-badge.fxadd{left:auto;right:6px;top:auto;bottom:30px;background:#fff;color:#120f18}
 .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel-2) 50%,transparent)}
 .empty svg{width:64px;height:52px;color:var(--accent)}
 .empty h3{font-family:var(--f-display);font-size:18px;font-weight:650;margin:0}
@@ -1152,7 +1156,7 @@ const IDB={
 };
 let saveTimer=0, sessionReady=false;
 function saveSession(){ if(!sessionReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{
-  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),...(p.aiClip&&p.srcPhoto&&p.srcPhoto.origBlob?{ai:true,src:p.srcPhoto.origBlob,srcFixed:p.srcPhoto.useFixed!==false,live:p.srcPhoto.live||[],movers:p.srcPhoto.movers||"",userMoves:!!p.srcPhoto.userMoves,movesDirty:!!p.srcPhoto.movesDirty}:{})}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",userMoves:!!p.userMoves,movesDirty:!!p.movesDirty,staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
+  const items=S.photos.filter(p=>!p.sample&&(p.origBlob||(p.isVideo&&p.blobV&&p.blobV.size<200e6))).map(p=>p.isVideo?{video:true,blob:p.blobV,caption:p.caption,userCap:!!p.userCap,kind:p.kind,camLocked:!!p.camLocked,mustMove:!!p.mustMove,vsClip:vsIs(p),fxAdded:p.fxAdded||"",...(p.aiClip&&p.srcPhoto&&p.srcPhoto.origBlob?{ai:true,src:p.srcPhoto.origBlob,srcFixed:p.srcPhoto.useFixed!==false,live:p.srcPhoto.live||[],movers:p.srcPhoto.movers||"",userMoves:!!p.srcPhoto.userMoves,movesDirty:!!p.srcPhoto.movesDirty,addFx:p.srcPhoto.addFx||""}:{})}:{blob:p.origBlob,caption:p.caption,userCap:!!p.userCap,kind:p.kind,useFixed:p.useFixed,live:p.live||[],movers:p.movers||"",userMoves:!!p.userMoves,movesDirty:!!p.movesDirty,addFx:p.addFx||"",staged:p.useStaged&&p.vs&&p.vs.blob&&p.vs.before?{blob:p.vs.blob,before:p.vs.before,style:p.vs.style,room:p.vs.room,enh:p.vs.enh}:null});
   let head=null; if(S.head) head=await new Promise(r=>S.head.toBlob(r,"image/jpeg",.9));
   let logo=null; if(S.logo) logo=await new Promise(r=>S.logo.toBlob(r,"image/png"));
   await IDB.set(SESS_KEY,{v:1,src:typeof S.srcUrl==="string"?S.srcUrl:"",items,head,logo,track:S.trackBlob?{blob:S.trackBlob,name:S.trackName}:null,tab:TAB_ID});
@@ -1693,10 +1697,12 @@ async function vsZip(){
 }
 $("#stageZip").onclick=vsZip;
 // the disclosure in the video itself, on every staged shot (also in the MLS version)
+// the same pill says "Digitally enhanced" on a shot with something added (a dog, a passing boat, swimmers)
+const shotLabel=img=>!img?"":vsIs(img)?"VIRTUALLY STAGED":img.fxAdded?"DIGITALLY ENHANCED":"";
 function vsLabel(A,B,tr,m0){
-  const a=A&&vsIs(A.img)?(tr?1-m0:1):0, b=tr&&B&&vsIs(B.img)?m0:0, al=Math.max(a,b); if(al<=.01) return;
+  const la=A&&shotLabel(A.img), lb=tr&&B&&shotLabel(B.img), a=la?(tr?1-m0:1):0, b=lb?m0:0, al=Math.max(a,b); if(al<=.01) return;
   ctx.save(); ctx.globalAlpha=al; font(700,19*u,BODY); setLS(2.5*u);
-  const txt="VIRTUALLY STAGED", tw=ctx.measureText(txt).width, bh=40*u, bw=tw+30*u, x=W-pad-bw;
+  const txt=b>a?lb:la, tw=ctx.measureText(txt).width, bh=40*u, bw=tw+30*u, x=W-pad-bw;
   const y=S.o.tpl==="bold"?pad*.6+22*u:pad*.7+(S.o.bars&&W>H?(H-W/2.39)/2:0);
   ctx.fillStyle="rgba(10,10,14,.62)"; ctx.beginPath(); ctx.roundRect(x,y,bw,bh,bh/2); ctx.fill();
   ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(txt,x+15*u,y+bh/2+1*u);
@@ -2010,8 +2016,10 @@ const openHouseOn=()=>D().openHouse && /open house|coming soon/i.test(D().status
 let SEGS=[], TOTAL=10, FIT_PACE=null;
 const REEL_MAX=178;   // Instagram Reels and YouTube Shorts take up to 3:00
 const SHOT_NAMES={rpan:"Pan",rtilt:"Tilt up",rdiag:"Pan and tilt",truck:"Side glide",glide:"Walk forward",arc:"Arc",tilt:"Tilt up",reveal:"Reveal",macro:"Close glide",footage:"Video clip",walkIn:"Walk-in",pan:"Pan",detail:"Detail",pullBack:"Pull back",slide:"Slider",orbit:"Orbit",dollyIn:"Dolly in",dollyOut:"Dolly out",crane:"Crane up",craneDown:"Crane down",push:"Push + focus",drift:"Drift"};
+// an MLS video shows the home as it is: a shot with something added goes back to its photo (or out, if the photo is gone)
+const mlsSafe=ps=>mls()?ps.map(p=>p&&p.fxAdded?(p.srcPhoto||null):p).filter(Boolean):ps;
 function build(fitPace){
-  const t=T(), P=S.photos, beat=60/t.bpm, segs=[]; let at=0;
+  const t=T(), P=mlsSafe(S.photos), beat=60/t.bpm, segs=[]; let at=0;
   if(!fitPace) FIT_PACE=null;
   if(!P.length){ SEGS=[]; TOTAL=0; syncLenNote(); return; }
   const pk=fitPace||effPace();
@@ -2810,7 +2818,7 @@ function renderPhotos(){
   const shotOf=p=>{ const s=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")); return s?SHOT_NAMES[s.move]:""; };
   S.photos.forEach((p,i)=>{
     const el=document.createElement("div"); el.className="ph"; el.draggable=true; const stg=vsIs(p);
-    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${stg?`<span class="ph-badge fx st">STAGED</span>`:p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}</div>
+    el.innerHTML=`<div class="ph-img"><img alt=""><span class="ph-badge ${i?"":"cover"}">${i?String(i+1).padStart(2,"0"):"OPENING"}</span>${stg?`<span class="ph-badge fx st">STAGED</span>`:p.fixed?`<span class="ph-badge fx">${p.useFixed?"TOUCHED UP":"ORIGINAL"}</span>`:""}<span class="ph-badge shot"></span>${p.isVideo?`<span class="ph-badge fx">▶ ${(p.duration||0).toFixed(1)}s</span>`:""}${p.aiClip?`<span class="ph-badge ai">AI MOTION</span>`:""}${p.fxAdded?`<span class="ph-badge fxadd">ENHANCED</span>`:""}</div>
       <div class="ph-body"><input type="text" id="cap-${p.id}" maxlength="40" placeholder="Room label" aria-label="Label for shot ${i+1}">
       <div class="ph-ctl"><button data-a="l" aria-label="Move earlier">←</button><button data-a="r" aria-label="Move later">→</button>${p.fixed&&!stg?`<button data-a="t" aria-label="${p.useFixed?"Show original":"Show touched-up"}" title="Compare with original">◐</button>`:""}<button data-a="x" aria-label="Remove photo">✕</button></div></div>`;
     el.querySelector("img").src=p.thumb; el.querySelector(".shot").textContent=shotOf(p); el.querySelector(".shot").hidden=!shotOf(p);
@@ -2823,6 +2831,17 @@ function renderPhotos(){
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
         +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
         +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
+      // Add life: something the photo doesn't show (a boat going by, a dog, swimmers). Outdoor shots, social videos only.
+      const AL=ADD_FX(), addKeys=(base.kind||"int")==="ext"&&!RBS?Object.keys(AL):[];
+      if(addKeys.length){ const cur=addFor(base);
+        mv.insertAdjacentHTML("beforeend",`<select class="ph-add${cur?" on":""}" aria-label="Add life to this shot (social videos only)"><option value="">+ Add life (social videos only)</option>${addKeys.map(k=>`<option value="${k}"${cur===k?" selected":""}></option>`).join("")}</select><span class="add-note" ${cur?"":"hidden"}></span>`);
+        const sel=mv.querySelector(".ph-add"), note=mv.querySelector(".add-note");
+        addKeys.forEach((k,n)=>{ sel.options[n+1].textContent="+ "+AL[k]; });
+        note.textContent=S.o.target==="mls"?"MLS videos show the home as it is, so this is left out. Pick Social or YouTube to use it.":"Shows something the home doesn't have, so the shot is labeled \u201cDigitally enhanced\u201d and left out of MLS videos.";
+        sel.onclick=e=>e.stopPropagation();
+        sel.onchange=e=>{ e.stopPropagation(); base.addFx=sel.value; base.userMoves=true; base.movesDirty=true; sel.classList.toggle("on",!!sel.value); note.hidden=!sel.value;
+          mv.querySelector(".remake").hidden=false; mv.querySelector(".moves-note").hidden=false; saveSession(); };
+      }
       mv.querySelectorAll("button[data-m]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.m;
         if(k!=="remake"){
           let L=(base.live||[]).filter(x=>k==="water"?!WATER.includes(x):x!==k);
@@ -4577,7 +4596,7 @@ async function camDrift(vp){
 async function clipOne(p,onState,retry,modelOverride){
   const headers={"content-type":"application/json"}; if(IMPORT.keyRequired) headers["x-access-key"]=$("#accessKey").value.trim();
   const seg=SEGS.find(s=>s.img===p&&(s.type==="photo"||s.type==="intro")), move=seg&&["rpan","rtilt","rdiag","truck","arc","tilt","glide","macro"].includes(seg.move)?seg.move:"rpan";
-  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:liveFor(p),movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p)})});
+  const r=await fetch("/api/clips",{method:"POST",headers,body:JSON.stringify({image:cropForClip(p),kind:RBS?"biz:"+S.o.ind:(p.kind||"int"),move:RBS?["push","slide","macro","pull"][Math.max(0,S.photos.indexOf(p))%4]:move,live:liveFor(p),movers:p.movers||"",fix:p.fixNote||"",retry:!!retry,model:modelOverride??(S.o.aiModel||""),lockCam:RBS?false:lockFor(p),effects:addSend(p)?[addSend(p)]:[]})});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||"The AI video service couldn't start.");
   const t0=Date.now(), usedModel=modelOverride??(S.o.aiModel||"");
   for(;;){
@@ -4598,8 +4617,43 @@ async function clipOne(p,onState,retry,modelOverride){
     throw new Error("The AI clip came back black, so this shot uses a camera move instead.");
   }
   if(vp.camLocked){ const dr=await camDrift(vp); vp.aiDrift=dr; if(dr>=.035){ vp.camLocked=false; vp.aiCamMoved=true; } }
+  vp.fxAdded=addSend(p); vp.clipId=j.id;
   return vp;
 }
+// An add-on clip the quality check throws out goes back to the server, which deletes it and returns its credit.
+async function rejectClip(vp){
+  if(!vp||!vp.fxAdded||!vp.clipId||vp.rejected) return; vp.rejected=true;
+  const headers={"content-type":"application/json"}; if(IMPORT&&IMPORT.keyRequired) headers["x-access-key"]=$("#accessKey").value.trim();
+  try{ await fetch(`/api/clips/${vp.clipId}/reject`,{method:"POST",headers,body:"{}"}); }catch(e){}
+  try{ vp.video.removeAttribute("src"); vp.video.load(); }catch(e){}
+}
+// Flaw check for add-on shots: the original photo next to frames from the clip. Warped walls, things that melt, pop in
+// or vanish, a dog with five legs or a paddler cut in half: any of these and the clip doesn't go in the video.
+async function clipFlaws(vp,src){
+  if(!SAMPLE||!vp||!vp.video||!src||!vp.fxAdded) return null;
+  const v=vp.video, d=v.duration, imgs=[];
+  try{ const o=src.fixed&&src.useFixed?src.fixed:src.orig; if(!o) return null; const k=Math.min(1,1024/Math.max(o.width,o.height)), c=mk(Math.round(o.width*k),Math.round(o.height*k)); c.getContext("2d").drawImage(o,0,0,c.width,c.height); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }catch(e){ return null; }
+  for(const t of [d*.25,d*.55,d*.92]){ await seekTo(v,Math.min(d-.05,t)); const c=snapVideo(v,1024,vp.crop); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }
+  await seekTo(v,vp.inPoint||0);
+  const what=(ADD_FX()[vp.fxAdded]||vp.fxAdded).toLowerCase();
+  let r; try{
+    r=await SAMPLE.json(`Image 1 is a real estate listing photo. Images 2, 3 and 4 are frames, in order, from a short AI video made from it. The camera may move, and one thing was asked to be added: "${what}".
+You are the final quality check before this video goes to a paying client. Flag ONLY clear, visible problems:
+- "warp": walls, floors, windows, the house, the dock or the shoreline bend, melt, stretch or change shape
+- "popin": an object, person or animal appears or disappears that is not the asked-for addition, or the addition itself suddenly pops into existence in the middle of the frame instead of moving in naturally
+- "cutoff": a person, animal or boat looks wrong: half a body, a missing head, extra or missing legs, arms or faces, a boat on land or in the air, a person standing on the water
+- "garble": text, signs or numbers in the photo turn to gibberish
+- "other": anything else a buyer would notice as fake or broken
+Small changes from the camera moving or normal motion blur are NOT problems.
+Also say whether the asked-for addition is clearly visible in at least one frame ("shown": true or false).
+Reply with only JSON: {"problems":[{"type":"warp|popin|cutoff|garble|other","where":"short description"}],"shown":true}`,{images:imgs,modelTier:"default"});
+  }catch(e){ return null; }
+  if(!r||typeof r!=="object") return null;
+  const probs=(Array.isArray(r.problems)?r.problems:[]).filter(x=>x&&["warp","popin","cutoff","garble","other"].includes(x.type)).slice(0,4).map(x=>({type:x.type,where:aStr(x.where||"",60)}));
+  return {ok:!probs.length, problems:probs, shown:r.shown!==false};
+}
+const FLAW_WORD={warp:"warping",popin:"something popping in",cutoff:"a cut-off or broken subject",garble:"garbled text",other:"a visible glitch"};
+const flawText=f=>f&&f.problems&&f.problems.length?f.problems.map(x=>FLAW_WORD[x.type]+(x.where?` (${x.where})`:"")).join(", "):"";
 function renderReport(){
   const fb=$("#fixBox"); if(fb) fb.hidden=!S.photos.some(p=>p.aiClip);
   const box=$("#shotReport"); if(!box) return; if(!CLIP_REPORT.length){ box.hidden=true; return; }
@@ -4706,6 +4760,12 @@ let CLIP_REPORT=[];   // shot-by-shot result of the last AI motion run
 const INDOOR_MOVERS=["ceiling_fan","fireplace","pool","hot_tub","faucet"];
 // the labeler spots faucets in most kitchens; water only runs when the client turned Water on for that shot
 const liveFor=p=>(p.live||[]).filter(k=>k!=="faucet"||p.userMoves);
+// Add life: something the photo doesn't show (a boat or canoe going by, a dog, swimmers). The server's list says which ones exist.
+// Outdoor shots only, never in an MLS video (the MLS shows the home as it is), and the shot is labeled "Digitally enhanced".
+const ADD_FX=()=>(IMPORT&&IMPORT.effects&&IMPORT.effects.list)||{};
+const addFor=p=>{ const k=p&&p.addFx; return k&&ADD_FX()[k]&&(p.kind||"int")==="ext"&&!RBS?k:""; };
+const addSend=p=>S.o.target==="mls"||mls()?"":addFor(p);
+const fxKey=k=>typeof k==="string"&&/^[a-z_]{2,20}$/.test(k)?k:"";   // a saved add-on name (checked against the server's list when used)
 const lockFor=p=>(p.kind||"int")!=="ext"||hasMovers(p);
 const hasMovers=p=>liveFor(p).some(k=>INDOOR_MOVERS.includes(k))||/fan|flame|fire|pool|hot tub/i.test(p.movers||"");
 // the labeler's "what moves" sentence: plain words only, short
@@ -4736,12 +4796,18 @@ async function makeClips(n,onProg,only){
   const worker=async()=>{ while(queue.length){ const p=queue.shift();
     const name=p.caption||`Shot ${S.photos.indexOf(p)+1}`; let vp=null, why="", remade=false;
     try{ vp=await clipOne(p); }catch(e){ why=e.message; }
-    // quality check: a clip that barely moves (or failed) gets one automatic re-make with stronger instructions
-    let good=vp?await clipLooksGood(vp):false, score=vp?await clipScore(vp):0;
-    if((!vp||!good)&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>0:true)){
-      remade=true; onProg&&onProg(done,cands.length,`re-making \u201c${name}\u201d`);
-      try{ const v2=await clipOne(p,null,true); const g2=await clipLooksGood(v2), s2=await clipScore(v2); if(!vp||g2&&!good||s2>score){ vp=v2; score=s2; good=g2; why=""; } }catch(e){ if(!vp) why=e.message; }
+    // quality check: a clip that barely moves (or failed) gets one automatic re-make with stronger instructions.
+    // An add-on shot (a boat, a dog, swimmers) is also checked for warping, pop-in and cut-off subjects.
+    const flawed=f=>!!(f&&!f.ok);
+    let flaw=vp?await clipFlaws(vp,p):null, good=vp?(await clipLooksGood(vp))&&(!flaw||flaw.shown):false, score=vp?await clipScore(vp):0;
+    if((!vp||!good||flawed(flaw))&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>0:true)){
+      remade=true; onProg&&onProg(done,cands.length,flawed(flaw)?`re-making \u201c${name}\u201d (${flawText(flaw)})`:`re-making \u201c${name}\u201d`);
+      try{ const v2=await clipOne(p,null,true); const f2=await clipFlaws(v2,p), g2=(await clipLooksGood(v2))&&(!f2||f2.shown), s2=await clipScore(v2);
+        if(!vp||flawed(flaw)&&!flawed(f2)||!flawed(f2)&&(g2&&!good||s2>score)){ if(vp&&flawed(flaw)) rejectClip(vp); vp=v2; score=s2; good=g2; flaw=f2; why=""; }
+        else if(flawed(f2)) rejectClip(v2); }catch(e){ if(!vp) why=e.message; }
     }
+    // never ship a flawed add-on clip: it goes back for its credit and the shot stays as it was
+    if(vp&&flawed(flaw)){ why=`The quality check found ${flawText(flaw)} in the ${(ADD_FX()[vp.fxAdded]||"add-on").toLowerCase()} shot, so it was left out and its AI credit was given back.`; rejectClip(vp); vp=null; }
     const i=S.photos.indexOf(p);
     if(vp&&i>=0){ p.movesDirty=false; S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?"ok":"low",remade,locked:!!vp.mustMove}]); }
@@ -4892,8 +4958,8 @@ async function restoreSession(){
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
         try{ const live=Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[], kind=["ext","int","detail"].includes(it.kind)?it.kind:"int";
           // an AI motion shot comes back with the photo it was made from, so Fan / Fire / Water and Re-make still work on it
-          const src=it.video&&it.ai&&it.src instanceof Blob?await materialize({blob:it.src,kind},it.srcFixed===false?"off":S.o.enh,{live,movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind,userMoves:!!it.userMoves,movesDirty:!!it.movesDirty}).catch(()=>null):null;
-          const p=it.video?await makeVideoPhoto(it.blob,{...(src?{aiClip:true,srcPhoto:src,live:src.live,movers:src.movers}:{}),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
+          const src=it.video&&it.ai&&it.src instanceof Blob?await materialize({blob:it.src,kind},it.srcFixed===false?"off":S.o.enh,{live,movers:cleanMovers(it.movers),caption:aStr(it.caption,40),userCap:!!it.userCap,kind,userMoves:!!it.userMoves,movesDirty:!!it.movesDirty,addFx:fxKey(it.addFx)}).catch(()=>null):null;
+          const p=it.video?await makeVideoPhoto(it.blob,{...(src?{aiClip:true,srcPhoto:src,live:src.live,movers:src.movers}:{}),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",camLocked:!!it.camLocked,mustMove:!!it.mustMove,vsClip:!!it.vsClip,fxAdded:fxKey(it.fxAdded)}):await materialize({blob:it.blob,kind:it.kind},it.useFixed===false?"off":S.o.enh,{live:Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[],movers:cleanMovers(it.movers),addFx:fxKey(it.addFx),caption:aStr(it.caption,40),userCap:!!it.userCap,kind:["ext","int","detail"].includes(it.kind)?it.kind:"int",stagedFrom:it.staged&&it.staged.blob instanceof Blob&&it.staged.before instanceof Blob?{blob:it.staged.blob,beforeBlob:it.staged.before,style:aStr(it.staged.style,20),room:aStr(it.staged.room,20),enh:it.staged.enh!==false}:null}); out.push(p); }catch(e){} }
       // the user may have started a new listing while this was loading: never put the old photos over it
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
       else if(out.length){ S.photos=out; S.srcUrl=typeof sess.src==="string"?sess.src:""; /* "" = unknown listing: any link in the box asks before these shots are reused */ S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }

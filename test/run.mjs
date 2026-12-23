@@ -404,6 +404,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
 {
   const h = await (await fetch(`http://127.0.0.1:${Gp}/api/health`)).json();
   check("Clips: health reports AI motion and 3D depth", h.clips === true && h.depth === true && /kling/.test(h.clipModel), JSON.stringify(h));
+  check("Add life: health lists the add-ons (boat, canoe, kayak, swimmers, dog) and their model", /Canoe/.test(h.effects?.list?.canoe || "") && /pool/.test(h.effects?.list?.swimmers || "") && /Dog/.test(h.effects?.list?.dog || "") && !!h.effects.list.kayak && !!h.effects.list.boat_pass && /v3\/pro/.test(h.effects.model || ""), JSON.stringify(h.effects).slice(0, 200));
   const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
   await signIn(Gp); await signIn(Gp, "agent@test.com", "u");
   const none = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
@@ -745,6 +746,23 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   const inP = falCalls[0]?.body || {}, exP = falCalls[1]?.body || {};
   check("Clips: trees and sky move outdoors, never in rooms", !/trees|Clouds/.test(inP.prompt || "") && /fan blades/.test(inP.prompt || "") && /hanging into view/.test(inP.negative_prompt || "")
     && /trees already in the scene sway/.test(exP.prompt || "") && /Clouds drift/.test(exP.prompt || "") && !/foliage/.test(exP.negative_prompt || ""), (inP.prompt || "").slice(0, 80));
+  // Add life: one add-on per outdoor shot, on the effects model; never indoors
+  falCalls.length = 0;
+  await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", live: ["water"], effects: ["canoe", "dog"] }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["fireplace"], effects: ["dog"] }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", live: ["pool"], effects: ["swimmers"] }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", effects: ["rocket"] }, { headers: {} });
+  await new Promise(r => setTimeout(r, 300));
+  const ca = falCalls.find(c => /red canoe/.test(c.body?.prompt || "")), ind = falCalls.find(c => /Real flames burn/.test(c.body?.prompt || "")), sw = falCalls.find(c => /enjoy the pool/.test(c.body?.prompt || "")), rk = falCalls.filter(c => !/red canoe|Real flames|enjoy the pool/.test(c.body?.prompt || ""))[0];
+  check("Add life: a picked add-on leads the prompt on the effects model, one per shot, and the 'nothing new' rule names it",
+    !!ca && /^A person paddles a red canoe/.test(ca.body.prompt) && !/golden retriever/.test(ca.body.prompt) && /Apart from the canoe and its paddler, nothing new appears/.test(ca.body.prompt) && !/Only things already in the photo move/.test(ca.body.prompt)
+    && /kling-video\/v3\/pro/.test(ca.path) && !!ca.body.start_image_url && ca.body.generate_audio === false
+    && !/\bpeople\b|objects appearing|new objects/.test(ca.body.negative_prompt) && /boat on land/.test(ca.body.negative_prompt), `${ca?.path} ${(ca?.body.prompt || "").slice(0, 100)} | ${(ca?.body.negative_prompt || "").slice(0, 120)}`);
+  check("Add life: never in a room (the dog is dropped indoors and the room stays on the standard model)",
+    !!ind && !/retriever/.test(ind.body.prompt) && /v2\.5-turbo/.test(ind.path) && /\bpets\b/.test(ind.body.negative_prompt) && /nothing new appears/.test(ind.body.prompt), ind?.path);
+  check("Add life: swimmers in the pool, and an unknown add-on is ignored",
+    !!sw && /no close-up faces/.test(sw.body.prompt) && /deformed bodies/.test(sw.body.negative_prompt) && !/\bperson\b/.test(sw.body.negative_prompt)
+    && !!rk && !/rocket/.test(rk.body.prompt || "") && /v2\.5-turbo/.test(rk.path) && /Only things that already exist in the photo move/.test(rk.body.prompt || ""), `${rk?.path} ${(sw?.body.prompt || "").slice(0, 80)}`);
   falCalls.length = 0;
   await api(Gp, "/api/clips", { image: jpg, kind: "biz:restaurant", move: "slide", movers: "Steam rises from the pizza." }, { headers: {} });
   await api(Gp, "/api/clips", { image: jpg, kind: "biz:nothing", move: "slide" }, { headers: {} });
@@ -948,6 +966,27 @@ const Sp = 18932; const ss = await startServer(Sp, { FAL_KEY: "fal-test", FAL_QU
 }
 ss.kill();
 sg.kill();
+// ===== server G2: an add-on clip the Studio's quality check throws out gives its credit back =====
+{
+  const G2 = 18940; const sg2 = await startServer(G2, { CLIP_IMAGE_MODE: "url", FAL_KEY: "fal-test", FAL_QUEUE_BASE: `http://127.0.0.1:${FALM}`, CLIP_POLL_MS: "50", ALLOW_LOCAL_FETCH: "1", TRUST_PROXY: "1", CLIP_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "rls-g2-")) });
+  const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
+  await signIn(G2); await signIn(G2, "agent@test.com", "u");
+  await postAs(G2, "default", "/api/account/admin", { email: "agent@test.com", credits: 5 });
+  const mk = async body => { const r = await postAs(G2, "u", "/api/clips", { image: jpg, kind: "ext", move: "rpan", ...body }); const j = await r.json(); let s; for (let k = 0; k < 80; k++) { await new Promise(r => setTimeout(r, 60)); s = await (await api(G2, `/api/clips/${j.id}`, undefined, { as: "u" })).json(); if (s.status !== "queued" && s.status !== "working" && s.status !== "running") break; } return { ...j, st: s }; };
+  const a = await mk({ effects: ["kayak"] });
+  const before = a.credits;
+  const r1 = await postAs(G2, "u", `/api/clips/${a.id}/reject`, {}), j1 = await r1.json();
+  const r2 = await postAs(G2, "u", `/api/clips/${a.id}/reject`, {}), j2 = await r2.json().catch(() => ({}));
+  const v = await api(G2, `/api/clips/${a.id}/video`, undefined, { as: "u" });
+  const b = await mk({});
+  const r3 = await postAs(G2, "u", `/api/clips/${b.id}/reject`, {});
+  const other = await mk({ effects: ["dog"] });
+  const r4 = await postAs(G2, "default", `/api/clips/${other.id}/reject`, {});
+  check("Add life: a thrown-out add-on clip gives its 1 credit back once, and the clip is gone",
+    a.st?.status === "done" && r1.status === 200 && j1.credits === before + 1 && (r2.status === 404 || j2.credits === before + 1) && v.status === 404, `${a.st?.status} ${before} ${r1.status} ${j1.credits} ${r2.status} ${j2.credits} ${v.status}`);
+  check("Add life: a plain clip, or someone else's clip, can't be handed back for a credit", r3.status === 400 && r4.status === 404, `${r3.status} ${r4.status}`);
+  sg2.kill();
+}
 const Hp = 18918; const sh = await startServer(Hp, {});
 { await signIn(Hp); const h = await (await fetch(`http://127.0.0.1:${Hp}/api/health`)).json(); const r = await api(Hp, "/api/clips", {});
   check("Clips: off without a fal.ai key, and says so", h.clips === false && r.status === 404);
