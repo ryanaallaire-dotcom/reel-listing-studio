@@ -50,7 +50,7 @@ try {
   await page.locator(card(1)).scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, "01-picker.png") });
   await page.selectOption(`${card(1)} .ph-add`, "canoe");
   const st = await page.evaluate(() => { const p = __LR.S.photos[0], el = document.querySelector("#photos .ph"); return { addFx: p.addFx, dirty: p.movesDirty, note: el.querySelector(".add-note").hidden ? "" : el.querySelector(".add-note").textContent, remake: !el.querySelector(".remake").hidden }; });
-  check("Picking Canoe: the shot is marked to re-make, with the 'Digitally enhanced, not in MLS videos' note", st.addFx === "canoe" && st.dirty && /Digitally enhanced/.test(st.note) && /MLS/.test(st.note) && st.remake, st);
+  check("Picking Canoe: the shot is marked to re-make, with the 'Digitally enhanced, not in MLS videos' note", st.addFx === "canoe" && st.dirty && /Digitally enhanced/.test(st.note) && /MLS/.test(st.note) && /Uses 2 AI credits/.test(st.note) && st.remake, st);
   await page.locator(card(1)).screenshot({ path: path.join(OUT, "02-canoe-picked.png") });
   // 2. clean canoe clip: effects model, canoe prompt, kept on the first try, labeled
   await setAI([OK]); let n = calls.length; rejects.length = 0;
