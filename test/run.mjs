@@ -648,7 +648,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
       && allP.leads.length === 3 && pl.counts.find(c => c.partner === "Kim")?.private === 1 && pl.counts.find(c => c.partner === "Pat")?.private === 1, JSON.stringify([names(gP), names(kP), pl.counts]).slice(0, 400));
     const ix = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
     check("Partner leads: My link & leads shows both lists, and Owner tools can load the file", /Responded \/ demo made/.test(ix) && /Leads in contact/.test(ix) && /\/api\/partner\/prospects/.test(ix) && /id="prImportForm"/.test(ix) && /id="myInProcess"/.test(ix) && /Mark in process/.test(ix) && /id="myClosed"/.test(ix) && /Mark closed/.test(ix)
-      && !/open to every partner|every partner's lists|only you see this|yours alone/i.test(ix) && /keep the closer % when you close one/.test(ix) && /"Your lead"/.test(ix)
+      && !/open to every partner|leaves every partner's lists|only you see this|No other partner sees/i.test(ix) && /keep the closer % when you close one/.test(ix) && /"Your lead"/.test(ix)
       && /NOTE:<\/b> Some of this lead flow came in from our MUSE outreach/.test(ix) && ix.indexOf('id="myResponded"') < ix.indexOf('id="myContact"') && ix.indexOf('id="myContact"') < ix.indexOf('id="myCoop"'));
   }
   const ref2 = await fetch(`http://127.0.0.1:${Gp}/api/account/signup`, { method: "POST", headers: { "content-type": "application/json", cookie: "rls_ref=gary" }, body: JSON.stringify({ email: "newagent@test.com", password: "correct-horse-1", terms: true }) });
