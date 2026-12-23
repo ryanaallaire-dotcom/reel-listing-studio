@@ -71,7 +71,7 @@ try {
   await page.selectOption(`${card(2)} .ph-add`, "swimmers");
   await setAI([BAD, OK]); n = calls.length; rejects.length = 0;
   const b = await runShot(1); await page.waitForTimeout(500);
-  check("Pool swimmers with a flaw on try 1: re-made, good second clip kept, first one handed back", calls.length - n === 2 && /enjoy the pool/.test(calls[n]?.prompt || "") && b.isClip && b.fxAdded === "swimmers" && b.rep?.remade && rejects.length === 1, { calls: calls.length - n, b, rejects: rejects.length });
+  check("Pool swimmers with a flaw on try 1: re-made, good second clip kept, first one handed back", calls.length - n === 2 && /rise up from under the water/.test(calls[n]?.prompt || "") && b.isClip && b.fxAdded === "swimmers" && b.rep?.remade && rejects.length === 1, { calls: calls.length - n, b, rejects: rejects.length });
   // 5. flawed twice: both handed back, shot stays as it was, report says why
   await setAI([BAD, BAD]); n = calls.length; rejects.length = 0;
   const c = await runShot(1); await page.waitForTimeout(500);
@@ -85,7 +85,7 @@ try {
   await runShot(1);
   const m = calls[n] || {};
   await page.evaluate(() => { __LR.S.o.target = "social"; __LR.S.o.brand = "branded"; __LR.build(); });
-  check("A room never gets an add-on; with MLS picked, the swimmers shot is made without them", indoor === "" && /v2\.5-turbo/.test(m.path || "") && !/enjoy the pool/.test(m.prompt || ""), { indoor, path: m.path });
+  check("A room never gets an add-on; with MLS picked, the swimmers shot is made without them", indoor === "" && /v2\.5-turbo/.test(m.path || "") && !/rise up from under the water/.test(m.prompt || ""), { indoor, path: m.path });
   // 7. after a reload the canoe choice and the enhanced clip come back
   await page.waitForTimeout(3000); await page.reload({ waitUntil: "networkidle" }); await ready();
   await page.waitForFunction(() => __LR.S.photos.filter(p => !p.sample).length >= 3, null, { timeout: 60000 });
