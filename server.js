@@ -21,7 +21,7 @@ import { runAI, aiEnabled } from "./lib/ai.js";
 import { chatReply } from "./lib/chat.js";
 import { PACKAGES } from "./lib/packages.js";
 import { startClip, clipStatus, clipVideo, clipsEnabled, clipModel, clipSource, premiumEnabled, clipReject, effectModel } from "./lib/clips.js";
-import { EFFECTS } from "./lib/effects.js";
+import { EFFECTS, cleanEffects } from "./lib/effects.js";
 import { startStaging, checkStaging, stageStatus, stageImage, stagingEnabled, stagingModel, stageSource, freeRetryOf, STYLES, ROOMS } from "./lib/staging.js";
 import * as acct from "./lib/accounts.js";
 import * as orders from "./lib/orders.js";
@@ -37,6 +37,7 @@ const MAX_PARALLEL = +process.env.MAX_PARALLEL_IMPORTS || 3;
 const CACHE_HOURS = +process.env.CACHE_HOURS || 24;
 const AI_PER_HOUR = +process.env.AI_PER_HOUR || 60;            // per visitor
 const CLIPS_PER_HOUR = +process.env.CLIPS_PER_HOUR || 60;
+const ADDON_CREDITS = Math.max(1, Math.round(+process.env.ADDON_CREDITS || 2));   // an Add life shot (boat, dog, swimmers) runs on the dearer effects model
 const REJECTS_PER_HOUR = +process.env.REJECTS_PER_HOUR || 8;   // add-on clips the quality check can hand back for a credit
 const rejectHits = new Map(), clipCharges = new Map();      // clip id -> who paid for it (kept 30 min)
 setInterval(() => { const t = Date.now() - 30 * 60e3; for (const [k, v] of clipCharges) if (v.at < t) clipCharges.delete(k); }, 60e3).unref();       // per visitor — each clip costs you money (a 40-photo video makes 40)
@@ -507,7 +508,7 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && u.pathname === "/api/health") {
       return json(res, 200, { emailOn: emailEnabled(), publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, "") || null, ok: true, service: "reel-listing", import: true, provider: providerInfo() || "none", keyRequired: false, accounts: true, accountsSaved: acct.dbPersistent(), payments: paypalEnabled(), ai: aiEnabled(),
-        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, effects: clipsEnabled() ? { model: effectModel(), list: Object.fromEntries(Object.entries(EFFECTS).map(([k, v]) => [k, v.label])) } : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
+        clips: clipsEnabled(), premium: premiumEnabled(), clipModel: clipsEnabled() ? clipModel() : null, effects: clipsEnabled() ? { model: effectModel(), credits: ADDON_CREDITS, list: Object.fromEntries(Object.entries(EFFECTS).map(([k, v]) => [k, v.label])) } : null, maxClips: MAX_CLIPS_PER_VIDEO, depth: fs.existsSync(DEPTH_MODEL),
         staging: stagingEnabled() ? { styles: Object.fromEntries(Object.entries(STYLES).map(([k, v]) => [k, v.name])), rooms: Object.fromEntries(Object.entries(ROOMS).map(([k, v]) => [k, v.name])) } : null });
     }
     if ((req.method === "GET" || req.method === "HEAD") && u.pathname.startsWith("/api/clip-src/")) {      // the photo fal downloads; unguessable, expires in 30 min
@@ -555,7 +556,8 @@ export const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && u.pathname === "/api/clips") {
         if (!clipsEnabled()) return json(res, 404, { error: "AI motion isn't set up on this server." });
         const body = await readJson(req, 6e6);
-        const charge = acct.spend(user.id, 1, "ai_clip", crypto.randomUUID());     // 1 credit per clip, refunded if the clip fails
+        const cost = cleanEffects(body.effects, { outdoor: body.kind === "ext" }).length ? ADDON_CREDITS : 1;
+        const charge = acct.spend(user.id, cost, "ai_clip", crypto.randomUUID());     // 1 credit per clip (an add-on shot costs more), refunded if the clip fails
         if (!acct.isAdmin(user) && !allow(owner, clipHits, user.partner ? CLIPS_PER_HOUR * 4 : CLIPS_PER_HOUR)) { acct.refund(user.id, charge, "clip_refund", "limit-" + crypto.randomUUID()); return json(res, 429, { error: `You've made ${CLIPS_PER_HOUR} AI clips this hour. Wait a bit, then try again.` }); }
         let id;
         const host = String(req.headers["x-forwarded-host"] || req.headers.host || "");

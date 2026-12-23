@@ -2829,17 +2829,18 @@ function renderPhotos(){
       const mv=document.createElement("div"); mv.className="ph-moves";
       const WATER=["pool","water","hot_tub","faucet"], on=k=>k==="water"?liveFor(base).some(x=>WATER.includes(x)):(base.live||[]).includes(k);
       mv.innerHTML=`<span class="lbl">What really moves here (AI motion)</span>`+[["ceiling_fan","Fan"],["fireplace","Fire"],["water","Water"]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")
-        +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (1 AI credit)</button>`
-        +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (1 AI credit).</small>`;
+        +`<button type="button" class="remake" data-m="remake" ${base.movesDirty?"":"hidden"}>Re-make this shot now (${creditWord(shotCost(base))})</button>`
+        +`<small class="small moves-note" ${base.movesDirty?"":"hidden"} style="display:block;margin-top:4px">Changed. Update my video re-makes this shot with it (${creditWord(shotCost(base))}).</small>`;
       // Add life: something the photo doesn't show (a boat going by, a dog, swimmers). Outdoor shots, social videos only.
       const AL=ADD_FX(), addKeys=(base.kind||"int")==="ext"&&!RBS?Object.keys(AL):[];
       if(addKeys.length){ const cur=addFor(base);
         mv.insertAdjacentHTML("beforeend",`<select class="ph-add${cur?" on":""}" aria-label="Add life to this shot (social videos only)"><option value="">+ Add life (social only)</option>${addKeys.map(k=>`<option value="${k}"${cur===k?" selected":""}></option>`).join("")}</select><span class="add-note" ${cur?"":"hidden"}></span>`);
         const sel=mv.querySelector(".ph-add"), note=mv.querySelector(".add-note");
         addKeys.forEach((k,n)=>{ sel.options[n+1].textContent="+ "+AL[k]; });
-        note.textContent=S.o.target==="mls"?"MLS videos show the home as it is, so this is left out. Pick Social or YouTube to use it.":"Shows something the home doesn't have, so the shot is labeled \u201cDigitally enhanced\u201d and left out of MLS videos.";
+        note.textContent=S.o.target==="mls"?"MLS videos show the home as it is, so this is left out. Pick Social or YouTube to use it.":`Uses ${creditWord(addCredits())}. Shows something the home doesn't have, so the shot is labeled \u201cDigitally enhanced\u201d and left out of MLS videos.`;
         sel.onclick=e=>e.stopPropagation();
         sel.onchange=e=>{ e.stopPropagation(); base.addFx=sel.value; base.userMoves=true; base.movesDirty=true; sel.classList.toggle("on",!!sel.value); note.hidden=!sel.value;
+          const c=creditWord(shotCost(base)); mv.querySelector(".remake").textContent=`Re-make this shot now (${c})`; mv.querySelector(".moves-note").textContent=`Changed. Update my video re-makes this shot with it (${c}).`;
           mv.querySelector(".remake").hidden=false; mv.querySelector(".moves-note").hidden=false; saveSession(); };
       }
       mv.querySelectorAll("button[data-m]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const k=b.dataset.m;
@@ -2851,7 +2852,7 @@ function renderPhotos(){
         if(building||busy) return;
         // say why nothing can happen, instead of a button that does nothing
         if(IMPORT&&IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make this shot with AI motion.","login"); return; }
-        if(IMPORT&&IMPORT.accounts&&credits()<1){ openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to re-make this shot.":"You're out of AI credits, so this shot can't be re-made right now."); return; }
+        if(IMPORT&&IMPORT.accounts&&credits()<shotCost(base)){ openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to re-make this shot.":"You're out of AI credits, so this shot can't be re-made right now."); return; }
         b.disabled=true; b.textContent="Re-making\u2026"; lock(true);
         const j=S.photos.indexOf(p); let r=null;
         try{ if(p!==base&&j>=0) S.photos[j]=base;
@@ -4332,7 +4333,7 @@ async function remakeChanged(st){
   const L=S.photos.filter(p=>!p.sample&&(p.aiClip&&p.srcPhoto?p.srcPhoto:p).movesDirty);
   if(!L.length||!(IMPORT&&IMPORT.clips)) return "";
   if(IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make the shots you changed.","login"); return "Sign in to re-make the shots where you changed Fan, Fire or Water."; }
-  if(IMPORT.accounts&&credits()<L.length){ return credits()<1?(isPartner()?"You've used all your videos, so shots with Fan, Fire or Water changes weren't re-made. Request a VIP Reload to re-make them.":"You're out of AI credits, so shots with Fan, Fire or Water changes weren't re-made."):`You have ${credits()} AI credit${credits()>1?"s":""} for ${L.length} changed shots; press Re-make on the ones you want most.`; }
+  if(IMPORT.accounts&&credits()<L.reduce((a,p)=>a+shotCost(p.aiClip&&p.srcPhoto?p.srcPhoto:p),0)){ return credits()<1?(isPartner()?"You've used all your videos, so shots with Fan, Fire or Water changes weren't re-made. Request a VIP Reload to re-make them.":"You're out of AI credits, so shots with Fan, Fire or Water changes weren't re-made."):`You have ${credits()} AI credit${credits()>1?"s":""} for ${L.length} changed shots; press Re-make on the ones you want most.`; }
   const back=new Map(); L.forEach(p=>{ if(p.aiClip&&p.srcPhoto){ const i=S.photos.indexOf(p); if(i>=0){ S.photos[i]=p.srcPhoto; back.set(p.srcPhoto,p); } } });
   const bases=L.map(p=>p.aiClip&&p.srcPhoto?p.srcPhoto:p);
   lock(true); let r=null;
@@ -4765,6 +4766,9 @@ const liveFor=p=>(p.live||[]).filter(k=>k!=="faucet"||p.userMoves);
 const ADD_FX=()=>(IMPORT&&IMPORT.effects&&IMPORT.effects.list)||{};
 const addFor=p=>{ const k=p&&p.addFx; return k&&ADD_FX()[k]&&(p.kind||"int")==="ext"&&!RBS?k:""; };
 const addSend=p=>S.o.target==="mls"||mls()?"":addFor(p);
+const addCredits=()=>(IMPORT&&IMPORT.effects&&+IMPORT.effects.credits)||2;
+const shotCost=p=>addSend(p)?addCredits():1;
+const creditWord=n=>`${n} AI credit${n>1?"s":""}`;
 const fxKey=k=>typeof k==="string"&&/^[a-z_]{2,20}$/.test(k)?k:"";   // a saved add-on name (checked against the server's list when used)
 const lockFor=p=>(p.kind||"int")!=="ext"||hasMovers(p);
 const hasMovers=p=>liveFor(p).some(k=>INDOOR_MOVERS.includes(k))||/fan|flame|fire|pool|hot tub/i.test(p.movers||"");
@@ -4800,7 +4804,7 @@ async function makeClips(n,onProg,only){
     // An add-on shot (a boat, a dog, swimmers) is also checked for warping, pop-in and cut-off subjects.
     const flawed=f=>!!(f&&!f.ok);
     let flaw=vp?await clipFlaws(vp,p):null, good=vp?(await clipLooksGood(vp))&&(!flaw||flaw.shown):false, score=vp?await clipScore(vp):0;
-    if((!vp||!good||flawed(flaw))&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>0:true)){
+    if((!vp||!good||flawed(flaw))&&!/credit|key|sign in|session/i.test(why)&&(IMPORT&&IMPORT.accounts?credits()>=shotCost(p):true)){
       remade=true; onProg&&onProg(done,cands.length,flawed(flaw)?`re-making \u201c${name}\u201d (${flawText(flaw)})`:`re-making \u201c${name}\u201d`);
       try{ const v2=await clipOne(p,null,true); const f2=await clipFlaws(v2,p), g2=(await clipLooksGood(v2))&&(!f2||f2.shown), s2=await clipScore(v2);
         if(!vp||flawed(flaw)&&!flawed(f2)||!flawed(f2)&&(g2&&!good||s2>score)){ if(vp&&flawed(flaw)) rejectClip(vp); vp=v2; score=s2; good=g2; flaw=f2; why=""; }

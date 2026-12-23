@@ -404,7 +404,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
 {
   const h = await (await fetch(`http://127.0.0.1:${Gp}/api/health`)).json();
   check("Clips: health reports AI motion and 3D depth", h.clips === true && h.depth === true && /kling/.test(h.clipModel), JSON.stringify(h));
-  check("Add life: health lists the add-ons (boat, canoe, kayak, swimmers, dog) and their model", /Canoe/.test(h.effects?.list?.canoe || "") && /pool/i.test(h.effects?.list?.swimmers || "") && /Dog/.test(h.effects?.list?.dog || "") && !!h.effects.list.kayak && !!h.effects.list.boat_pass && /v3\/pro/.test(h.effects.model || ""), JSON.stringify(h.effects).slice(0, 200));
+  check("Add life: health lists the add-ons (boat, canoe, kayak, swimmers, dog) and their model", /Canoe/.test(h.effects?.list?.canoe || "") && /pool/i.test(h.effects?.list?.swimmers || "") && /Dog/.test(h.effects?.list?.dog || "") && !!h.effects.list.kayak && !!h.effects.list.boat_pass && /v3\/pro/.test(h.effects.model || "") && h.effects.credits === 2, JSON.stringify(h.effects).slice(0, 200));
   const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
   await signIn(Gp); await signIn(Gp, "agent@test.com", "u");
   const none = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
@@ -982,9 +982,10 @@ sg.kill();
   const r3 = await postAs(G2, "u", `/api/clips/${b.id}/reject`, {});
   const other = await mk({ effects: ["dog"] });
   const r4 = await postAs(G2, "default", `/api/clips/${other.id}/reject`, {});
-  check("Add life: a thrown-out add-on clip gives its 1 credit back once, and the clip is gone",
-    a.st?.status === "done" && r1.status === 200 && j1.credits === before + 1 && (r2.status === 404 || j2.credits === before + 1) && v.status === 404, `${a.st?.status} ${before} ${r1.status} ${j1.credits} ${r2.status} ${j2.credits} ${v.status}`);
+  check("Add life: an add-on shot costs 2 credits; a thrown-out one gives both back once, and the clip is gone",
+    a.st?.status === "done" && before === 3 && r1.status === 200 && j1.credits === before + 2 && (r2.status === 404 || j2.credits === before + 2) && v.status === 404, `${a.st?.status} ${before} ${r1.status} ${j1.credits} ${r2.status} ${j2.credits} ${v.status}`);
   check("Add life: a plain clip, or someone else's clip, can't be handed back for a credit", r3.status === 400 && r4.status === 404, `${r3.status} ${r4.status}`);
+  check("Add life: a plain shot still costs 1 credit, an add-on shot 2", b.credits === 4 && other.credits === 2, `${b.credits} ${other.credits}`);
   sg2.kill();
 }
 const Hp = 18918; const sh = await startServer(Hp, {});
