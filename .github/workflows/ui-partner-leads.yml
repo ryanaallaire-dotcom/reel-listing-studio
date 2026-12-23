@@ -1,0 +1,25 @@
+name: ui-partner-leads
+on:
+  push:
+    branches: [partner-leads-uitest]
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: CHROME=google-chrome UI_OUT=$RUNNER_TEMP/out/after node test/ui-partner-leads.mjs
+      - run: |
+          git show 8fe90e2:public/index.html > public/index.html
+          CHROME=google-chrome UI_OUT=$RUNNER_TEMP/out/before node test/ui-partner-leads.mjs || true
+          git checkout public/index.html
+      - run: |
+          cd $RUNNER_TEMP/out
+          git init -q -b partner-leads-uitest-out && git add -A
+          git -c user.name=ci -c user.email=ci@test.invalid commit -qm "ui check output"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" partner-leads-uitest-out
