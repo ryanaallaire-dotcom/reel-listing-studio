@@ -46,7 +46,7 @@ try {
     __LR.build(); __LR.renderPhotos(); });
   // 1. the picker: outdoor shots get "+ Add life", rooms don't
   const opts = await page.evaluate(() => [...document.querySelectorAll("#photos .ph")].map(el => { const s = el.querySelector(".ph-add"); return s ? [...s.options].map(o => o.textContent) : null; }));
-  check("Outdoor shots offer Add life with boat, sailboat, canoe, kayak, paddleboard, lake and pool swimmers, dog, people, birds; rooms don't", opts[0] && opts[0].length === 11 && opts[0].some(t => /Canoe/.test(t)) && opts[0].some(t => /Kayak/.test(t)) && opts[0].some(t => /in the pool/.test(t)) && opts[0].some(t => /Dog/.test(t)) && opts[0].some(t => /Boat glides/.test(t)) && opts[1] && opts[2] === null, opts);
+  check("Outdoor shots offer Add life with boat, sailboat, canoe, kayak, paddleboard, lake and pool swimmers, dog, people, birds; rooms don't", opts[0] && opts[0].length === 11 && opts[0].some(t => /Canoe/.test(t)) && opts[0].some(t => /Kayak/.test(t)) && opts[0].some(t => /Swimmers \(pool\)/.test(t)) && opts[0].some(t => /Dog/.test(t)) && opts[0].some(t => /\+ Boat$/.test(t)) && opts[1] && opts[2] === null, opts);
   await page.locator(card(1)).scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, "01-picker.png") });
   await page.selectOption(`${card(1)} .ph-add`, "canoe");
   const st = await page.evaluate(() => { const p = __LR.S.photos[0], el = document.querySelector("#photos .ph"); return { addFx: p.addFx, dirty: p.movesDirty, note: el.querySelector(".add-note").hidden ? "" : el.querySelector(".add-note").textContent, remake: !el.querySelector(".remake").hidden }; });
@@ -56,7 +56,7 @@ try {
   await setAI([OK]); let n = calls.length; rejects.length = 0;
   const a = await runShot(0); const ca = calls[n] || {};
   check("Canoe clip: one try on the effects model with the canoe prompt, kept and marked enhanced", calls.length - n === 1 && /v3\/pro/.test(ca.path) && /red canoe/.test(ca.prompt || "") && a.isClip && a.fxAdded === "canoe" && a.rep?.status === "ok" && a.asked === 1 && rejects.length === 0, { calls: calls.length - n, path: ca.path, a });
-  check("Canoe clip: the flaw check compares the photo with the clip and asks about the canoe", /canoe paddles by/.test(a.q) && /warp/.test(a.q), a.q.slice(0, 200));
+  check("Canoe clip: the flaw check compares the photo with the clip and asks about the canoe", /added: "canoe"/.test(a.q) && /warp/.test(a.q), a.q.slice(0, 200));
   await page.evaluate(() => __LR.renderPhotos());
   const badge = await page.evaluate(() => !!document.querySelector("#photos .ph .ph-badge.fxadd"));
   check("The card shows an ENHANCED badge", badge);
@@ -76,7 +76,7 @@ try {
   await setAI([BAD, BAD]); n = calls.length; rejects.length = 0;
   const c = await runShot(1); await page.waitForTimeout(500);
   const repTxt = await page.evaluate(() => { __LR.renderReport(); return document.querySelector("#shotReport")?.textContent || ""; });
-  check("Flawed twice: both clips handed back for their credits, the shot isn't used, the report says why", calls.length - n === 2 && !c.isClip && rejects.length === 2 && c.rep?.status === "failed" && /credit was given back/.test(repTxt), { calls: calls.length - n, c: { isClip: c.isClip, rep: c.rep }, rejects: rejects.length, repTxt: repTxt.slice(0, 300) });
+  check("Flawed twice: both clips handed back for their credits, the shot isn't used, the report says why", calls.length - n === 2 && !c.isClip && rejects.length === 2 && c.rep?.status === "failed" && /credits for it were given back/.test(repTxt), { calls: calls.length - n, c: { isClip: c.isClip, rep: c.rep }, rejects: rejects.length, repTxt: repTxt.slice(0, 300) });
   await page.locator("#shotReport").screenshot({ path: path.join(OUT, "05-report.png") }).catch(() => {});
   // 6. a room never sends an add-on; MLS target never sends one
   const indoor = await page.evaluate(() => { const p = __LR.S.photos[2]; p.addFx = "dog"; return __LR.addFor(p); });
