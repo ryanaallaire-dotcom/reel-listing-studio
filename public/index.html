@@ -3778,9 +3778,11 @@ function drawProspects(j){
   const rb=$("#myResponded"), cb=$("#myContact"), pb=$("#myInProcess");
   pb.innerHTML=""; if(!j.in_process.length) pb.textContent="No one is working a lead yet.";
   j.in_process.forEach(l=>pb.appendChild(prospectRow(l))); $("#prProcN").textContent=`(${j.in_process.length})`;
+  // a partner's own leads (Your lead) come first in each list, newest first as before
+  const mineFirst=list=>[...(list||[])].sort((x,y)=>(y.private?1:0)-(x.private?1:0));
   rb.innerHTML=""; if(!j.responded.length) rb.textContent="No replies yet.";
-  j.responded.forEach(l=>rb.appendChild(prospectRow(l)));
-  prContact=j.contact||[]; $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
+  mineFirst(j.responded).forEach(l=>rb.appendChild(prospectRow(l)));
+  prContact=mineFirst(j.contact); $("#prSearch").hidden=prContact.length<=25; $("#prSearch").oninput=drawContact; drawContact();
   prCoop=j.coop||[]; $("#prCoopSearch").hidden=prCoop.length<=25; $("#prCoopSearch").oninput=drawCoop; drawCoop(); $("#prCoopN").textContent=`(${prCoop.length})`;
   $("#prRespN").textContent=`(${j.responded.length})`; $("#prContactN").textContent=`(${prContact.length})`;
   const xb=$("#myClosed"), cl=j.closed||[]; xb.innerHTML=""; if(!cl.length) xb.textContent="None yet."; cl.forEach(l=>xb.appendChild(prospectRow(l))); $("#prClosedN").textContent=`(${cl.length})`;
