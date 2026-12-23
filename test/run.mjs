@@ -404,7 +404,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
 {
   const h = await (await fetch(`http://127.0.0.1:${Gp}/api/health`)).json();
   check("Clips: health reports AI motion and 3D depth", h.clips === true && h.depth === true && /kling/.test(h.clipModel), JSON.stringify(h));
-  check("Add life: health lists the add-ons (boat, canoe, kayak, swimmers, dog) and their model", /Canoe/.test(h.effects?.list?.canoe || "") && /pool/.test(h.effects?.list?.swimmers || "") && /Dog/.test(h.effects?.list?.dog || "") && !!h.effects.list.kayak && !!h.effects.list.boat_pass && /v3\/pro/.test(h.effects.model || ""), JSON.stringify(h.effects).slice(0, 200));
+  check("Add life: health lists the add-ons (boat, canoe, kayak, swimmers, dog) and their model", /Canoe/.test(h.effects?.list?.canoe || "") && /pool/i.test(h.effects?.list?.swimmers || "") && /Dog/.test(h.effects?.list?.dog || "") && !!h.effects.list.kayak && !!h.effects.list.boat_pass && /v3\/pro/.test(h.effects.model || ""), JSON.stringify(h.effects).slice(0, 200));
   const jpg = "data:image/jpeg;base64," + fs.readFileSync(path.join(FIX, "photo1.jpg")).toString("base64");
   await signIn(Gp); await signIn(Gp, "agent@test.com", "u");
   const none = await postAs(Gp, "u", "/api/clips", { image: jpg, kind: "int" });
@@ -753,7 +753,7 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
   await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", live: ["pool"], effects: ["swimmers"] }, { headers: {} });
   await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", effects: ["rocket"] }, { headers: {} });
   await new Promise(r => setTimeout(r, 300));
-  const ca = falCalls.find(c => /red canoe/.test(c.body?.prompt || "")), ind = falCalls.find(c => /Real flames burn/.test(c.body?.prompt || "")), sw = falCalls.find(c => /enjoy the pool/.test(c.body?.prompt || "")), rk = falCalls.filter(c => !/red canoe|Real flames|enjoy the pool/.test(c.body?.prompt || ""))[0];
+  const ca = falCalls.find(c => /red canoe/.test(c.body?.prompt || "")), ind = falCalls.find(c => /Real flames burn/.test(c.body?.prompt || "")), sw = falCalls.find(c => /rise up from under the water/.test(c.body?.prompt || "")), rk = falCalls.filter(c => !/red canoe|Real flames|rise up from under the water/.test(c.body?.prompt || ""))[0];
   check("Add life: a picked add-on leads the prompt on the effects model, one per shot, and the 'nothing new' rule names it",
     !!ca && /^A person paddles a red canoe/.test(ca.body.prompt) && !/golden retriever/.test(ca.body.prompt) && /Apart from the canoe and its paddler, nothing new appears/.test(ca.body.prompt) && !/Only things already in the photo move/.test(ca.body.prompt)
     && /kling-video\/v3\/pro/.test(ca.path) && !!ca.body.start_image_url && ca.body.generate_audio === false
