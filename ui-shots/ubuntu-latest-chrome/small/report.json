@@ -1,0 +1,696 @@
+{
+ "part": "small",
+ "os": "linux",
+ "steps": [
+  {
+   "t": "9s",
+   "name": "open",
+   "d": {
+    "b": "chrome",
+    "v": "159.0.8154.58",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "gpu": "none"
+   }
+  },
+  {
+   "t": "11s",
+   "name": "uploaded",
+   "d": {
+    "files": 14,
+    "note": "14 photos added. Nothing has started yet: tap × on the ones you don't want. Make my video uses 12 (the best 12 photos).",
+    "count": "AI motion uses 1 credit per photo, so up to 12 credits. About 0:58 long."
+   }
+  },
+  {
+   "t": "14s",
+   "name": "ready to make",
+   "d": {
+    "music": "",
+    "clip": "AI motion turns all 12 shots into real moving footage. Uses 12 of your unlimited AI credits and takes 2–5 minutes.",
+    "len": "AI motion uses 1 credit per photo, so up to 12 credits. About 0:44 long.",
+    "o": {
+     "target": "social",
+     "brand": "branded",
+     "brandEvery": false,
+     "pace": "auto",
+     "tpl": "walk",
+     "fmt": "9:16",
+     "dur": 1.6,
+     "stats": false,
+     "music": "score",
+     "libSong": "",
+     "price": true,
+     "accent": null,
+     "count": 12,
+     "enh": "natural",
+     "autoRender": true,
+     "grade": "",
+     "motion": "cine",
+     "fps": 30,
+     "bars": false,
+     "sfx": true,
+     "frame": "smart",
+     "v10": true,
+     "v11": true,
+     "clips": 99,
+     "hol": "",
+     "holGreet": "hh",
+     "v5": true,
+     "v6": true,
+     "v7": true,
+     "v8": true,
+     "v9": true
+    }
+   }
+  },
+  {
+   "t": "119s",
+   "name": "make finished",
+   "d": {
+    "took": 100,
+    "total": 38.03571428571428,
+    "segs": 13,
+    "photos": 12,
+    "ai": 12,
+    "depth": 0,
+    "glOK": false,
+    "go": "Done! Your branded 9:16 video for Reels, TikTok, Shorts and Stories is ready below.",
+    "exp": "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio.",
+    "upd": "Re-renders with your changes. AI motion clips you already made are kept, except shots where you changed Fan, Fire or Water: those are made again (1 AI credit each).",
+    "act": "Your video is ready ✓ Scroll to “Your video is ready” to watch and save it.",
+    "pipe": "read:done:14 photos pick:done:12 of 14 fix:done:natural depth:skip:2D mode ai:ai-only done:shot list clips:done:12 clips render:done:ready",
+    "rows": [
+     "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:38 · 53.2 MB"
+    ],
+    "seen": [
+     [
+      "20s",
+      "Touching up photos · 8/12…",
+      ""
+     ],
+     [
+      "24s",
+      "Making AI motion clips · 0/12… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "30s",
+      "Making AI motion clips · 0 of 12 done… Quality check: re-making “Room Number 12”",
+      ""
+     ],
+     [
+      "31s",
+      "Making AI motion clips · 0 of 12 done… Quality check: re-making “Grand Foyer”",
+      ""
+     ],
+     [
+      "37s",
+      "Making AI motion clips · 3/12… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "42s",
+      "Making AI motion clips · 3 of 12 done… Quality check: re-making “Room Number 6”",
+      ""
+     ],
+     [
+      "47s",
+      "Making AI motion clips · 4/12… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "54s",
+      "Making AI motion clips · 8 of 12 done… Quality check: re-making “Room Number 7”",
+      ""
+     ],
+     [
+      "56s",
+      "Making AI motion clips · 9/12… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "57s",
+      "Making AI motion clips · 9 of 12 done… Quality check: re-making “Room Number 9”",
+      ""
+     ],
+     [
+      "58s",
+      "Making AI motion clips · 10/12… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "62s",
+      "Rendering your video · 0%… Keep this tab open until it finishes.",
+      "Mixing the score…"
+     ],
+     [
+      "65s",
+      "Rendering your video · 0%… Keep this tab open until it finishes.",
+      "Mixing the score… 53%"
+     ],
+     [
+      "70s",
+      "Rendering your video · 1%… Keep this tab open until it finishes.",
+      "Rendering frame 12 of 1142…"
+     ],
+     [
+      "117s",
+      "Your video is ready ✓ Scroll to “Your video is ready” to watch and save it.",
+      "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."
+     ]
+    ]
+   }
+  },
+  {
+   "t": "119s",
+   "name": "a video came out",
+   "ok": true,
+   "d": [
+    "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:38 · 53.2 MB"
+   ]
+  },
+  {
+   "t": "119s",
+   "name": "clips asked for",
+   "d": {
+    "fal": 20,
+    "ai": 12,
+    "report": [
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        1.463036874507589
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": [
+        "fire"
+       ]
+      },
+      "name": "Room Number 5",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        2.7741194782888403
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": [
+        "fire"
+       ]
+      },
+      "name": "Room Number 12",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        1.1630820340711319
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": []
+      },
+      "name": "Grand Foyer",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": null,
+      "name": "Primary Suite & Bath",
+      "status": "low",
+      "remade": true,
+      "locked": false,
+      "mustMove": false,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        2.592061360296261
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": [
+        "fire"
+       ]
+      },
+      "name": "Room Number 6",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        1.1689013268546071
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": []
+      },
+      "name": "Room Number 10",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": null,
+      "name": "Room Number 7",
+      "status": "low",
+      "remade": true,
+      "locked": false,
+      "mustMove": false,
+      "opener": false
+     },
+     {
+      "check": null,
+      "name": "Room Number 9",
+      "status": "low",
+      "remade": true,
+      "locked": false,
+      "mustMove": false,
+      "opener": false
+     }
+    ]
+   }
+  },
+  {
+   "t": "124s",
+   "name": "sound in every video",
+   "ok": true,
+   "d": [
+    "opus 38.16s start 0.000000"
+   ]
+  },
+  {
+   "t": "177s",
+   "name": "update finished",
+   "d": {
+    "took": 52,
+    "total": 35.35714285714285,
+    "segs": 12,
+    "photos": 11,
+    "ai": 11,
+    "depth": 0,
+    "glOK": false,
+    "go": "Done! Your branded 9:16 video for Reels, TikTok, Shorts and Stories is ready below.",
+    "exp": "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio.",
+    "upd": "Updated. Your new video is ready at the top.",
+    "act": "Your video is ready ✓ Scroll to “Your video is ready” at the top to watch and save it.",
+    "pipe": "read:done:14 photos pick:done:12 of 14 fix:done:natural depth:skip:2D mode ai:ai-only done:shot list clips:done:12 clips render:done:ready",
+    "rows": [
+     "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:35 · 47.4 MB"
+    ],
+    "seen": [
+     [
+      "126s",
+      "Rendering Phone 9:16, branded · 0%… Keep this tab open until it finishes.",
+      "Mixing the score…"
+     ],
+     [
+      "128s",
+      "Rendering Phone 9:16, branded · 0%… Keep this tab open until it finishes.",
+      "Mixing the score… 57%"
+     ],
+     [
+      "132s",
+      "Rendering Phone 9:16, branded · 1%… Keep this tab open until it finishes.",
+      "Rendering frame 6 of 1061…"
+     ],
+     [
+      "176s",
+      "Your video is ready ✓ Scroll to “Your video is ready” at the top to watch and save it.",
+      "Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."
+     ]
+    ]
+   }
+  },
+  {
+   "t": "177s",
+   "name": "update cost",
+   "d": {
+    "newClips": 0
+   }
+  },
+  {
+   "t": "181s",
+   "name": "page errors",
+   "d": 2
+  }
+ ],
+ "videos": [
+  {
+   "file": "first-1.mp4",
+   "mb": 53.2,
+   "dur": 38.16,
+   "v": "h264 1080x1920 1142f 38.07s",
+   "a": "opus 38.16s start 0.000000",
+   "black": [],
+   "freeze": [],
+   "db": [
+    -14,
+    -14,
+    -12,
+    -7,
+    -10,
+    -13,
+    -13,
+    -13,
+    -14,
+    -13,
+    -15,
+    -12,
+    -15,
+    -12,
+    -15,
+    -12,
+    -14,
+    -7,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -12,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -9,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -10,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -9,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -11,
+    -9,
+    -12,
+    -9,
+    -14,
+    -13,
+    -14,
+    -19,
+    -18,
+    -31
+   ],
+   "quiet": [],
+   "name": "4210-test-harbor-drive-9x16.mp4",
+   "label": "first"
+  },
+  {
+   "file": "second-1.mp4",
+   "mb": 47.4,
+   "dur": 35.48,
+   "v": "h264 1080x1920 1061f 35.37s",
+   "a": "opus 35.48s start 0.000000",
+   "black": [],
+   "freeze": [],
+   "db": [
+    -14,
+    -14,
+    -12,
+    -7,
+    -10,
+    -12,
+    -13,
+    -13,
+    -14,
+    -13,
+    -15,
+    -12,
+    -15,
+    -12,
+    -15,
+    -12,
+    -14,
+    -8,
+    -8,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -8,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -9,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -11,
+    -9,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -10,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -12,
+    -8,
+    -11,
+    -10,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -10,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -12,
+    -11,
+    -11,
+    -14,
+    -13,
+    -20,
+    -18,
+    -29
+   ],
+   "quiet": [],
+   "name": "4210-test-harbor-drive-9x16.mp4",
+   "label": "second"
+  }
+ ],
+ "errors": [
+  "warning Allow attribute will take precedence over 'allowfullscreen'.",
+  "warning Allow attribute will take precedence over 'allowfullscreen'."
+ ]
+}
