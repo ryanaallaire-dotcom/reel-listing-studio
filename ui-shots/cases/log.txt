@@ -1,0 +1,2 @@
+Reel Listing Studio on http://localhost:24000  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+HIDDEN {"total":30.535714285714285,"front":"visible","percentPerSecInFront":0.85,"behind":"hidden","percentPerSecBehind":0.96,"at":[4.4,11.2,13.7,32.9],"finishedAfter":60310,"msg":"Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio."}
