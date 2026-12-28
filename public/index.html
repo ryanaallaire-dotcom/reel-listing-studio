@@ -264,7 +264,7 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
   .hero h2{font-size:24px}
 }
 /* account + plans */
-.acct{display:flex;align-items:center;gap:10px;margin-left:auto}
+.acct{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-left:auto}   /* wraps on a phone: one long row made the whole page slide sideways */
 .credit-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .credit-pill b{color:var(--gold);font-variant-numeric:tabular-nums}
 .credit-pill:hover{border-color:var(--accent)}
@@ -2673,14 +2673,16 @@ const SONG_JOIN=new WeakMap();
 function songJoin(buf,len){ const c=SONG_JOIN.get(buf); if(c&&c.len===len) return c;
   const sr=buf.sampleRate, hop=Math.round(sr*.01), n=Math.floor(len*sr/hop), d=buf.getChannelData(0), e=new Float32Array(n), on=new Float32Array(n);
   for(let i=0;i<n;i++){ let x=0; for(let k=i*hop,z=k+hop;k<z;k+=2) x+=d[k]*d[k]; e[i]=Math.log(1e-5+x/hop*2); on[i]=i?Math.max(0,e[i]-e[i-1]):0; }
-  const w=300, lv=(i)=>{ let x=0; for(let k=-w;k<w;k+=4) x+=e[i+k]; return x/(w/2); }; let best={sc:-1e9};
-  for(let b=Math.floor(n*.72);b<Math.floor(n*.9)&&b+w<n;b+=40){ const lb=lv(b); for(let a=Math.max(w,Math.floor(n*.12));a<Math.floor(n*.5);a++){
+  const w=300, lv=(i)=>{ let x=0; for(let k=-w;k<w;k+=4) x+=e[i+k]; return x/(w/2); }, near=(i,z)=>{ let x=0; for(let k=i;k<z;k+=2) x+=e[k]; return x/((z-i)/2); }; let best={sc:-1e9};
+  // songs fade away before their last second: fullTo is the last moment that is still about as loud as the rest
+  const usual=[...e].sort((p,q)=>p-q)[n>>1]; let full=n-1; while(full>50&&near(full-50,full)<usual-2.8) full--;
+  for(let b=Math.floor(n*.72);b<Math.floor(n*.9)&&b+w<n;b+=40){ const lb=lv(b), pb=Math.max(0,lb-near(b-60,b))*.1; for(let a=Math.max(w,Math.floor(n*.12));a<Math.floor(n*.5);a++){
       let xy=0,xx=1e-6,yy=1e-6; for(let k=-w;k<w;k+=3){ const p=on[a+k], q=on[b+k]; xy+=p*q; xx+=p*p; yy+=q*q; }
-      let sc=xy/Math.sqrt(xx*yy); if(sc>best.sc){ sc-=Math.abs(lv(a)-lb)*.12; if(sc>best.sc) best={sc,a:a*hop/sr,b:b*hop/sr}; } } }
-  const r={len,...best}; SONG_JOIN.set(buf,r); return r; }
+      let sc=xy/Math.sqrt(xx*yy); if(sc>best.sc){ const la=lv(a); sc-=Math.abs(la-lb)*.12+pb+Math.max(0,la-near(a,a+60))*.1; if(sc>best.sc) best={sc,a:a*hop/sr,b:b*hop/sr}; } } }
+  const r={len,fullTo:full*hop/sr,...best}; SONG_JOIN.set(buf,r); return r; }
 // the pieces of a song that cover a video of this length: t0-t1 on the video, off = where in the song the piece starts
-function songParts(buf,len,end){ if(len>=end) return [{t0:0,t1:end,off:0,xf:0}];
-  const out=[], j=len>30?songJoin(buf,len):null;
+function songParts(buf,len,end){ const out=[], j=len>30&&end>len*.8?songJoin(buf,len):null;
+  if(len>=end&&(!j||end<=j.fullTo+2.5||j.sc<-1e8)) return [{t0:0,t1:end,off:0,xf:0}];   // the video's own fade covers the last 2.5 s
   if(!j||j.sc<-1e8||j.b-j.a<8){ const xf=Math.min(.5,len/8); for(let t=0;t<end;t+=len-xf) out.push({t0:t,t1:t+len,off:0,xf:t?xf:0}); return out; }   // a very short loop just repeats
   const xf=.36; let t=0, off=0; while(t<end&&out.length<200){ const t1=t+(j.b-off)+xf/2; out.push({t0:t,t1:Math.min(t1,end),off,xf:out.length?xf:0}); if(t1>=end) break; t=t1-xf; off=j.a-xf/2; }
   return out; }
@@ -2836,6 +2838,7 @@ async function showAt(t){ const tok=++scrubTok; renderFrame(t,1/120); if(clipSeg
 
 /* ---------- preview transport ---------- */
 let playing=false, t0=0, raf=0, stopAudio=null, curT=2.2, busy=false;
+let restoring=false;   // the last session is still loading: a render now would mix the sample home with the real one, and its sound would stop early
 let making=0;   // AI clips are being made right now: nothing else may start, or the same shots would be made (and paid for) twice
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function syncTC(){ $("#tc").textContent=`${fmtT(curT)} / ${fmtT(TOTAL)}`; $("#scrub").max=TOTAL.toFixed(2); $("#scrub").value=curT; }
@@ -4252,7 +4255,7 @@ async function exportRealtime(onProg){
   rec.stop(); await done; pauseClips(); if(stopA) stopA(); vs.getTracks().forEach(t=>t.stop());
   return {blob:new Blob(chunks,{type:chunks[0]?.type||"video/"+ext}), ext, note:ext==="webm"?"webm":"", audioBlocked};
 }
-$("#render").onclick=()=>{ if(busy||building||making) return; renderVideo(); };
+$("#render").onclick=()=>{ if(busy||building||making||restoring) return; renderVideo(); };
 // If the graphics card stops drawing (it happens on some computers under load), frames come out black.
 // Check a few real shots first; if they're black, switch to the backup 2D renderer instead of exporting a black video.
 const probeCv=mk(24,24);
@@ -4418,7 +4421,7 @@ async function renderSetRun(fromPipeline){
   if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
   return ok;
 }
-$("#renderSet").onclick=()=>{ if(making) return; renderSetRun(false); };
+$("#renderSet").onclick=()=>{ if(making||restoring) return; renderSetRun(false); };
 const renderForTarget=fromPipeline=>S.o.target==="all"?renderSetRun(fromPipeline):renderVideo();
 $$("#targetSeg button").forEach(b=>b.onclick=()=>{ if(busy||building||making) return; if(playing) pause(); applyTarget(b.dataset.v); syncStyle(); build(); renderPhotos(); refresh(); persist(); });
 $("#styleSel").onchange=e=>{ if(busy||building||making){ e.target.value=S.o.tpl; return; } setTpl(e.target.value); };
@@ -4439,14 +4442,14 @@ async function remakeChanged(st){
   return r&&r.fail?`${r.fail} changed shot${r.fail>1?"s":""} couldn't be re-made and kept the shot you had: ${String(r.err||"").replace(/\s*(It|The photo) will stay as a still shot\.?/,"")}`:"";
 }
 $("#updateBtn").onclick=async ()=>{
-  if(busy||building||making) return; const st=$("#updateStatus"); st.className="status";
+  if(busy||building||making||restoring) return; const st=$("#updateStatus"); st.className="status";
   const note=await remakeChanged(st); st.textContent="Rendering your updated video\u2026";
   build(); const ok=await renderForTarget(false);
   st.className=ok&&!note?"status ok":"status warn"; st.textContent=(ok?"Updated. Your new video is ready at the top.":"The video couldn't render. See the message by the preview.")+(note?" "+note:"");
   if(ok) $("#heroResults").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("#renderBoth").onclick=async ()=>{
-  if(busy||building||making||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
+  if(busy||building||making||restoring||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
   const keep=S.o.fmt; let ok=true;
   try{
     for(const f of ["9:16","16:9"]){ RUN.i++; S.o.fmt=f; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; }
@@ -4890,7 +4893,8 @@ function fixOpener(){
   best.opener=true; build(); renderPhotos(); refresh();
 }
 // while clips are being made the buttons that start another run are off: a second press used to make every shot again, for double the credits
-function lockRuns(on){ making=Math.max(0,making+(on?1:-1)); ["#updateBtn","#go","#render","#renderBoth","#renderSet"].forEach(id=>{ const b=$(id); if(b) b.disabled=making>0||building&&id==="#go"; }); filmNote(); }
+function lockRuns(on){ making=Math.max(0,making+(on?1:-1)); ["#updateBtn","#go","#render","#renderBoth","#renderSet"].forEach(id=>{ const b=$(id); if(b) b.disabled=making>0||restoring||building&&id==="#go"; }); filmNote(); }
+function lockRestore(on){ restoring=on; lock(on); lockRuns(true); lockRuns(false); }
 async function makeClips(n,onProg,only){ lockRuns(true); try{ return await makeClipsRun(n,onProg,only); } finally{ lockRuns(false); } }
 async function makeClipsRun(n,onProg,only){
   if(IMPORT&&IMPORT.accounts){ if(!signedIn()) return {ok:0,fail:0,err:"",skipped:"signin"}; n=Math.min(n,credits()); if(n<=0) return {ok:0,fail:0,err:"",skipped:"credits"}; }
@@ -5062,7 +5066,7 @@ async function restoreSession(){
     if(sess.logo) await setLogo(sess.logo).catch(()=>{});
     if(sess.track&&sess.track.blob){ try{ S.track=await decodeTrack(sess.track.blob); S.trackBlob=sess.track.blob; S.trackName=sess.track.name||"track"; }catch(e){} }
     if(Array.isArray(sess.items)&&sess.items.length){
-      lock(true); st.className="status"; const out=[];
+      lockRestore(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
         try{ const live=Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[], kind=["ext","int","detail"].includes(it.kind)?it.kind:"int";
           // an AI motion shot comes back with the photo it was made from, so Fan / Fire / Water and Re-make still work on it
@@ -5072,10 +5076,10 @@ async function restoreSession(){
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
       else if(out.length){ S.photos=out; S.srcUrl=typeof sess.src==="string"?sess.src:""; /* "" = unknown listing: any link in the box asks before these shots are reused */ S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
       else st.textContent="";
-      lock(false);
+      lockRestore(false);
     }
     syncStyle();
-  }catch(e){ lock(false); }
+  }catch(e){ lockRestore(false); }
   finally{ sessionReady=true; }
 }
 window.addEventListener("storage",e=>{ if(e.key!==DRAFT_KEY) return; const n=$("#tabNotice"); n.hidden=false;
