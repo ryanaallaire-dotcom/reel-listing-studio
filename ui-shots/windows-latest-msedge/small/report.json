@@ -1,0 +1,524 @@
+{
+ "part": "small",
+ "os": "win32",
+ "steps": [
+  {
+   "t": "10s",
+   "name": "open",
+   "d": {
+    "b": "msedge",
+    "v": "159.0.4402.55",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "gpu": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  {
+   "t": "18s",
+   "name": "uploaded",
+   "d": {
+    "files": 10,
+    "note": "10 photos added. Nothing has started yet: tap × on the ones you don't want. Make my video uses 8 (the best 8 photos).",
+    "count": "AI motion uses 1 credit per photo, so up to 8 credits. About 0:41 long."
+   }
+  },
+  {
+   "t": "32s",
+   "name": "ready to make",
+   "d": {
+    "music": "",
+    "clip": "AI motion turns all 8 shots into real moving footage. Uses 8 of your unlimited AI credits and takes 2–5 minutes.",
+    "len": "AI motion uses 1 credit per photo, so up to 8 credits. About 0:32 long.",
+    "o": {
+     "target": "social",
+     "brand": "branded",
+     "brandEvery": false,
+     "pace": "auto",
+     "tpl": "walk",
+     "fmt": "9:16",
+     "dur": 1.6,
+     "stats": false,
+     "music": "score",
+     "libSong": "",
+     "price": true,
+     "accent": null,
+     "count": 8,
+     "enh": "natural",
+     "autoRender": true,
+     "grade": "",
+     "motion": "cine",
+     "fps": 30,
+     "bars": false,
+     "sfx": true,
+     "frame": "smart",
+     "v10": true,
+     "v11": true,
+     "clips": 99,
+     "hol": "",
+     "holGreet": "hh",
+     "v5": true,
+     "v6": true,
+     "v7": true,
+     "v8": true,
+     "v9": true
+    }
+   }
+  },
+  {
+   "t": "598s",
+   "name": "make finished",
+   "d": {
+    "took": 560,
+    "total": 27.321428571428566,
+    "segs": 9,
+    "photos": 8,
+    "ai": 8,
+    "depth": 0,
+    "glOK": true,
+    "go": "Done! Your branded 9:16 video for Reels, TikTok, Shorts and Stories is ready below.",
+    "exp": "Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories.",
+    "upd": "Re-renders with your changes. AI motion clips you already made are kept, except shots where you changed Fan, Fire or Water: those are made again (1 AI credit each).",
+    "act": "Your video is ready ✓ Scroll to “Your video is ready” to watch and save it.",
+    "pipe": "read:done:10 photos pick:done:8 of 10 fix:done:natural depth:done:8 shots ai:ai-only done:shot list clips:done:8 clips render:done:ready",
+    "rows": [
+     "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:27 · 36.3 MB"
+    ],
+    "seen": [
+     [
+      "40s",
+      "Touching up photos · 6/8…",
+      ""
+     ],
+     [
+      "44s",
+      "Adding 3D depth · 1/8…",
+      ""
+     ],
+     [
+      "54s",
+      "Making AI motion clips · 0/8… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "66s",
+      "Making AI motion clips · 0 of 8 done… Quality check: re-making “Room Number 6”",
+      ""
+     ],
+     [
+      "76s",
+      "Making AI motion clips · 1/8… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "86s",
+      "Making AI motion clips · 5 of 8 done… Quality check: re-making “Primary Suite & Bath”",
+      ""
+     ],
+     [
+      "91s",
+      "Making AI motion clips · 6/8… AI motion takes 2–5 minutes. You can keep this tab open and wait.",
+      ""
+     ],
+     [
+      "94s",
+      "Rendering your video · 0%… Keep this tab open until it finishes.",
+      "Mixing the score…"
+     ],
+     [
+      "105s",
+      "Rendering your video · 0%… Keep this tab open until it finishes.",
+      "Rendering frame 0 of 820…"
+     ],
+     [
+      "597s",
+      "Your video is ready ✓ Scroll to “Your video is ready” to watch and save it.",
+      "Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories."
+     ]
+    ]
+   }
+  },
+  {
+   "t": "599s",
+   "name": "a video came out",
+   "ok": true,
+   "d": [
+    "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:27 · 36.3 MB"
+   ]
+  },
+  {
+   "t": "599s",
+   "name": "clips asked for",
+   "d": {
+    "fal": 12,
+    "ai": 7,
+    "report": [
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        2.608842922278099
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": [
+        "fire"
+       ]
+      },
+      "name": "Room Number 5",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        1.9820800221726793
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": [
+        "fire"
+       ]
+      },
+      "name": "Room Number 6",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": {
+       "moving": false,
+       "scores": [
+        1.1597278554413124
+       ],
+       "items": [
+        "ceiling fan"
+       ],
+       "missing": []
+      },
+      "name": "Grand Foyer",
+      "status": "low",
+      "remade": true,
+      "locked": true,
+      "mustMove": true,
+      "opener": false
+     },
+     {
+      "check": null,
+      "name": "Primary Suite & Bath",
+      "status": "low",
+      "remade": true,
+      "locked": false,
+      "mustMove": false,
+      "opener": false
+     }
+    ]
+   }
+  },
+  {
+   "t": "613s",
+   "name": "sound in every video",
+   "ok": true,
+   "d": [
+    "aac 27.43s start 0.000000"
+   ]
+  },
+  {
+   "t": "1033s",
+   "name": "update finished",
+   "d": {
+    "took": 416,
+    "total": 24.64285714285714,
+    "segs": 8,
+    "photos": 7,
+    "ai": 7,
+    "depth": 0,
+    "glOK": true,
+    "go": "Done! Your branded 9:16 video for Reels, TikTok, Shorts and Stories is ready below.",
+    "exp": "Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories.",
+    "upd": "Updated. Your new video is ready at the top.",
+    "act": "Your video is ready ✓ Scroll to “Your video is ready” at the top to watch and save it.",
+    "pipe": "read:done:10 photos pick:done:8 of 10 fix:done:natural depth:done:8 shots ai:ai-only done:shot list clips:done:8 clips render:done:ready",
+    "rows": [
+     "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 0:24 · 32.0 MB"
+    ],
+    "seen": [
+     [
+      "618s",
+      "Rendering Phone 9:16, branded · 0%… Keep this tab open until it finishes.",
+      "Mixing the score…"
+     ],
+     [
+      "626s",
+      "Rendering Phone 9:16, branded · 0%… Keep this tab open until it finishes.",
+      "Rendering frame 0 of 740…"
+     ],
+     [
+      "1032s",
+      "Your video is ready ✓ Scroll to “Your video is ready” at the top to watch and save it.",
+      "Done: your branded 9:16 video for Reels, TikTok, Shorts and Stories."
+     ]
+    ]
+   }
+  },
+  {
+   "t": "1034s",
+   "name": "update cost",
+   "d": {
+    "newClips": 0
+   }
+  },
+  {
+   "t": "1037s",
+   "name": "page errors",
+   "d": 2
+  }
+ ],
+ "videos": [
+  {
+   "file": "first-1.mp4",
+   "mb": 36.3,
+   "dur": 27.43,
+   "v": "h264 1080x1920 820f 27.33s",
+   "a": "aac 27.43s start 0.000000",
+   "black": [],
+   "freeze": [],
+   "db": [
+    -14,
+    -14,
+    -12,
+    -7,
+    -10,
+    -13,
+    -13,
+    -13,
+    -14,
+    -13,
+    -15,
+    -12,
+    -15,
+    -12,
+    -15,
+    -12,
+    -14,
+    -8,
+    -8,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -11,
+    -9,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -12,
+    -10,
+    -13,
+    -15,
+    -13,
+    -19,
+    -18,
+    -31
+   ],
+   "quiet": [],
+   "name": "4210-test-harbor-drive-9x16.mp4",
+   "label": "first"
+  },
+  {
+   "file": "second-1.mp4",
+   "mb": 32,
+   "dur": 24.75,
+   "v": "h264 1080x1920 740f 24.67s",
+   "a": "aac 24.75s start 0.000000",
+   "black": [],
+   "freeze": [],
+   "db": [
+    -14,
+    -14,
+    -12,
+    -6,
+    -10,
+    -13,
+    -13,
+    -13,
+    -14,
+    -13,
+    -15,
+    -12,
+    -15,
+    -12,
+    -15,
+    -12,
+    -14,
+    -7,
+    -8,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -8,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -9,
+    -11,
+    -9,
+    -11,
+    -9,
+    -12,
+    -9,
+    -11,
+    -9,
+    -9,
+    -10,
+    -10,
+    -9,
+    -9,
+    -10,
+    -9,
+    -10,
+    -8,
+    -11,
+    -8,
+    -11,
+    -8,
+    -11,
+    -10,
+    -9,
+    -9,
+    -9,
+    -9,
+    -9,
+    -10,
+    -8,
+    -10,
+    -8,
+    -10,
+    -9,
+    -12,
+    -9,
+    -11,
+    -9,
+    -10,
+    -12,
+    -11,
+    -14,
+    -13,
+    -19,
+    -18,
+    -28
+   ],
+   "quiet": [],
+   "name": "4210-test-harbor-drive-9x16.mp4",
+   "label": "second"
+  }
+ ],
+ "errors": [
+  "warning Allow attribute will take precedence over 'allowfullscreen'.",
+  "warning Allow attribute will take precedence over 'allowfullscreen'."
+ ]
+}
