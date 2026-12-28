@@ -7,14 +7,15 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { part: [before-desktop, before-phone, desktop, phone, set, fail, business] }
+      matrix: { part: [live-both, live-fail, both, make, desktop, phone, set, fail, business] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm ci
       - run: npm i --no-save playwright@1.49.1
-      - if: startsWith(matrix.part, 'before')
+      - if: startsWith(matrix.part, 'live')
         run: git fetch --depth 1 origin main && git checkout FETCH_HEAD -- public/index.html
       - run: node test/ui-render.mjs
         env: { PART: "${{ matrix.part }}" }
