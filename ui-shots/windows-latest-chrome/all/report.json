@@ -1,0 +1,103 @@
+{
+ "part": "all",
+ "os": "win32",
+ "steps": [
+  {
+   "t": "14s",
+   "name": "open",
+   "d": {
+    "b": "chrome",
+    "v": "159.0.8154.59",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  {
+   "t": "18s",
+   "name": "uploaded",
+   "d": {
+    "files": 42,
+    "note": "42 photos added. Nothing has started yet: tap × on the ones you don't want. Make my video uses 40 (the best 40 photos).",
+    "count": "AI motion uses 1 credit per photo, so up to 40 credits (about 3.3 standard videos' worth). About 2:54 long."
+   }
+  },
+  {
+   "t": "39s",
+   "name": "ready to make",
+   "d": {
+    "music": "track.mp3",
+    "clip": "AI motion turns all 40 shots into real moving footage. Uses 40 of your unlimited AI credits and takes 8–15 minutes.",
+    "len": "AI motion uses 1 credit per photo, so up to 40 credits (about 3.3 standard videos' worth). About 3:28 long. Reels and Shorts take up to 3 minutes, so a video this long uses a quicker pace to fit.",
+    "o": {
+     "target": "all",
+     "brand": "branded",
+     "brandEvery": false,
+     "pace": "auto",
+     "tpl": "bold",
+     "fmt": "9:16",
+     "dur": 2,
+     "stats": false,
+     "music": "track",
+     "libSong": "",
+     "price": true,
+     "accent": null,
+     "count": 40,
+     "enh": "natural",
+     "autoRender": true,
+     "grade": "",
+     "motion": "cine",
+     "fps": 30,
+     "bars": false,
+     "sfx": true,
+     "frame": "smart",
+     "v10": true,
+     "v11": true,
+     "clips": 99,
+     "hol": "",
+     "holGreet": "hh",
+     "v5": true,
+     "v6": true,
+     "v7": true,
+     "v8": true,
+     "v9": true
+    }
+   }
+  },
+  {
+   "t": "7246s",
+   "name": "make: gave up waiting",
+   "d": {
+    "total": 176,
+    "segs": 39,
+    "photos": 38,
+    "ai": 38,
+    "depth": 0,
+    "glOK": true,
+    "go": "",
+    "exp": "Rendering frame 4170 of 5280…",
+    "upd": "Re-renders with your changes. AI motion clips you already made are kept, except shots where you changed Fan, Fire or Water: those are made again (1 AI credit each).",
+    "act": "Rendering your video · 2 of 3… Keep this tab open until it finishes.",
+    "pipe": "read:done:42 photos pick:done:38 of 42 fix:done:natural depth:done:38 shots ai:ai-only done:shot list clips:done:38 clips render:on:2 of 3",
+    "rows": [
+     "Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 1080×1920 · 30 fps · 2:56 · 144.7 MB"
+    ]
+   }
+  },
+  {
+   "t": "7256s",
+   "name": "run finished",
+   "ok": false,
+   "d": "Error: stuck in make\n    at settle (file:///D:/a/reel-listing-studio/reel-listing-studio/test/full/run.mjs:32:110)\n    at async file:///D:/a/reel-listing-studio/reel-listing-studio/test/full/run.mjs:55:79"
+  },
+  {
+   "t": "7275s",
+   "name": "page errors",
+   "d": 2
+  }
+ ],
+ "videos": [],
+ "errors": [
+  "warning Allow attribute will take precedence over 'allowfullscreen'.",
+  "warning Allow attribute will take precedence over 'allowfullscreen'."
+ ]
+}
