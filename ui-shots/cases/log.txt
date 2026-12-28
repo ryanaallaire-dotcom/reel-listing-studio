@@ -1,0 +1,32 @@
+Reel Listing Studio on http://localhost:22903  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+AI error 529 claude-sonnet-5-5 Overloaded
+check 78s REPORT ["Room Number 3: unsure (fan/fire)","Room Number 2: unsure (fan/fire)","Room Number 6: unsure (fan/fire)","Room Number 5: unsure (fan/fire)","Room Number 8: unsure (fan/fire)","Room Number 1: low","Room Number 4: ok","Room Number 7: low"]
+check 78s clips bought 10
+check 78s text AI motion: 1 of 8 shots look right
+!
+Room Number 3: made, but the fan/fire/water couldn’t be checked, so watch this one
+!
+Room Number 2: made, but the fan/fire/water couldn’t be checked, so watch this one
+!
+Room Number 6: made, but the fan/fire/water couldn’t be checked, so watch this one
+!
+Room Number 5: made, but the fan/fire/water couldn’t be checked, so watch this one
+!
+Room Number 8: made, but the fan/fire/water couldn’t be checked, so watch this one
+!
+Room Number 1: barely moves, even after a re-make
+✓
+Room Number 4: moving — moved to the opening shot
+!
+Room Number 7: barely moves, even after a re-make
+Re-make 2 shots and update the video
+Uses 2 AI credits.
