@@ -1,0 +1,15 @@
+// A real background tab: Chrome driven directly, no test driver keeping the tab "visible". The sample home is rendered.
+import { spawn } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { startSite, falMock, aiMock, sleep } from "./lib.mjs";
+const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = process.env.SITE_ROOT || path.join(HERE, "..", ".."), port = 24000; await falMock(port + 1); await aiMock(port + 2); const srv = await startSite(ROOT, port, port + 1, port + 2);
+const ch = spawn("google-chrome", ["--remote-debugging-port=9555", "--no-first-run", "--no-default-browser-check", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), "ch-"))}`, `http://127.0.0.1:${port}/studio`], { stdio: "ignore" });
+let v; for (let i = 0; i < 60 && !v; i++) { await sleep(500); v = await fetch("http://127.0.0.1:9555/json").then(r => r.json()).catch(() => null); }
+const t = v.find(x => x.type === "page"), ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let n = 0; const wait = {}; ws.onmessage = m => { const j = JSON.parse(m.data); if (wait[j.id]) wait[j.id](j.result); };
+const ev = e => new Promise(r => { const id = ++n; wait[id] = x => r(x.result?.value ?? x); ws.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression: e, returnByValue: true, awaitPromise: true, userGesture: true } })); });
+for (let i = 0; i < 120 && await ev("!!window.__LR && !document.body.classList.contains('booting')") !== true; i++) await sleep(500); await sleep(3000);
+await ev("(()=>{const F=__LR.FMT; for(const k in F) F[k]=F[k].map(x=>x/4); __LR.S.o.music='off'; __LR.S.o.pace='relaxed'; __LR.build(); document.querySelector('#render').click(); return 1})()");
+const frame = async () => +(/frame (\d+)/.exec(await ev("document.querySelector('#expStatus').textContent")) || (/warn/.test(await ev("document.querySelector('#expStatus').className")) ? [0, await ev("window.__f||0")] : [0, -1]))[1];
+const bar = () => ev("parseFloat(document.querySelector('#barFill').style.width)||0"), T = await ev("__LR.TOTAL");
+await sleep(8000); const f0 = await bar(); await sleep(8000); const f1 = await bar(); const vis0 = await ev("document.visibilityState");
+await fetch("http://127.0.0.1:9555/json/new?about:blank", { method: "PUT" }); await sleep(3000); const vis = await ev("document.visibilityState"), g0 = await bar(); await sleep(20000); const g1 = await bar(); let done = 0, t0 = Date.now(); for (; Date.now() - t0 < 200e3;) { if (await ev("document.querySelector('#render').disabled") === false) { done = Date.now() - t0; break; } await sleep(1000); }
+console.log("HIDDEN", JSON.stringify({ total: T, front: vis0, percentPerSecInFront: +((f1 - f0) / 8).toFixed(2), behind: vis, percentPerSecBehind: +((g1 - g0) / 20).toFixed(2), at: [f0, f1, g0, g1], finishedAfter: done, msg: await ev("document.querySelector('#expStatus').textContent") }));
+ch.kill(); srv.kill(); process.exit(0);
