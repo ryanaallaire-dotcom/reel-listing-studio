@@ -225,8 +225,22 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
 .bar{height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .2s linear}
 .renders{display:flex;flex-direction:column;gap:14px}
-.renders-empty{display:flex;gap:12px;align-items:center;padding:14px;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px}
-.renders-empty svg{width:32px;height:32px;flex:none;color:var(--accent)}
+.renders:empty{display:none}
+/* the render notice at the top of Final film: red warning until a video is made, and while it renders; green with the save buttons after */
+.film-note{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:13px 14px;font-size:15px;line-height:1.45;color:var(--fg)}
+.film-note>svg{width:26px;height:26px;flex:none}
+.film-note>div{flex:1;min-width:0}
+.film-note strong{display:block;font-size:16.5px;font-weight:750;line-height:1.3}
+.film-note p{margin:4px 0 0}
+.film-note.warn{border:2px solid #ff5449;background:#4a1519}
+.film-note.warn strong{color:#ffc9c4} .film-note.warn>svg{color:#ff7a70}
+.film-note.done{border:2px solid var(--ok);background:var(--ok-bg)}
+.film-note.done strong,.film-note.done>svg{color:var(--ok)}
+.film-note.idle{border:1.5px dashed var(--line);color:var(--muted);font-size:14px}
+.film-note.idle>svg{color:var(--accent)}
+.film-note.idle p{margin:0}
+.film-note .res-item:first-child{border-top:0;padding-bottom:0}
+.film-note .res-item b{font-size:14px}
 .render-item{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .render-item video{width:100%;max-height:420px;border-radius:10px;background:#000}
 .render-item b{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
@@ -999,6 +1013,9 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
         <strong>Final film</strong>
         <span class="row" style="gap:8px"><button class="btn" id="renderBoth" title="Makes a 9:16 phone version and a 16:9 YouTube version">Render both</button><button class="btn primary" id="render">Render video</button></span>
       </div>
+      <div class="film-note idle" id="filmNote"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="filmIcon"/></svg><div><div role="status" id="filmText"></div><div id="filmSaves" hidden></div></div></div>
+      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+      <p class="status" id="expStatus" aria-live="polite"></p>
       <div class="seg" role="group" aria-label="Video shape" id="fmtSeg2">
         <button data-v="9:16">Phone · 9:16</button><button data-v="16:9">Computer · 16:9</button><button data-v="4:5">Feed · 4:5</button><button data-v="1:1">Square</button>
       </div>
@@ -1010,9 +1027,8 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
       <p class="small" id="brandHint"></p>
       <button class="btn" id="renderSet" style="margin-top:8px" title="Branded 9:16 for social, branded 16:9 for YouTube, unbranded 16:9 for the MLS">Render full set (social + YouTube + MLS)</button>
       <p class="small" id="lenNote" hidden></p>
-      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
-      <p class="status" id="expStatus" aria-live="polite">Renders frame by frame on your graphics card into a high-bitrate MP4.</p>
-      <div class="renders" id="renders"><div class="renders-empty"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="4"/><path d="M14 12.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg><span>Your finished videos will show up here, ready to save and post.</span></div></div>
+      <p class="small">Renders frame by frame on your graphics card into a high-bitrate MP4.</p>
+      <div class="renders" id="renders"></div>
     </div>
 
     <div class="export ai-only">
@@ -2769,7 +2785,7 @@ const audioOn=()=>S.o.music==="score"||libFallback||(S.o.music==="lib"&&S.lib&&S
 
 /* ---------- editor lock ---------- */
 let lockCount=0;
-function lock(on){ lockCount=Math.max(0,lockCount+(on?1:-1)); const l=lockCount>0; document.body.classList.toggle("locked",l); $$(".lockable").forEach(el=>{ el.inert=l; }); }
+function lock(on){ lockCount=Math.max(0,lockCount+(on?1:-1)); const l=lockCount>0; document.body.classList.toggle("locked",l); $$(".lockable").forEach(el=>{ el.inert=l; }); filmNote(); }
 
 /* ---------- clip sync ---------- */
 function visibleSegs(t){
@@ -2811,6 +2827,7 @@ $("#scrub").oninput=e=>{ if(playing) pause(); curT=+e.target.value; showAt(curT)
 
 /* ---------- photos UI ---------- */
 function renderPhotos(){
+  filmNote();
   const box=$("#photos"); box.innerHTML="";
   const q=!building&&queuedFiles().length>0, sec=$("#h-photos").closest("section");
   sec.classList.toggle("queued-mode",q); $("#queuedNote").hidden=!q; $("#shotsHint").hidden=q;
@@ -4227,7 +4244,7 @@ async function renderVideo(){
   if(busy) return false;
   if(glLooksBroken()){ fallbackTo2D(); activity("Switched to backup rendering","Your graphics card stopped drawing frames, so this render uses a simpler method. It still works.","warn"); }
   if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo before rendering."; return false; }
-  pause(); busy=true; lock(true); renderScale=1; $("#render").disabled=true; $("#renderBoth").disabled=true; $("#play").disabled=true; $("#bar").hidden=false; $("#barFill").style.width="0%";
+  pause(); busy=true; filmFail=false; lock(true); renderScale=1; $("#render").disabled=true; $("#renderBoth").disabled=true; $("#play").disabled=true; $("#bar").hidden=false; $("#barFill").style.width="0%";
   const st=$("#expStatus"); st.className="status"; st.textContent="Preparing…";
   try{ await document.fonts.ready; }catch(e){}
   const onProg=(f,msg)=>{ $("#barFill").style.width=(f*100).toFixed(1)+"%"; if(msg) st.textContent=msg; if(renderProgress) renderProgress(f);
@@ -4243,8 +4260,8 @@ async function renderVideo(){
     if(res) break; }
   const usedScore=libFallback; libFallback=false;
   busy=false; renderScale=PREVIEW_SCALE; lock(false); $("#render").disabled=false; $("#renderBoth").disabled=bothRunning; $("#play").disabled=false; $("#bar").hidden=true;
-  if(!res){ st.className="status bad"; st.textContent="This browser can't export video"+(why?` (${why.slice(0,80)})`:"")+". Use current Chrome or Edge on a computer, and keep the tab in front."; refresh(); return false; }
-  if(!res.blob||res.blob.size<1000){ st.className="status bad"; st.textContent="The export came out empty. Keep this tab in front while it renders and try again."; refresh(); return false; }
+  if(!res){ st.className="status bad"; filmFail=true; filmNote(); st.textContent="This browser can't export video"+(why?` (${why.slice(0,80)})`:"")+". Use current Chrome or Edge on a computer, and keep the tab in front."; refresh(); return false; }
+  if(!res.blob||res.blob.size<1000){ st.className="status bad"; filmFail=true; filmNote(); st.textContent="The export came out empty. Keep this tab in front while it renders and try again."; refresh(); return false; }
   lastBlob=res.blob; lastExt=res.ext;
   if(!building&&!bothRunning) activity("Your video is ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save it.","done");
   addRender(S.o.fmt+(mls()?"|mls":""),res,`${res.ext.toUpperCase()} · ${W}×${H} · ${S.o.fps} fps · ${fmtT(TOTAL)} · ${(res.blob.size/1048576).toFixed(1)} MB`);
@@ -4274,18 +4291,38 @@ function doneText(){
 const slugFor=fmt=>((S.d.address||S.d.headline||"listing").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"listing")+"-"+fmt.replace(":","x").replace("|mls","-mls-unbranded");
 const FMT_NAME={"9:16":"Phone · 9:16 (Reels, TikTok, Shorts)","16:9":"Computer · 16:9 (YouTube, MLS)","4:5":"Feed · 4:5","1:1":"Square · 1:1"};
 const RENDERS=new Map();
+/* the notice at the top of Final film. No save button exists until a video is rendered, so say that first, in red. */
+const FILM_ICON={warn:"M16 4.5 29 27.5H3zM16 13v6.5M16 23.6v.1",done:"M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25zM10.5 16.5l4 4 7.5-8.5",idle:"M8 7h16a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4zM14 12.5v7l6-3.5z"};
+let filmFail=false;   // the last render didn't finish
+function filmNote(){
+  const box=$("#filmNote"); if(!box) return;
+  const n=[...RENDERS.values()].filter(r=>!r.old).length, many=n>1, own=S.photos.some(p=>!p.sample);   // old = made before "Start a new listing"
+  const st=busy||building||bothRunning?"busy":filmFail?"fail":n?"done":own?"todo":"idle";
+  const key=st+n; if(box.dataset.st===key) return; box.dataset.st=key;
+  const [kind,head,body]={
+    idle:["idle","","Your finished videos will show up here, ready to save and post."],
+    todo:["warn","Warning: no video to download yet","Press <b>Render video</b> to make it, and keep this tab open until it finishes. Your <b>Save video</b> button then shows up right here."],
+    busy:["warn","Warning: keep this tab open and in front","Your video is being made in this tab, so closing or refreshing it stops the video. Your <b>Save video</b> button shows up right here when it\u2019s done."],
+    fail:["warn","Warning: the video didn\u2019t finish","See the message below, then press <b>Render video</b> again."+(n?" What finished before is still here to save.":"")],
+    done:["done",many?"Your videos are ready to save":"Your video is ready to save",`Save ${many?"them":"it"} before you close or refresh this page, or you\u2019ll have to render again.`]}[st];
+  box.className="film-note "+kind; $("#filmIcon").setAttribute("d",FILM_ICON[kind]);
+  $("#filmText").innerHTML=(head?`<strong>${head}</strong>`:"")+`<p>${body}</p>`;
+  $("#filmSaves").hidden=!n||(st!=="done"&&st!=="fail");
+}
 function addRender(fmt,res,meta){
   const old=RENDERS.get(fmt); if(old) URL.revokeObjectURL(old.url);
   RENDERS.delete(fmt); RENDERS.set(fmt,{blob:res.blob,ext:res.ext,meta,url:URL.createObjectURL(res.blob)});
   const box=$("#renders"); box.innerHTML="";
-  const hr=$("#heroRenders"); if(hr){ hr.innerHTML=""; $("#heroResults").hidden=!RENDERS.size;
-    [...RENDERS.entries()].reverse().forEach(([f,r])=>{ const [ff,bb]=f.split("|"); const el=document.createElement("div"); el.className="res-item";
+  $("#heroResults").hidden=!RENDERS.size;
+  [$("#heroRenders"),$("#filmSaves")].forEach((hr,i)=>{ hr.innerHTML="";   // the same save buttons at the top of the page and in the Final film notice
+    [...RENDERS.entries()].reverse().filter(([,r])=>!i||!r.old).forEach(([f,r])=>{ const [ff,bb]=f.split("|"); const el=document.createElement("div"); el.className="res-item";
       el.innerHTML=`<div><b></b><div class="small"></div></div><span class="row" style="gap:8px"><button class="btn">Watch</button><button class="btn primary">Save video</button></span>`;
       el.querySelector("b").textContent=(FMT_NAME[ff]||ff)+(bb==="mls"?" \u00b7 Unbranded (MLS)":" \u00b7 Branded"); el.querySelector(".small").textContent=r.meta;
       const [watch,save]=el.querySelectorAll("button"); save.hidden=!canSave();
       watch.onclick=()=>{ const v=[...$$("#renders video")].find(x=>x.src===r.url); if(v){ v.scrollIntoView({behavior:"smooth",block:"center"}); try{ v.play(); }catch(e){} } };
       save.onclick=async ()=>{ try{ await saveFile(`${slugFor(f)}.${r.ext}`,r.blob); save.textContent="Saved \u2713"; }catch(e){ if(e.code!=="declined") save.textContent="Couldn't save"; } };
-      hr.appendChild(el); }); }
+      hr.appendChild(el); }); });
+  filmNote();
   [...RENDERS.entries()].reverse().forEach(([f,r])=>{
     const el=document.createElement("div"); el.className="render-item";
     el.innerHTML=`<b></b><video controls playsinline></video><div class="row"><button class="btn primary">Save video</button><span class="small"></span></div>`;
@@ -4942,7 +4979,7 @@ $("#newListing").onclick=()=>startNewListing(false);
 async function startNewListing(keepUrl){
   if(building||busy) return; if(playing) pause();
   const url=keepUrl?($("#url").value||"").trim():"";
-  PENDING=[]; USER_ORDER=false; S.raw=[]; S.left=[]; S.srcUrl=undefined; S.prevVisit=false;
+  PENDING=[]; USER_ORDER=false; filmFail=false; RENDERS.forEach(r=>{ r.old=true; }); $("#expStatus").className="status"; $("#expStatus").textContent=""; S.raw=[]; S.left=[]; S.srcUrl=undefined; S.prevVisit=false;
   resetProperty(); S.d.url=url; S.d.web=""; $("#paste").value="";
   S.photos=await makeSampleShots();
   fillFields(); urlChanged(); persist(); updatePending(); build(); renderPhotos(); renderLeft(); curT=Math.min(2.2,TOTAL||2.2); refresh(); saveSession(); hideLastNote();
