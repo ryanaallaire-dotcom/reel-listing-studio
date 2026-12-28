@@ -1136,6 +1136,18 @@ sp.kill(); ppmock.close();
   await stop(sl); for (const x of ["", "-wal", "-shm"]) fs.rmSync(ldb + x, { force: true });
 }
 
+// ---- Studio page: fixes from the full-length test of Dec 28 ----
+{ const ixf = fs.readFileSync(path.join(DIR, "..", "public", "index.html"), "utf8");
+  const cut = (from, to) => { const i = ixf.indexOf(from), j = ixf.indexOf(to, i + 1); return i < 0 || j < 0 ? `throw new Error("missing: ${from.slice(0, 30)}")` : ixf.slice(i, j); };
+  const ev = (names, src, ret) => { try { return new Function(...names, `${src}\nreturn ${ret};`); } catch (e) { return () => { throw e; }; } };
+  const tryIt = async f => { try { return await f(); } catch (e) { return { err: e.message }; } };
+
+  // [tab] a tab in the background: timers slow to one a minute, messages don't
+  const br = await tryIt(async () => { const st = Date.now(); let slow = 0; const b = ev(["document", "yieldUI", "MessageChannel"], cut("const breathe=", "\n"), "breathe")({ hidden: true }, () => { slow++; return Promise.resolve(); }, MessageChannel); for (let i = 0; i < 200; i++) await b(); return { ms: Date.now() - st, slow }; });
+  check("Studio: a render keeps going without timers when its tab is in the background", !br.err && br.slow === 0 && br.ms < 2000 && /await breathe\(\); \}/.test(ixf), JSON.stringify(br));
+
+}
+
 fixture.close(); mock.close(); aimock.close(); falmock.close();
 console.log(results.join("\n"));
 console.log(`\n${results.filter(r => r.startsWith("PASS")).length}/${results.length} passed`);
