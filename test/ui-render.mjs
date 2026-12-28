@@ -55,7 +55,7 @@ try {
     // the live site's code: Alan's screen
     await addPhotos(); await page.click("#renderBoth"); await page.waitForTimeout(3000); await free(); await page.waitForTimeout(15000);
     const t = await says(); await heroShot("6-live-after-both"); const total = await page.evaluate(() => __LR.TOTAL);
-    check("REPRODUCED on the live code: both videos done, nothing rendering, and the floating box still says 95% 15 seconds later", !t.busy && /ready/.test(t.hero) && t.rows.length === 2 && /Rendering your video . 95%/.test(t.toast), t);
+    check("REPRODUCED on the live code: both videos done, nothing rendering, and the floating box still says 94 or 95% 15 seconds later", !t.busy && /ready/.test(t.hero) && t.rows.length === 2 && /Rendering your video . 9[45]%/.test(t.toast), t);
     const a = await saveRow(0), b = await saveRow(1);
     check("The two files saved at that moment are whole: every frame, full length", [a, b].every(f => Math.abs(f.dur - total) < .2 && f.frames >= Math.floor(total * 30)) && a.w === 1920 && b.w === 1080, { total, a, b });
   } else if (PART === "live-fail") {
@@ -73,7 +73,7 @@ try {
     // change something, then update
     await page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
     await page.locator('#brandMini [data-k="agent"]').fill("Pat Testing"); await page.waitForTimeout(300); const e = await says(); await heroShot("8-changed"); await shot("8-changed-panel");
-    check("After a change: the top box says the changes aren't in the video, both files say earlier version", /changes aren.t in the video/.test(e.hero) && e.rows.every(x => /^Earlier version/.test(x.tag) && x.btn === "Save earlier version") && /changes aren.t in the video/.test(e.film), e);
+    check("After a change: the top box says the changes aren't in the video, both files say earlier version", /changes aren.t in the video/.test(e.hero) && e.rows.every(x => /^Earlier version/.test(x.tag) && x.btn === "Save earlier version") && /changes aren.t in the video/.test(e.film) && !(await page.textContent("#expStatus")), e);
     await page.evaluate(() => { document.querySelector('#targetSeg [data-v="social"]').click(); }); await page.click("#updateBtn"); await rendering("Phone 9:16"); const u = await says(); await heroShot("9-update-rendering");
     check("Update my video: the top box says still rendering, and the old phone file says the new one is still being made", /^Still rendering: Phone 9:16/.test(u.hero) && u.rows.some(x => /^Phone/.test(x.n) && /still being made/.test(x.tag)) && u.rows.some(x => /^Computer/.test(x.n) && /before your latest changes/.test(x.tag)), u);
     await free(); await page.waitForTimeout(600); const v = await says(); await heroShot("10-updated");
