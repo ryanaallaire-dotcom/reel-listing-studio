@@ -264,7 +264,7 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
   .hero h2{font-size:24px}
 }
 /* account + plans */
-.acct{display:flex;align-items:center;gap:10px;margin-left:auto}
+.acct{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-left:auto}   /* wraps on a phone: one long row made the whole page slide sideways */
 .credit-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .credit-pill b{color:var(--gold);font-variant-numeric:tabular-nums}
 .credit-pill:hover{border-color:var(--accent)}

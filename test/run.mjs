@@ -1176,6 +1176,8 @@ sp.kill(); ppmock.close();
     const long = P(buf, len, 167), short = P(buf, len, 60), tiny = P(buf, 10, 35); const jump = long[0].t1 - (long[1].off + long[0].xf) , beat = ((long[0].t1 - .36 - long[1].off) % 4 + 4) % 4; return { long, short, tiny, beat: Math.min(beat, 4 - beat) }; });
   check("Studio: a video longer than its song carries on from the middle of the song on the beat, never from the opening or through the ending", !song.err && song.long.length >= 2 && song.long[0].t1 < 90 && song.long.slice(1).every(q => q.off > 8 && q.off < 50) && song.beat < .03 && song.long.at(-1).t1 === 167 && Math.abs(song.long[0].t1 - song.long[1].t0 - .36) < 1e-6, JSON.stringify(song));
   check("Studio: a song longer than the video plays straight through, and a very short track repeats", !song.err && song.short.length === 1 && song.short[0].off === 0 && song.short[0].t1 === 60 && song.tiny.length >= 4 && song.tiny.at(-1).t1 >= 35, JSON.stringify(song.short));
+  // [phone] the signed-in buttons in one long row were wider than a phone
+  check("Studio: the account buttons wrap on a phone instead of making the page wider than the screen", /\.acct\{[^}]*flex-wrap:wrap/.test(ixf));
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();
