@@ -1154,6 +1154,12 @@ sp.kill(); ppmock.close();
     let worst = 0; for (let i = 0; i < out.length; i++) worst = Math.max(worst, Math.abs(out.c[1][i] - Math.sin(i / 48000 * 9))); return { n: calls.length, len: out.length / 48000, worst }; });
   check("Studio: the score of a long video is mixed in pieces with no gap, jump or missing end", !mix.err && mix.n === 3 && Math.abs(mix.len - 47.4) < .001 && mix.worst < .01, JSON.stringify(mix));
 
+  // [song] a song shorter than the video used to end and start over from the top
+  const song = await tryIt(async () => { const sr = 48000, len = 100, d = new Float32Array(sr * len); for (let i = 0; i < d.length; i++) { const t = i / sr, bt = t % .5, bar = Math.floor(t * 2) % 8; d[i] = (t < 8 ? t / 8 : t > 90 ? (100 - t) / 10 : 1) * (bar === 0 ? .9 : bar % 2 ? .3 : .5) * Math.exp(-bt * 9) * Math.sin(2 * Math.PI * 110 * t); }
+    const buf = { sampleRate: sr, duration: len, getChannelData: () => d }, P = ev([], cut("const SONG_JOIN=", "\nfunction buildAudio("), "songParts")();
+    const long = P(buf, len, 167), short = P(buf, len, 60), tiny = P(buf, 10, 35); const jump = long[0].t1 - (long[1].off + long[0].xf) , beat = ((long[0].t1 - .36 - long[1].off) % 4 + 4) % 4; return { long, short, tiny, beat: Math.min(beat, 4 - beat) }; });
+  check("Studio: a video longer than its song carries on from the middle of the song on the beat, never from the opening or through the ending", !song.err && song.long.length >= 2 && song.long[0].t1 < 90 && song.long.slice(1).every(q => q.off > 8 && q.off < 50) && song.beat < .03 && song.long.at(-1).t1 === 167 && Math.abs(song.long[0].t1 - song.long[1].t0 - .36) < 1e-6, JSON.stringify(song));
+  check("Studio: a song longer than the video plays straight through, and a very short track repeats", !song.err && song.short.length === 1 && song.short[0].off === 0 && song.short[0].t1 === 60 && song.tiny.length >= 4 && song.tiny.at(-1).t1 >= 35, JSON.stringify(song.short));
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();

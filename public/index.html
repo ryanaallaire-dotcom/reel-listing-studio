@@ -2668,6 +2668,22 @@ function fxFor(ac){
   const nb=ac.createBuffer(1,sr*2,sr), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
   f={ir,noise:nb}; FXC.set(ac,f); return f;
 }
+const SONG_JOIN=new WeakMap();
+// where a song can jump back so the beat carries on: the pair of moments, one late and one early, whose rhythm and loudness match best
+function songJoin(buf,len){ const c=SONG_JOIN.get(buf); if(c&&c.len===len) return c;
+  const sr=buf.sampleRate, hop=Math.round(sr*.01), n=Math.floor(len*sr/hop), d=buf.getChannelData(0), e=new Float32Array(n), on=new Float32Array(n);
+  for(let i=0;i<n;i++){ let x=0; for(let k=i*hop,z=k+hop;k<z;k+=2) x+=d[k]*d[k]; e[i]=Math.log(1e-5+x/hop*2); on[i]=i?Math.max(0,e[i]-e[i-1]):0; }
+  const w=300, lv=(i)=>{ let x=0; for(let k=-w;k<w;k+=4) x+=e[i+k]; return x/(w/2); }; let best={sc:-1e9};
+  for(let b=Math.floor(n*.72);b<Math.floor(n*.9)&&b+w<n;b+=40){ const lb=lv(b); for(let a=Math.max(w,Math.floor(n*.12));a<Math.floor(n*.5);a++){
+      let xy=0,xx=1e-6,yy=1e-6; for(let k=-w;k<w;k+=3){ const p=on[a+k], q=on[b+k]; xy+=p*q; xx+=p*p; yy+=q*q; }
+      let sc=xy/Math.sqrt(xx*yy); if(sc>best.sc){ sc-=Math.abs(lv(a)-lb)*.12; if(sc>best.sc) best={sc,a:a*hop/sr,b:b*hop/sr}; } } }
+  const r={len,...best}; SONG_JOIN.set(buf,r); return r; }
+// the pieces of a song that cover a video of this length: t0-t1 on the video, off = where in the song the piece starts
+function songParts(buf,len,end){ if(len>=end) return [{t0:0,t1:end,off:0,xf:0}];
+  const out=[], j=len>30?songJoin(buf,len):null;
+  if(!j||j.sc<-1e8||j.b-j.a<8){ const xf=Math.min(.5,len/8); for(let t=0;t<end;t+=len-xf) out.push({t0:t,t1:t+len,off:0,xf:t?xf:0}); return out; }   // a very short loop just repeats
+  const xf=.36; let t=0, off=0; while(t<end&&out.length<200){ const t1=t+(j.b-off)+xf/2; out.push({t0:t,t1:Math.min(t1,end),off,xf:out.length?xf:0}); if(t1>=end) break; t=t1-xf; off=j.a-xf/2; }
+  return out; }
 function buildAudio(ac,dest,fromT,offline,toT){   // toT: only what sounds before this moment (the mix is made in pieces)
   const fx=fxFor(ac), now=offline?0:ac.currentTime+.08, at=x=>now+(x-fromT), end=TOTAL, upTo=toT?Math.min(end,toT):end;
   const live=x=>x>=fromT-.005&&x<upTo;
@@ -2727,17 +2743,18 @@ function buildAudio(ac,dest,fromT,offline,toT){   // toT: only what sounds befor
     n.connect(hp); hp.connect(g); route(g,.7,.5); };
 
   const drop=SEGS[1]?SEGS[1].start:end;
+  // a song under the whole video: once through, and when the video is longer, back to a matching spot in the middle of the song
+  // (never to its opening, and never through its ending, which sounded like the music stopped and started over)
+  const playSong=(buf,v,len)=>{ const T=x=>Math.max(now,at(x)), parts=songParts(buf,len,end);
+    parts.forEach((q,k)=>{ const nx=parts[k+1], xo=nx?nx.xf:0; if(q.t1<=fromT||q.t0>=upTo) return; const st=Math.max(fromT,q.t0), src=ac.createBufferSource(), g=ac.createGain(); src.buffer=buf; src.connect(g); g.connect(master);
+      const lin=(a,b,f)=>{ const c=new Float32Array(33); for(let i=0;i<33;i++) c[i]=v*Math.max(.0001,f(i/32)); if(T(b)>T(a)+.005&&st<=a) g.gain.setValueCurveAtTime(c,T(a),T(b)-T(a)-.001); };
+      g.gain.value=0; if(k&&st<q.t0+q.xf) lin(q.t0,q.t0+q.xf,x=>Math.sin(x*Math.PI/2)); else g.gain.setValueAtTime(v,T(st));
+      if(xo) lin(q.t1-xo,q.t1,x=>Math.cos(x*Math.PI/2));
+      src.start(T(st),q.off+st-q.t0); src.stop(T(Math.min(q.t1,end))+(q.t1>=end?.1:0)); nodes.push(src); }); };
   if(S.o.music==="lib" && S.lib && S.libId===S.o.libSong){
-    // library song: copies laid end to end with a 3 s crossfade, so any video length is covered; the master fade ends it
-    const buf=S.lib, L=Math.max(.5,buf.duration-.6), xf=Math.min(3,L/4), step=L-xf, v=.85, T=x=>Math.max(now,at(x));
-    for(let k=0;k*step<end;k++){ const s0=k*step, e0=s0+L; if(e0<=fromT) continue;
-      const st=Math.max(fromT,s0), src=ac.createBufferSource(), g=ac.createGain(); src.buffer=buf; src.connect(g); g.connect(master);
-      if(k>0&&st<s0+xf){ g.gain.setValueAtTime(v*Math.max(.001,(st-s0)/xf),T(st)); g.gain.linearRampToValueAtTime(v,T(s0+xf)); } else g.gain.setValueAtTime(v,T(st));
-      if((k+1)*step<end&&e0-xf>st){ g.gain.setValueAtTime(v,T(e0-xf)); g.gain.linearRampToValueAtTime(.0001,T(e0)); }
-      src.start(T(st),st-s0); src.stop(T(Math.min(e0,end))+.1); nodes.push(src); }
+    playSong(S.lib,.85,Math.max(.5,S.lib.duration-.6));
   } else if(S.o.music==="track" && S.track){
-    const src=ac.createBufferSource(); src.buffer=S.track; const g=ac.createGain(); g.gain.value=.92; src.connect(g); g.connect(master);
-    src.start(now,Math.min(fromT,Math.max(0,S.track.duration-.05))); src.stop(at(end)+.1); nodes.push(src);
+    playSong(S.track,.92,S.track.duration);
   } else if(S.o.music==="score"||libFallback){
     const SC=SCORE[tpl];
     for(let b=0;b*bar<upTo;b++){
@@ -4125,7 +4142,7 @@ function syncMusicLib(status=true){ const box=$("#musicLib"); if(!box) return; c
     r.setAttribute("aria-current",sel); b.setAttribute("aria-pressed",pl); b.textContent=pl?"\u275A\u275A":"\u25B6"; b.setAttribute("aria-label",(pl?"Stop ":"Play ")+t);
     r.querySelector(".mtick").textContent=sel?(libJob&&libJob.id===id?"Loading\u2026":S.lib&&S.libId===id?"In your video \u2713":S.libErr?"Didn't load":""):"";
     r.querySelector(".mpick").title=sel?"":"Use this song"; });
-  if(status){ const s=songOf(S.o.libSong); $("#trackName").textContent=!s?"Pick a song below":libJob?`Loading ${s[2]}\u2026`:S.libErr?`${s[2]} didn't load. Tap it again to retry.`:`${s[2]}: loops and fades out to fit your video. Tap \u25B6 to hear a song first.`; } }
+  if(status){ const s=songOf(S.o.libSong); $("#trackName").textContent=!s?"Pick a song below":libJob?`Loading ${s[2]}\u2026`:S.libErr?`${s[2]} didn't load. Tap it again to retry.`:`${s[2]}: carries on and fades out to fit your video. Tap \u25B6 to hear a song first.`; } }
 if(S.o.music==="lib"){ libMood=(songOf(S.o.libSong)||MUSIC_LIB[0])[1]; loadLib(); }
 $("#pickTrack").onclick=()=>$("#trackFile").click();
 async function decodeTrack(blob){ const oac=new OfflineAudioContext(2,1,48000); return await oac.decodeAudioData(await blob.arrayBuffer()); }
