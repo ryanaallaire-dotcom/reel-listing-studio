@@ -4335,6 +4335,7 @@ function filmNote(){
   // the box at the top of the page never says ready while something is still being made
   $("#heroResults").hidden=!RENDERS.size; $("#heroResults").classList.toggle("wait",st!=="done"); $("#heroTick").textContent=st==="done"?"\u2713":st==="busy"?"\u2026":"!";
   $("#heroHead").textContent=st==="done"?"Your video is ready":st==="busy"?(RUN?`Still rendering${RUN.n>1?` (${RUN.i} of ${RUN.n})`:""}: ${shortName(renderKey())}`:"Making your new video"):st==="fail"?"The last render didn\u2019t finish":mine?"Your changes aren\u2019t in the video yet":"Videos from your last listing";
+  if(st==="stale"){ const e=$("#expStatus"); if(!/warn|bad/.test(e.className)){ e.className="status"; e.textContent=""; } }   // the last "ready" line no longer holds
   drawSaves(sig);
 }
 function drawSaves(sig){
