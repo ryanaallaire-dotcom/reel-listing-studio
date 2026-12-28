@@ -21,7 +21,7 @@ jobs:
         include:
           - { part: all, os: ubuntu-latest, browser: chrome }
           - { part: small, os: ubuntu-latest, browser: chrome }
-    env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", N: "16", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
+    env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", N: "12", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
