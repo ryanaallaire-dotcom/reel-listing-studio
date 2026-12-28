@@ -1,0 +1,41 @@
+{
+ "part": "phone",
+ "os": "linux",
+ "steps": [
+  {
+   "t": "2s",
+   "name": "open",
+   "d": {
+    "b": "chrome",
+    "v": "159.0.8154.58",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "gpu": "none"
+   }
+  },
+  {
+   "t": "4s",
+   "name": "uploaded",
+   "d": {
+    "files": 38,
+    "note": "38 photos added. Nothing has started yet: tap × on the ones you don't want. Make my video uses 36 (the best 36 photos).",
+    "count": "AI motion uses 1 credit per photo, so up to 36 credits (about 3 standard videos' worth). About 2:37 long."
+   }
+  },
+  {
+   "t": "68s",
+   "name": "run finished",
+   "ok": false,
+   "d": "locator.click: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('#musicSeg button[data-v=\"score\"]')\n    - locator resolved to <button data-v=\"score\" aria-pressed=\"true\">Original score</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <section class=\"step lockable\" aria-labelledby=\"h-style\">…</section> intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <span class=\"status\" id=\"updateStatus\" aria-live=\"polite\">Re-renders with your changes. AI motion clips you…</span> from <div class=\"update-row\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section class=\"step lockable\" aria-labelledby=\"h-style\">…</section> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    28 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <section class=\"step lockable\" aria-labelledby=\"h-style\">…</section> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <span class=\"status\" id=\"updateStatus\" aria-live=\"polite\">Re-renders with your changes. AI motion clips you…</span> from <div class=\"update-row\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <section class=\"step lockable\" aria-labelledby=\"h-style\">…</section> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <section class=\"step lockable\" aria-labelledby=\"h-style\">…</section> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at seg (/home/runner/work/reel-listing-studio/reel-listing-studio/test/full/lib.mjs:51:82)\n    at /home/runner/work/reel-listing-studio/reel-listing-studio/test/full/run.mjs:51:132"
+  },
+  {
+   "t": "68s",
+   "name": "page errors",
+   "d": 2
+  }
+ ],
+ "videos": [],
+ "errors": [
+  "warning Allow attribute will take precedence over 'allowfullscreen'.",
+  "warning Allow attribute will take precedence over 'allowfullscreen'."
+ ]
+}
