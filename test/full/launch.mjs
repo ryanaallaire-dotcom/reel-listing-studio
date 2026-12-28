@@ -1,0 +1,7 @@
+import * as pw from "playwright";
+export async function launch({ phone } = {}) {
+  const b = process.env.BROWSER || "chrome";
+  if (b === "webkit" || b === "firefox") { const browser = await pw[b].launch({ headless: true, ...(b === "firefox" ? { firefoxUserPrefs: { "media.autoplay.default": 0 } } : {}) }); return { browser, ctxOpts: b === "firefox" ? { isMobile: undefined } : {}, info: { b, v: browser.version() } }; }
+  const args = ["--autoplay-policy=no-user-gesture-required", "--ignore-gpu-blocklist"]; const browser = await pw.chromium.launch({ channel: b, headless: process.env.HEADED !== "1", args });
+  return { browser, ctxOpts: {}, info: { b, v: browser.version() } };
+}

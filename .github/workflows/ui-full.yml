@@ -1,0 +1,65 @@
+name: ui-full
+on: { push: { branches: [rls-full-uitest] } }
+permissions: { contents: write }
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: bash test/full/mkphotos.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: photos, path: test/full/photos, retention-days: 3 }
+  ui:
+    needs: photos
+    name: ${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: small, os: windows-latest, browser: chrome }
+          - { part: small, os: windows-latest, browser: msedge }
+          - { part: small, os: macos-latest, browser: chrome }
+          - { part: small, os: macos-latest, browser: webkit }
+          - { part: small, os: ubuntu-latest, browser: firefox }
+          - { part: social, os: windows-latest, browser: chrome }
+          - { part: social, os: macos-latest, browser: chrome }
+          - { part: youtube, os: macos-latest, browser: chrome }
+          - { part: walklib, os: windows-latest, browser: chrome }
+          - { part: walklib, os: macos-latest, browser: webkit }
+          - { part: all, os: macos-latest, browser: chrome }
+          - { part: stay, os: windows-latest, browser: chrome }
+          - { part: phone, os: macos-latest, browser: webkit }
+    env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1
+      - if: matrix.browser == 'webkit' || matrix.browser == 'firefox'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - if: runner.os == 'macOS'
+        run: brew list ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - uses: actions/download-artifact@v4
+        with: { name: photos, path: test/full/photos }
+      - run: node test/full/run.mjs
+      - if: always()
+        shell: bash
+        run: mkdir -p vids && find ui-shots -name '*.mp4' -exec sh -c 'mv "$1" "vids/$(echo "$1" | tr "/" "_")"' _ {} \; ; ls -la vids
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "vids-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}", path: vids, retention-days: 3, if-no-files-found: ignore }
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          B="rls-full-shots-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}"
+          cp -r ui-shots /tmp/us 2>/dev/null || true
+          git checkout --orphan "$B"; git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots; git push -f origin "$B"
