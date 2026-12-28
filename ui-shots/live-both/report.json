@@ -1,0 +1,21 @@
+{
+  "passed": 3,
+  "total": 3,
+  "results": [
+    {
+      "name": "REPRODUCED on the live code: both videos done, nothing rendering, and the floating box still says 94 or 95% 15 seconds later",
+      "ok": true,
+      "detail": "{\"hero\":\"✓Your video is ready\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"},{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"Rendering your video · 94%… | Keep this tab open until it finishes.\",\"busy\":false,\"film\":\"\"}"
+    },
+    {
+      "name": "The two files saved at that moment are whole: every frame, full length",
+      "ok": true,
+      "detail": "{\"total\":15,\"a\":{\"name\":\"1847-linden-ridge-court-16x9.mp4\",\"w\":1920,\"h\":1080,\"frames\":450,\"dur\":15.12},\"b\":{\"name\":\"1847-linden-ridge-court-9x16.mp4\",\"w\":1080,\"h\":1920,\"frames\":450,\"dur\":15.12}}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

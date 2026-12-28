@@ -1,0 +1,51 @@
+{
+  "passed": 9,
+  "total": 9,
+  "results": [
+    {
+      "name": "Both, video 1: the floating box names the video and which of two; no ready box yet",
+      "ok": true,
+      "detail": "{\"hero\":\"\",\"rows\":[],\"toast\":\"Rendering Phone 9:16, branded · 1%… | Video 1 of 2. Keep this tab open until it finishes.\",\"busy\":true,\"film\":\"Warning: keep this tab open and in front Now making video 1 of 2: Phone 9:16, branded. Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\"}"
+    },
+    {
+      "name": "Both, video 2: the top box says still rendering (2 of 2) and names it; the finished one can be saved",
+      "ok": true,
+      "detail": "{\"hero\":\"Still rendering (2 of 2): Computer 16:9, branded\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"Rendering Computer 16:9, branded · 1%… | Video 2 of 2. Keep this tab open until it finishes.\",\"busy\":true,\"film\":\"Warning: keep this tab open and in front Now making video 2 of 2: Computer 16:9, branded. Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\"}"
+    },
+    {
+      "name": "Both, done: ready on top, and the floating box says both are ready",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"},{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"Both videos are ready ✓ | Scroll to “Your video is ready” at the top to watch and save them.\",\"busy\":false,\"film\":\"Your videos are ready to save Save them before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "... then the floating box goes away and nothing is marked earlier by mistake",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"},{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"\",\"busy\":false,\"film\":\"Your videos are ready to save Save them before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "After a change: the top box says the changes aren't in the video, both files say earlier version",
+      "ok": true,
+      "detail": "{\"hero\":\"Your changes aren’t in the video yet\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"Earlier version, made before your latest changes\",\"btn\":\"Save earlier version\"},{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"Earlier version, made before your latest changes\",\"btn\":\"Save earlier version\"}],\"toast\":\"\",\"busy\":false,\"film\":\"Warning: your changes aren’t in the video yet Press Render video to make it again. What you can save here is the earlier version.\"}"
+    },
+    {
+      "name": "Update my video: the top box says still rendering, and the old phone file says the new one is still being made",
+      "ok": true,
+      "detail": "{\"hero\":\"Still rendering: Phone 9:16, branded\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"Earlier version, made before your latest changes\",\"btn\":\"Save earlier version\"},{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"Earlier version. The new one is still being made.\",\"btn\":\"Save earlier version\"}],\"toast\":\"Rendering Phone 9:16, branded · 3%… | Keep this tab open until it finishes.\",\"busy\":true,\"film\":\"Warning: keep this tab open and in front Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\"}"
+    },
+    {
+      "name": "Updated: the new phone file is on top as Save video, the computer file still says earlier version, the floating box says ready",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"},{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"Earlier version, made before your latest changes\",\"btn\":\"Save earlier version\"}],\"toast\":\"Your video is ready ✓ | Scroll to “Your video is ready” at the top to watch and save it.\",\"busy\":false,\"film\":\"Your video is ready to save Save it before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "The new file saves whole",
+      "ok": true,
+      "detail": "{\"total\":15,\"f\":{\"name\":\"1847-linden-ridge-court-9x16.mp4\",\"w\":1080,\"h\":1920,\"frames\":450,\"dur\":15.12}}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "name": "Before any photos: the quiet 'finished videos will show up here' line, not an alarm",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note idle\",\"text\":\"Your finished videos will show up here, ready to save and post.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(51, 44, 70)\",\"size\":14,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true}"
+    },
+    {
+      "name": "Photos in, nothing rendered: red warning above the options, with an icon and the word Warning",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note warn\",\"text\":\"Warning: no video to download yet Press Render video to make it, and keep this tab open until it finishes. Your Save video button then shows up right here.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(255, 84, 73)\",\"size\":15,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true}"
+    },
+    {
+      "name": "Only one notice says where the video shows up (the old one at the bottom is gone)",
+      "ok": true,
+      "detail": "[\"shows up right here\"]"
+    },
+    {
+      "name": "While it renders: red 'keep this tab open and in front' with progress right under it, above the options",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note warn\",\"text\":\"Warning: keep this tab open and in front Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(255, 84, 73)\",\"size\":15,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"Rendering frame 90 of 450…\",\"statusTop\":true}"
+    },
+    {
+      "name": "When it's done: green notice with a Save video button in the same spot, above the options",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note done\",\"text\":\"Your video is ready to save Save it before you close or refresh this page, or you’ll have to render again.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(111, 211, 155)\",\"size\":15,\"icon\":true,\"saves\":1,\"names\":[\"Computer · 16:9 (YouTube, MLS) · Branded\"],\"status\":\"Done. This browser encoded the audio as Opus; if Instagram rejects it, render on Mac or Windows Chrome for AAC audio.\",\"statusTop\":true}"
+    },
+    {
+      "name": "Single render: the floating box ends with ready, and nothing is marked earlier",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Computer · 16:9 (YouTube, MLS) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"Your video is ready ✓ | Scroll to “Your video is ready” at the top to watch and save it.\",\"busy\":false,\"film\":\"Your video is ready to save Save it before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "The Save video button is on screen with the panel's title, no scrolling",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Save video downloads a real video file",
+      "ok": true,
+      "detail": "{\"name\":\"1847-linden-ridge-court-16x9.mp4\",\"size\":9036756}"
+    },
+    {
+      "name": "The save list at the top of the page and the player below still work",
+      "ok": true,
+      "detail": "{\"hero\":1,\"heroHidden\":false,\"players\":1}"
+    },
+    {
+      "name": "After a refresh the photos come back but the video doesn't, and the red warning says so",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note warn\",\"text\":\"Warning: no video to download yet Press Render video to make it, and keep this tab open until it finishes. Your Save video button then shows up right here.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(255, 84, 73)\",\"size\":15,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true}"
+    },
+    {
+      "name": "Start a new listing: back to the quiet line",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note idle\",\"text\":\"Your finished videos will show up here, ready to save and post.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(51, 44, 70)\",\"size\":14,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

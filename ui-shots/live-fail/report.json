@@ -1,0 +1,16 @@
+{
+  "passed": 2,
+  "total": 2,
+  "results": [
+    {
+      "name": "Live code after a failed render (for the record)",
+      "ok": true,
+      "detail": "{\"hero\":\"\",\"rows\":[],\"toast\":\"\",\"busy\":false,\"film\":\"\"}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

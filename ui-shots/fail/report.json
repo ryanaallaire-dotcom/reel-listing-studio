@@ -1,0 +1,26 @@
+{
+  "passed": 4,
+  "total": 4,
+  "results": [
+    {
+      "name": "A render that fails: red notice says it didn't finish, the reason sits right under it, above the options",
+      "ok": true,
+      "detail": "{\"cls\":\"film-note warn\",\"text\":\"Warning: the video didn’t finish See the message below, then press Render video again.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(255, 84, 73)\",\"size\":15,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"This browser can't export video. Use current Chrome or Edge on a computer, and keep the tab in front.\",\"statusTop\":true}"
+    },
+    {
+      "name": "A failed render: the floating box says it didn't finish, not a stuck percentage",
+      "ok": true,
+      "detail": "{\"hero\":\"\",\"rows\":[],\"toast\":\"The video didn’t finish | See the message in Final film, then press Render video again.\",\"busy\":false,\"film\":\"Warning: the video didn’t finish See the message below, then press Render video again.\"}"
+    },
+    {
+      "name": "... and it goes away on its own",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

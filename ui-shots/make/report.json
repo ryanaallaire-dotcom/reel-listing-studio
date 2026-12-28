@@ -1,0 +1,36 @@
+{
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "name": "Make my video, first time: rendering, no ready box",
+      "ok": true,
+      "detail": "{\"hero\":\"\",\"rows\":[],\"toast\":\"Rendering your video · 1%… | Keep this tab open until it finishes.\",\"busy\":true,\"film\":\"Warning: keep this tab open and in front Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\"}"
+    },
+    {
+      "name": "Made: ready, nothing marked earlier, the floating box is finished",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"Your video is ready ✓ | Scroll to “Your video is ready” to watch and save it.\",\"busy\":false,\"film\":\"Your video is ready to save Save it before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "Make my video again: the top box says still rendering and the old file is marked earlier",
+      "ok": true,
+      "detail": "{\"hero\":\"Still rendering: Phone 9:16, branded\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"Earlier version. The new one is still being made.\",\"btn\":\"Save earlier version\"}],\"toast\":\"Rendering your video · 1%… | Keep this tab open until it finishes.\",\"busy\":true,\"film\":\"Warning: keep this tab open and in front Your video is being made in this tab, so closing or refreshing it stops the video. Your Save video button shows up right here when it’s done.\"}"
+    },
+    {
+      "name": "Done again: ready, one current file, no floating box left",
+      "ok": true,
+      "detail": "{\"hero\":\"Your video is ready\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"\",\"btn\":\"Save video\"}],\"toast\":\"\",\"busy\":false,\"film\":\"Your video is ready to save Save it before you close or refresh this page, or you’ll have to render again.\"}"
+    },
+    {
+      "name": "Start a new listing: the old file says it's from the last listing",
+      "ok": true,
+      "detail": "{\"hero\":\"Videos from your last listing\",\"rows\":[{\"n\":\"Phone · 9:16 (Reels, TikTok, Shorts) · Branded\",\"tag\":\"From your last listing\",\"btn\":\"Save video\"}],\"toast\":\"\",\"busy\":false,\"film\":\"Your finished videos will show up here, ready to save and post.\"}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

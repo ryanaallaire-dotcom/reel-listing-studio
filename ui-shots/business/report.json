@@ -1,0 +1,16 @@
+{
+  "passed": 2,
+  "total": 2,
+  "results": [
+    {
+      "name": "Business studio: quiet line with no photos, red warning once photos are in",
+      "ok": true,
+      "detail": "{\"isBiz\":true,\"a\":{\"cls\":\"film-note idle\",\"text\":\"Your finished videos will show up here, ready to save and post.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(51, 44, 70)\",\"size\":14,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true},\"b\":{\"cls\":\"film-note warn\",\"text\":\"Warning: no video to download yet Press Render video to make it, and keep this tab open until it finishes. Your Save video button then shows up right here.\",\"aboveOptions\":true,\"fits\":true,\"border\":\"rgb(255, 84, 73)\",\"size\":15,\"icon\":true,\"saves\":0,\"names\":[],\"status\":\"\",\"statusTop\":true}}"
+    },
+    {
+      "name": "No page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
