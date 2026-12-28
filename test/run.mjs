@@ -740,6 +740,13 @@ const Gp = 18917; const sg = await startServer(Gp, { RESEND_API_KEY: "re_test", 
     && !/running water|water pouring|faucet turning on/.test(fw.negative_prompt || "") && /puddles/.test(fw.negative_prompt || "") && /water is clearly running from the faucet/.test(fw2.prompt || ""), (fw.prompt || "").slice(0, 200));
   check("Clips: a fireplace shot leads with real flames", (fp.prompt || "").includes("Real flames burn and flicker in the fireplace") && !/fire, flames, fireplace/.test(fp.negative_prompt || ""), (fp.prompt || "").slice(0, 160));
   falCalls.length = 0;
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["ceiling_fan", "fireplace"], lockCam: true }, { headers: {} });
+  await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["faucet"], lockCam: true }, { headers: {} });
+  await new Promise(r => setTimeout(r, 250));
+  const ff = falCalls.find(c => /fan/.test(c.body?.prompt || ""))?.body.prompt || "", fa = falCalls.find(c => /faucet/.test(c.body?.prompt || "") && !/fan blades spin/.test(c.body.prompt))?.body.prompt || "";
+  check("Clips: a room with a fan and a fireplace opens by asking for both, not only the fan", /^The ceiling fan blades spin steadily[^.]*\. Real flames burn and flicker in the fireplace/.test(ff), ff.slice(0, 200));
+  check("Clips: a faucet shot opens with water running straight down into the sink", /^A steady stream of clear water runs straight down from the faucet into the sink/.test(fa), fa.slice(0, 160));
+  falCalls.length = 0;
   await api(Gp, "/api/clips", { image: jpg, kind: "int", move: "rpan", live: ["trees", "sky", "ceiling_fan"] }, { headers: {} });
   await api(Gp, "/api/clips", { image: jpg, kind: "ext", move: "rpan", live: ["trees", "sky", "pool"] }, { headers: {} });
   await new Promise(r => setTimeout(r, 250));
