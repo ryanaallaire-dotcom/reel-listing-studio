@@ -264,7 +264,7 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
   .hero h2{font-size:24px}
 }
 /* account + plans */
-.acct{display:flex;align-items:center;gap:10px;margin-left:auto}
+.acct{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-left:auto}   /* wraps on a phone: one long row made the whole page slide sideways */
 .credit-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .credit-pill b{color:var(--gold);font-variant-numeric:tabular-nums}
 .credit-pill:hover{border-color:var(--accent)}
@@ -2836,6 +2836,7 @@ async function showAt(t){ const tok=++scrubTok; renderFrame(t,1/120); if(clipSeg
 
 /* ---------- preview transport ---------- */
 let playing=false, t0=0, raf=0, stopAudio=null, curT=2.2, busy=false;
+let restoring=false;   // the last session is still loading: a render now would mix the sample home with the real one, and its sound would stop early
 let making=0;   // AI clips are being made right now: nothing else may start, or the same shots would be made (and paid for) twice
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function syncTC(){ $("#tc").textContent=`${fmtT(curT)} / ${fmtT(TOTAL)}`; $("#scrub").max=TOTAL.toFixed(2); $("#scrub").value=curT; }
@@ -4252,7 +4253,7 @@ async function exportRealtime(onProg){
   rec.stop(); await done; pauseClips(); if(stopA) stopA(); vs.getTracks().forEach(t=>t.stop());
   return {blob:new Blob(chunks,{type:chunks[0]?.type||"video/"+ext}), ext, note:ext==="webm"?"webm":"", audioBlocked};
 }
-$("#render").onclick=()=>{ if(busy||building||making) return; renderVideo(); };
+$("#render").onclick=()=>{ if(busy||building||making||restoring) return; renderVideo(); };
 // If the graphics card stops drawing (it happens on some computers under load), frames come out black.
 // Check a few real shots first; if they're black, switch to the backup 2D renderer instead of exporting a black video.
 const probeCv=mk(24,24);
@@ -4418,7 +4419,7 @@ async function renderSetRun(fromPipeline){
   if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
   return ok;
 }
-$("#renderSet").onclick=()=>{ if(making) return; renderSetRun(false); };
+$("#renderSet").onclick=()=>{ if(making||restoring) return; renderSetRun(false); };
 const renderForTarget=fromPipeline=>S.o.target==="all"?renderSetRun(fromPipeline):renderVideo();
 $$("#targetSeg button").forEach(b=>b.onclick=()=>{ if(busy||building||making) return; if(playing) pause(); applyTarget(b.dataset.v); syncStyle(); build(); renderPhotos(); refresh(); persist(); });
 $("#styleSel").onchange=e=>{ if(busy||building||making){ e.target.value=S.o.tpl; return; } setTpl(e.target.value); };
@@ -4439,14 +4440,14 @@ async function remakeChanged(st){
   return r&&r.fail?`${r.fail} changed shot${r.fail>1?"s":""} couldn't be re-made and kept the shot you had: ${String(r.err||"").replace(/\s*(It|The photo) will stay as a still shot\.?/,"")}`:"";
 }
 $("#updateBtn").onclick=async ()=>{
-  if(busy||building||making) return; const st=$("#updateStatus"); st.className="status";
+  if(busy||building||making||restoring) return; const st=$("#updateStatus"); st.className="status";
   const note=await remakeChanged(st); st.textContent="Rendering your updated video\u2026";
   build(); const ok=await renderForTarget(false);
   st.className=ok&&!note?"status ok":"status warn"; st.textContent=(ok?"Updated. Your new video is ready at the top.":"The video couldn't render. See the message by the preview.")+(note?" "+note:"");
   if(ok) $("#heroResults").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("#renderBoth").onclick=async ()=>{
-  if(busy||building||making||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
+  if(busy||building||making||restoring||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
   const keep=S.o.fmt; let ok=true;
   try{
     for(const f of ["9:16","16:9"]){ RUN.i++; S.o.fmt=f; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; }
@@ -4890,7 +4891,8 @@ function fixOpener(){
   best.opener=true; build(); renderPhotos(); refresh();
 }
 // while clips are being made the buttons that start another run are off: a second press used to make every shot again, for double the credits
-function lockRuns(on){ making=Math.max(0,making+(on?1:-1)); ["#updateBtn","#go","#render","#renderBoth","#renderSet"].forEach(id=>{ const b=$(id); if(b) b.disabled=making>0||building&&id==="#go"; }); filmNote(); }
+function lockRuns(on){ making=Math.max(0,making+(on?1:-1)); ["#updateBtn","#go","#render","#renderBoth","#renderSet"].forEach(id=>{ const b=$(id); if(b) b.disabled=making>0||restoring||building&&id==="#go"; }); filmNote(); }
+function lockRestore(on){ restoring=on; lock(on); lockRuns(true); lockRuns(false); }
 async function makeClips(n,onProg,only){ lockRuns(true); try{ return await makeClipsRun(n,onProg,only); } finally{ lockRuns(false); } }
 async function makeClipsRun(n,onProg,only){
   if(IMPORT&&IMPORT.accounts){ if(!signedIn()) return {ok:0,fail:0,err:"",skipped:"signin"}; n=Math.min(n,credits()); if(n<=0) return {ok:0,fail:0,err:"",skipped:"credits"}; }
@@ -5062,7 +5064,7 @@ async function restoreSession(){
     if(sess.logo) await setLogo(sess.logo).catch(()=>{});
     if(sess.track&&sess.track.blob){ try{ S.track=await decodeTrack(sess.track.blob); S.trackBlob=sess.track.blob; S.trackName=sess.track.name||"track"; }catch(e){} }
     if(Array.isArray(sess.items)&&sess.items.length){
-      lock(true); st.className="status"; const out=[];
+      lockRestore(true); st.className="status"; const out=[];
       for(let i=0;i<sess.items.length;i++){ const it=sess.items[i]; st.textContent=`Restoring your last session: ${i+1} of ${sess.items.length}…`;
         try{ const live=Array.isArray(it.live)?it.live.filter(x=>LIVE_KEYS.includes(x)):[], kind=["ext","int","detail"].includes(it.kind)?it.kind:"int";
           // an AI motion shot comes back with the photo it was made from, so Fan / Fire / Water and Re-make still work on it
@@ -5072,10 +5074,10 @@ async function restoreSession(){
       if(out.length&&(building||PENDING.length||S.photos.some(p=>!p.sample))){ st.textContent=""; }
       else if(out.length){ S.photos=out; S.srcUrl=typeof sess.src==="string"?sess.src:""; /* "" = unknown listing: any link in the box asks before these shots are reused */ S.prevVisit=true; build(); renderPhotos(); refresh(); queueDepth(); st.textContent=""; showLastNote(out.length); }
       else st.textContent="";
-      lock(false);
+      lockRestore(false);
     }
     syncStyle();
-  }catch(e){ lock(false); }
+  }catch(e){ lockRestore(false); }
   finally{ sessionReady=true; }
 }
 window.addEventListener("storage",e=>{ if(e.key!==DRAFT_KEY) return; const n=$("#tabNotice"); n.hidden=false;

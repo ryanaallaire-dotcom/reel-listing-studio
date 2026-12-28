@@ -1143,7 +1143,7 @@ sp.kill(); ppmock.close();
   const tryIt = async f => { try { return await f(); } catch (e) { return { err: e.message }; } };
 
   // [run] pressing Update twice made (and charged) every shot twice
-  const one = await tryIt(async () => { const btn = {}, $ = id => btn[id] ||= { disabled: false }; let made = 0; const m = ev(["$", "filmNote", "building", "makeClipsRun"], "let making=0;\n" + cut("function lockRuns(on)", "async function makeClipsRun("), "{makeClips,get making(){return making;}}")($, () => {}, false, async () => { made++; await new Promise(r => setTimeout(r, 30)); });
+  const one = await tryIt(async () => { const btn = {}, $ = id => btn[id] ||= { disabled: false }; let made = 0; const m = ev(["$", "filmNote", "building", "makeClipsRun"], "let making=0,restoring=false;\n" + cut("function lockRuns(on)", "async function makeClipsRun("), "{makeClips,get making(){return making;}}")($, () => {}, false, async () => { made++; await new Promise(r => setTimeout(r, 30)); });
     const run = m.makeClips(3); const during = [m.making, btn["#updateBtn"].disabled, btn["#go"].disabled, btn["#render"].disabled, btn["#renderBoth"].disabled, btn["#renderSet"].disabled]; await run; return { during, after: [m.making, ...Object.values(btn).map(b => b.disabled)] }; });
   check("Studio: while AI clips are being made, every button that starts another run is off, and comes back after", !one.err && one.during[0] === 1 && one.during.slice(1).every(x => x === true) && one.after[0] === 0 && one.after.slice(1).every(x => x === false), JSON.stringify(one));
   const loose = [...ixf.matchAll(/if\((?:!\w+\|\|)?(?:fixing\|\|)?(?:building\|\|busy|busy\|\|building)(?!\|\|making)[^)]*\)/g)].map(m => m[0]);
@@ -1176,6 +1176,11 @@ sp.kill(); ppmock.close();
     const long = P(buf, len, 167), short = P(buf, len, 60), tiny = P(buf, 10, 35); const jump = long[0].t1 - (long[1].off + long[0].xf) , beat = ((long[0].t1 - .36 - long[1].off) % 4 + 4) % 4; return { long, short, tiny, beat: Math.min(beat, 4 - beat) }; });
   check("Studio: a video longer than its song carries on from the middle of the song on the beat, never from the opening or through the ending", !song.err && song.long.length >= 2 && song.long[0].t1 < 90 && song.long.slice(1).every(q => q.off > 8 && q.off < 50) && song.beat < .03 && song.long.at(-1).t1 === 167 && Math.abs(song.long[0].t1 - song.long[1].t0 - .36) < 1e-6, JSON.stringify(song));
   check("Studio: a song longer than the video plays straight through, and a very short track repeats", !song.err && song.short.length === 1 && song.short[0].off === 0 && song.short[0].t1 === 60 && song.tiny.length >= 4 && song.tiny.at(-1).t1 >= 35, JSON.stringify(song.short));
+  // [phone] the signed-in buttons in one long row were wider than a phone
+  check("Studio: the account buttons wrap on a phone instead of making the page wider than the screen", /\.acct\{[^}]*flex-wrap:wrap/.test(ixf));
+  // [restore] Render pressed while the last session was still loading made a film of the wrong shots, with sound that stopped early
+  const rs = await tryIt(async () => { const btn = {}, $ = id => btn[id] ||= { disabled: false }; const m = ev(["$", "filmNote", "building", "lock"], "let making=0,restoring=false;\n" + cut("function lockRuns(on)", "async function makeClips("), "lockRestore")($, () => {}, false, () => {}); m(true); const on = Object.values(btn).map(b => b.disabled); m(false); return { on, off: Object.values(btn).map(b => b.disabled) }; });
+  check("Studio: after a refresh, every render button waits until the last session is back", !rs.err && rs.on.length === 5 && rs.on.every(x => x) && rs.off.every(x => !x) && (ixf.match(/\|\|restoring(\|\|bothRunning)?\) return/g) || []).length === 4 && /lockRestore\(true\); st\.className="status"; const out=\[\];/.test(ixf), JSON.stringify(rs));
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();
