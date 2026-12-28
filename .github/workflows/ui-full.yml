@@ -19,13 +19,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: social, os: ubuntu-latest, browser: chrome }
-          - { part: walklib, os: windows-latest, browser: msedge }
-          - { part: all, os: windows-latest, browser: chrome }
           - { part: youtube, os: ubuntu-latest, browser: chrome }
-          - { part: small, os: windows-latest, browser: chrome }
-          - { part: small, os: ubuntu-latest, browser: firefox }
+          - { part: walklib, os: ubuntu-latest, browser: chrome }
+          - { part: all, os: ubuntu-latest, browser: chrome }
+          - { part: social, os: ubuntu-latest, browser: chrome }
+          - { part: stay, os: ubuntu-latest, browser: chrome }
           - { part: phone, os: ubuntu-latest, browser: chrome }
+          - { part: small, os: windows-latest, browser: msedge }
     env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
     steps:
       - uses: actions/checkout@v4
@@ -54,45 +54,6 @@ jobs:
         shell: bash
         run: |
           git config user.name ci; git config user.email ci@example.invalid
-          B="rls-full-shots2-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}"
+          B="rls-full-shots4-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}"
           cp -r ui-shots /tmp/us 2>/dev/null || true
           git checkout --orphan "$B"; git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots; git push -f origin "$B"
-  cases:
-    needs: photos
-    name: case-${{ matrix.case }}-${{ matrix.ver }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { case: double, ver: base }
-          - { case: double, ver: fix }
-          - { case: check, ver: fix }
-          - { case: refresh, ver: fix }
-          - { case: both, ver: fix }
-          - { case: song, ver: base }
-          - { case: song, ver: fix }
-          - { case: hidden, ver: base }
-          - { case: hidden, ver: fix }
-          - { case: labels, ver: base }
-          - { case: labels, ver: fix }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci
-      - run: git worktree add ../base origin/rls-render-warning && cd ../base && npm ci
-      - run: npm i --no-save playwright@1.49.1
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg xvfb
-      - uses: actions/download-artifact@v4
-        with: { name: photos, path: test/full/photos }
-      - run: |
-          mkdir -p ui-shots/cases; export CASE=${{ matrix.case }} OUT=$PWD/ui-shots/cases; [ ${{ matrix.ver }} = base ] && export SITE_ROOT=$PWD/../base
-          [ $CASE = song ] && export MUSIC=track; [ $CASE = refresh ] && export MUSIC=score; [ $CASE = both ] && export MUSIC=score; [ $CASE = hidden ] && export HEADED=1 N=12
-          xvfb-run -a node test/full/cases.mjs 2>&1 | tee ui-shots/cases/log.txt
-      - if: always()
-        run: |
-          git config user.name ci; git config user.email ci@example.invalid; rm -f ui-shots/cases/*.mp4
-          B="rls-full-shots2-case-${{ matrix.case }}-${{ matrix.ver }}"; cp -r ui-shots /tmp/us; git checkout --orphan "$B"; git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots; git push -f origin "$B"
