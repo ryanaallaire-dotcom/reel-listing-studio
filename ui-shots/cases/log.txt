@@ -1,0 +1,3 @@
+Reel Listing Studio on http://localhost:22921  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+hidden 94s HIDDEN {"visibility":"visible","before":"","after20s":"Mixing the score…"}
+hidden 161s finished ["Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 270×480 · 30 fps · 0:55 · 5.9 MB"]
