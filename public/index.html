@@ -1931,6 +1931,8 @@ const MAXW=()=> W>H ? W*0.56 : W-2*pad;
 
 /* kinetic type: mask reveal (rises from behind a line), tracking (letters breathe in), fade */
 function clip(text,n){ text=String(text||"").replace(/\s+/g," ").trim(); return text.length>n?text.slice(0,n-1).trimEnd()+"…":text; }
+// a web link as people read and type it; one too long for the video shows just the site, never half an address
+function linkText(w){ const t=String(w||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").replace(/\/+$/,""); return t.length>38?t.split(/[/?#]/)[0]:t; }
 function textItem(o){
   let size=o.size*u; const lh=o.lh||1.12, maxW=o.maxW||MAXW(), maxL=o.maxLines||(o.size>=60?3:2);
   const meas=()=>{ font(o.w||400,size,o.fam||BODY,o.ital); setLS((o.ls||0)*u); };
@@ -1939,7 +1941,7 @@ function textItem(o){
   let lines;
   if(o.nowrap){ const w0=ctx.measureText(str).width; if(w0>maxW){ size*=maxW/w0; meas(); } lines=[str]; }
   else{
-    lines=wrap(str,maxW);
+    lines=wrap(str,maxW); const full=size; while(lines.length>maxL&&size>full*.6){ size*=.94; meas(); lines=wrap(str,maxW); }   // a long address gets smaller before it ever gets cut off
     if(lines.length>maxL){ lines=lines.slice(0,maxL); let last=lines[maxL-1]; while(last.length>1&&ctx.measureText(last+"…").width>maxW) last=last.replace(/\s*\S+$/,"")||last.slice(0,-1); lines[maxL-1]=last+"…"; }
   }
   let widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
@@ -2314,7 +2316,7 @@ function introText(local,outAt){
     it.push(textItem({text:d.address||d.headline,size:land?64:74,w:600,lh:1.04,maxLines:2}), gap(14));
     const sub=[d.type==="stay"?"":d.city, price].filter(Boolean).join("   ·   "); if(sub) it.push(textItem({text:sub,size:29,w:500,ls:4,upper:true,color:"rgba(255,255,255,.92)",fx:"track"}));
     if(openHouseOn()) it.push(gap(16), textItem({text:d.openHouse,size:27,w:500,ls:6,upper:true,fx:"track"}));
-    if(d.web) it.push(gap(22), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+d.web,30));
+    if(d.web) it.push(gap(22), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+linkText(d.web),30));
     const ag=agentItems(); if(ag.length) it.push(gap(land?22:34),...ag);
     layout(it,local,"bottom",.4,ag.length?.08:.12,outAt); return;
   }
@@ -2341,7 +2343,7 @@ function introText(local,outAt){
     if(price) it.push(textItem({text:price,size:62,w:600,fam:t.disp,color:ACC()}));
     if(openHouseOn()) it.push(gap(20), textItem({text:d.openHouse,size:32,w:500}));
   }
-  if(d.web) it.push(gap(24), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+d.web,32));
+  if(d.web) it.push(gap(24), pillItem((d.type==="biz"?"":d.type==="stay"?"Book: ":"Details: ")+linkText(d.web),32));
   const ag=agentItems(); if(ag.length) it.push(gap(W>H?20:30),...ag);
   layout(it,local,"bottom",.6,ag.length?.09:.16,outAt);
 }
@@ -2419,7 +2421,7 @@ function statsCard(local,outAt){
 function outro(local){
   const d=D(), t=T(), tpl=S.o.tpl, it=[];
   const cta=d.cta||(d.type==="stay"?"Book your stay":"Schedule a showing");
-  const link=d.web||(d.url?d.url.replace(/^https?:\/\/(www\.)?/,"").split(/[/?#]/)[0]:"");
+  const link=linkText(d.web)||(d.url?d.url.replace(/^https?:\/\/(www\.)?/,"").split(/[/?#]/)[0]:"");
   const hd=headItem(tpl==="bold"?180:210), lg=logoItem(W>H?72:90);
   if(holOn()) it.push(holGreetItem(),gap(W>H?18:30));
   if(lg) it.push(lg,gap(W>H?24:36));

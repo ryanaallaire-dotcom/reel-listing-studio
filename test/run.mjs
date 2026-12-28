@@ -1185,6 +1185,10 @@ sp.kill(); ppmock.close();
   // [sample] details left as they were put the example's address and agent (Jordan Ellis) into a real listing's video
   const sm = await tryIt(async () => { const SAMPLE = { url: "", type: "sale", status: "Just Listed", address: "1 Example Ct", agent: "Example Agent", phone: "555", cta: "Book a private tour", eho: true }, S = { sampleDetails: true, d: { ...SAMPLE, agent: "Real Person" } }; const f = ev(["S", "SAMPLE_D", "fillFields", "persist"], cut("function dropSample()", "\nfunction resetProperty("), "dropSample")(S, SAMPLE, () => {}, () => {}); f(); return S; });
   check("Studio: the example's address, name and phone never go into someone's own video; what they typed stays", !sm.err && sm.d.address === "" && sm.d.phone === "" && sm.d.agent === "Real Person" && sm.d.cta === "Book a private tour" && sm.sampleDetails === false && /if\(S\.raw\.length\)\{ dropSample\(\);/.test(ixf), JSON.stringify(sm));
+  // [link] a long link was cut in half on the title, and a long address too
+  const lk = await tryIt(async () => { const f = ev([], cut("function linkText(w)", "\n"), "linkText")(); return [f("https://www.example.com/tour/"), f("https://www.northgeorgialuxuryhomes.com/listings/1234-mountain-laurel"), f("is.gd/abc12"), f("")]; });
+  check("Studio: the title shows a link people can type, never half of one", JSON.stringify(lk) === JSON.stringify(["example.com/tour", "northgeorgialuxuryhomes.com", "is.gd/abc12", ""]) && (ixf.match(/"Details: "\)\+linkText\(d\.web\)/g) || []).length === 2, JSON.stringify(lk));
+  check("Studio: a long address gets smaller before it is ever cut off", /while\(lines\.length>maxL&&size>full\*\.6\)/.test(ixf));
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();
