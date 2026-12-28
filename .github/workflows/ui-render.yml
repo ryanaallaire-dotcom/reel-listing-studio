@@ -1,0 +1,36 @@
+name: ui-render
+on: { push: { branches: [rls-render-uitest] } }
+permissions: { contents: write }
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { part: [before-desktop, before-phone, desktop, phone, set, fail, business] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1
+      - if: startsWith(matrix.part, 'before')
+        run: git fetch --depth 1 origin main && git checkout FETCH_HEAD -- public/index.html
+      - run: node test/ui-render.mjs
+        env: { PART: "${{ matrix.part }}" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.part }}", path: ui-shots }
+  collect:
+    needs: ui
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: ui-shots, merge-multiple: true }
+      - run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan rls-render-uitest-shots
+          git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots
+          git push -f origin rls-render-uitest-shots
