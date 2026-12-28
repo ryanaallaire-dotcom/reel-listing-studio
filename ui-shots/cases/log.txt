@@ -1,0 +1,6 @@
+Reel Listing Studio on http://localhost:23593  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+refresh 147s AFTER REFRESH {"asked":["beforeunload"],"total":30.535714285714285,"segs":6,"photos":0,"ai":0,"depth":0,"glOK":true,"go":"Restoring your last session: 1 of 8…","exp":"","upd":"Re-renders with your changes. AI motion clips you already made are kept, except shots where you changed Fan, Fire or Water: those are made again (1 AI credit each).","act":"","pipe":"read:: pick:: fix:: depth:: ai:ai-only: clips:: render::","rows":[],"sound":"score"}
+refresh 163s buttons ["Make my video","Update my video","Render both","Render video","Render full set (social + YouTube + MLS)"]
+refresh 427s again ["Phone · 9:16 (Reels, TikTok, Shorts) · Branded | MP4 · 270×480 · 30 fps · 0:38 · 3.3 MB"]
+refresh 427s clips paid again 0
+refresh 428s FILE 1847-linden-ridge-court-9x16.mp4 {"file":"refresh-again-1.mp4","mb":3.3,"dur":30.66,"v":"h264 270x480 917f 30.57s","a":"opus 30.66s start 0.000000","black":[],"freeze":[],"quiet":[],"end":[-12,-9,-14,-13,-15,-19,-19,-32]}
