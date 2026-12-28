@@ -239,7 +239,8 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-rad
 .film-note.idle{border:1.5px dashed var(--line);color:var(--muted);font-size:14px}
 .film-note.idle>svg{color:var(--accent)}
 .film-note.idle p{margin:0}
-.film-note .res-item:first-child{border-top:0;padding-bottom:0}
+.film-note .res-item:first-child{border-top:0}
+.film-note .res-item:last-child{padding-bottom:0}
 .film-note .res-item b{font-size:14px}
 .render-item{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .render-item video{width:100%;max-height:420px;border-radius:10px;background:#000}
@@ -4272,6 +4273,7 @@ async function renderVideo(){
     : res.audioFailed ? "Done, without audio: the score couldn't be mixed in this browser. Try Chrome or Edge on a computer."
     : res.silent ? "Done, without audio: this browser can't encode audio. Render in Chrome or Edge to include the score."
     : doneText();
+  if(st.textContent===doneText()) st.className="status";
   if(res.audioBlocked){ st.className="status warn"; st.textContent="Done, but without sound: the browser paused the sound while your video was being made. Press Render video to make it again with the music."; }
   if(usedScore){ st.className="status warn"; st.textContent+=" Your library song didn't load, so this video uses the original score. Pick the song again and render once more to swap it in."; }
   curT=Math.min(2.2,TOTAL); renderFrame(curT,1/120); syncTC();
@@ -4356,7 +4358,7 @@ async function renderSetRun(fromPipeline){
   const keepF=S.o.fmt, keepB=S.o.brand; let ok=true, i=0;
   try{ for(const [f,b] of [["9:16","branded"],["16:9","branded"],["16:9","mls"]]){ i++; if(fromPipeline) stage("render","on",`${i} of 3`); S.o.fmt=f; S.o.brand=b; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; } }
   finally{ S.o.fmt=keepF; S.o.brand=keepB; bothRunning=false; $("#renderSet").disabled=false; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist(); }
-  if(ok){ const st=$("#expStatus"); st.className="status ok"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
+  if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
   return ok;
 }
 $("#renderSet").onclick=()=>renderSetRun(false);
@@ -4394,7 +4396,7 @@ $("#renderBoth").onclick=async ()=>{
   } finally {
     S.o.fmt=keep; bothRunning=false; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist();
   }
-  if(ok){ const st=$("#expStatus"); st.className="status ok"; st.textContent="Both versions are ready: 9:16 for Reels and TikTok, 16:9 for YouTube and MLS."; }
+  if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Both versions are ready: 9:16 for Reels and TikTok, 16:9 for YouTube and MLS."; }
 };
 $("#getGrabber").onclick=async ()=>{
   const n=$("#grabNote"); n.hidden=false;
