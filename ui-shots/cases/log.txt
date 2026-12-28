@@ -1,0 +1,3 @@
+Reel Listing Studio on http://localhost:23440  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+double 111s changed [0,0]
+double 144s DOUBLE PRESS 0 clips made for 0 changed shots; button off: false
