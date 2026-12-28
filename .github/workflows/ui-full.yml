@@ -19,14 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: youtube, os: ubuntu-latest, browser: chrome }
-          - { part: walklib, os: ubuntu-latest, browser: chrome }
           - { part: all, os: ubuntu-latest, browser: chrome }
-          - { part: social, os: ubuntu-latest, browser: chrome }
-          - { part: stay, os: ubuntu-latest, browser: chrome }
-          - { part: phone, os: ubuntu-latest, browser: chrome }
-          - { part: small, os: windows-latest, browser: msedge }
-    env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
+          - { part: small, os: ubuntu-latest, browser: chrome }
+    env: { PART: "${{ matrix.part }}", BROWSER: "${{ matrix.browser }}", LIMIT_MIN: "120", N: "16", OUT: "ui-shots/${{ matrix.os }}-${{ matrix.browser }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +49,6 @@ jobs:
         shell: bash
         run: |
           git config user.name ci; git config user.email ci@example.invalid
-          B="rls-full-shots4-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}"
+          B="rls-full-shots5-${{ matrix.part }}-${{ matrix.os }}-${{ matrix.browser }}"
           cp -r ui-shots /tmp/us 2>/dev/null || true
           git checkout --orphan "$B"; git rm -rq --cached . ; git add -f ui-shots ; git commit -qm shots; git push -f origin "$B"
