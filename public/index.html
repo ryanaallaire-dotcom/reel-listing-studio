@@ -2673,14 +2673,16 @@ const SONG_JOIN=new WeakMap();
 function songJoin(buf,len){ const c=SONG_JOIN.get(buf); if(c&&c.len===len) return c;
   const sr=buf.sampleRate, hop=Math.round(sr*.01), n=Math.floor(len*sr/hop), d=buf.getChannelData(0), e=new Float32Array(n), on=new Float32Array(n);
   for(let i=0;i<n;i++){ let x=0; for(let k=i*hop,z=k+hop;k<z;k+=2) x+=d[k]*d[k]; e[i]=Math.log(1e-5+x/hop*2); on[i]=i?Math.max(0,e[i]-e[i-1]):0; }
-  const w=300, lv=(i)=>{ let x=0; for(let k=-w;k<w;k+=4) x+=e[i+k]; return x/(w/2); }; let best={sc:-1e9};
-  for(let b=Math.floor(n*.72);b<Math.floor(n*.9)&&b+w<n;b+=40){ const lb=lv(b); for(let a=Math.max(w,Math.floor(n*.12));a<Math.floor(n*.5);a++){
+  const w=300, lv=(i)=>{ let x=0; for(let k=-w;k<w;k+=4) x+=e[i+k]; return x/(w/2); }, near=(i,z)=>{ let x=0; for(let k=i;k<z;k+=2) x+=e[k]; return x/((z-i)/2); }; let best={sc:-1e9};
+  // songs fade away before their last second: fullTo is the last moment that is still about as loud as the rest
+  const usual=[...e].sort((p,q)=>p-q)[n>>1]; let full=n-1; while(full>50&&near(full-50,full)<usual-2.8) full--;
+  for(let b=Math.floor(n*.72);b<Math.floor(n*.9)&&b+w<n;b+=40){ const lb=lv(b), pb=Math.max(0,lb-near(b-60,b))*.1; for(let a=Math.max(w,Math.floor(n*.12));a<Math.floor(n*.5);a++){
       let xy=0,xx=1e-6,yy=1e-6; for(let k=-w;k<w;k+=3){ const p=on[a+k], q=on[b+k]; xy+=p*q; xx+=p*p; yy+=q*q; }
-      let sc=xy/Math.sqrt(xx*yy); if(sc>best.sc){ sc-=Math.abs(lv(a)-lb)*.12; if(sc>best.sc) best={sc,a:a*hop/sr,b:b*hop/sr}; } } }
-  const r={len,...best}; SONG_JOIN.set(buf,r); return r; }
+      let sc=xy/Math.sqrt(xx*yy); if(sc>best.sc){ const la=lv(a); sc-=Math.abs(la-lb)*.12+pb+Math.max(0,la-near(a,a+60))*.1; if(sc>best.sc) best={sc,a:a*hop/sr,b:b*hop/sr}; } } }
+  const r={len,fullTo:full*hop/sr,...best}; SONG_JOIN.set(buf,r); return r; }
 // the pieces of a song that cover a video of this length: t0-t1 on the video, off = where in the song the piece starts
-function songParts(buf,len,end){ if(len>=end) return [{t0:0,t1:end,off:0,xf:0}];
-  const out=[], j=len>30?songJoin(buf,len):null;
+function songParts(buf,len,end){ const out=[], j=len>30&&end>len*.8?songJoin(buf,len):null;
+  if(len>=end&&(!j||end<=j.fullTo+2.5||j.sc<-1e8)) return [{t0:0,t1:end,off:0,xf:0}];   // the video's own fade covers the last 2.5 s
   if(!j||j.sc<-1e8||j.b-j.a<8){ const xf=Math.min(.5,len/8); for(let t=0;t<end;t+=len-xf) out.push({t0:t,t1:t+len,off:0,xf:t?xf:0}); return out; }   // a very short loop just repeats
   const xf=.36; let t=0, off=0; while(t<end&&out.length<200){ const t1=t+(j.b-off)+xf/2; out.push({t0:t,t1:Math.min(t1,end),off,xf:out.length?xf:0}); if(t1>=end) break; t=t1-xf; off=j.a-xf/2; }
   return out; }
