@@ -4535,6 +4535,9 @@ Reply with only JSON: {"fixes":[{"photo":1,"live":["ceiling_fan"],"note":"..."}]
   }catch(e){ st.className="status bad"; st.textContent=aiErr(e); }
   finally{ busyBtn(btn,false,"Fix these shots"); }
 };
+// the AI is sometimes busy for a moment: wait and ask once more before giving up on an answer
+async function aiTwice(prompt,opts){ try{ return await SAMPLE.json(prompt,opts); }catch(e){ if(/sign in|session/i.test(e&&e.message||"")) throw e; await new Promise(r=>setTimeout(r,AI_WAIT)); return SAMPLE.json(prompt,opts); } }
+let AI_WAIT=4000;
 async function doLabel(){
   const st=$("#aiLabelStatus"), btn=$("#aiLabel");
   let max=8; try{ const lim=await SAMPLE.limits(); if(!lim.images){ st.className="status warn"; st.textContent="Photo AI isn't available in this view."; return false; } max=lim.images.maxCount; }catch(e){}
@@ -4558,13 +4561,14 @@ Reply with only JSON: {"labels":["label for photo 1", ...],"kinds":["ext"|"int"|
     if(Array.isArray(r.order)&&!BUILD_USER_ORDER){ const idx=r.order.map(n=>Math.round(+n)-1).filter((n,i,a)=>n>=0&&n<P.length&&a.indexOf(n)===i);
       if(idx.length){ const used=new Set(idx); const ordered=[...idx.map(i=>P[i]),...P.filter((_,i)=>!used.has(i))]; S.photos=[...ordered,...S.photos.slice(P.length)]; } }
     const restP=S.photos.filter(p=>!P.includes(p)&&!p.isVideo&&!p.sample);
+    let missed=0;
     for(let k=0;k<restP.length;k+=max){ const B=restP.slice(k,k+max); st.textContent=`Labeling more photos: ${Math.min(k+max,restP.length)} of ${restP.length}\u2026`;
-      try{ const r2=await SAMPLE.json(`These are ${B.length} more photos from the same ${S.d.type==="stay"?"vacation rental":"listing"}, numbered 1 to ${B.length}.
+      try{ const r2=await aiTwice(`These are ${B.length} more photos from the same ${S.d.type==="stay"?"vacation rental":"listing"}, numbered 1 to ${B.length}.
 For each: a 2-4 word Title Case label; "ext"|"int"|"detail"; which of "ceiling_fan","fireplace","pool","hot_tub","faucet","water","curtains","trees","sky" are clearly visible (trees/sky only for outdoor photos); and ONE short sentence (max 20 words) saying exactly what visibly moves and where (only fans, fireplaces, pools, hot tubs, curtains — never faucets or running water; and for outdoor photos trees and clouds; never trees seen through a window; "" if nothing). Only list what you can clearly see; when unsure, leave it out. A light fixture is not a ceiling fan; a TV, heater or reflection is not a fireplace.
 Reply with only JSON: {"labels":[...],"kinds":[...],"live":[[...], ...],"movers":[...]}`,{images:B.map(p=>p.aiBlob),modelTier:"default"});
         if(r2&&typeof r2==="object"){ B.forEach((p,i)=>{ const l=aStr(r2.labels?.[i],40); if(l&&!p.userCap) p.caption=l; const kd=r2.kinds?.[i]; if(["ext","int","detail"].includes(kd)) p.kind=kd;
-          if(p.userMoves) return; const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ break; } }
-    build(); renderPhotos(); refresh(); st.className="status ok"; st.textContent="Labeled, classified and ordered into a tour. Tweak anything you like.";
+          if(p.userMoves) return; const L=Array.isArray(r2.live?.[i])?r2.live[i]:[]; p.live=[...new Set(L.filter(x=>LIVE_KEYS.includes(x)))]; p.movers=cleanMovers(r2.movers?.[i]); }); } }catch(e){ missed+=B.length; } }
+    build(); renderPhotos(); refresh(); st.className=missed?"status warn":"status ok"; st.textContent=missed?`${missed} photo${missed>1?"s":""} didn\u2019t get a label, so check those shots for Fan, Fire and Water.`:"Labeled, classified and ordered into a tour. Tweak anything you like.";
     busyBtn(btn,false,"Label & order with AI"); return true;
   }catch(e){ st.className="status bad"; st.textContent=aiErr(e); }
   busyBtn(btn,false,"Label & order with AI"); return false;
