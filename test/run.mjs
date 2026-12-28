@@ -1142,6 +1142,13 @@ sp.kill(); ppmock.close();
   const ev = (names, src, ret) => { try { return new Function(...names, `${src}\nreturn ${ret};`); } catch (e) { return () => { throw e; }; } };
   const tryIt = async f => { try { return await f(); } catch (e) { return { err: e.message }; } };
 
+  // [run] pressing Update twice made (and charged) every shot twice
+  const one = await tryIt(async () => { const btn = {}, $ = id => btn[id] ||= { disabled: false }; let made = 0; const m = ev(["$", "filmNote", "building", "makeClipsRun"], "let making=0;\n" + cut("function lockRuns(on)", "async function makeClipsRun("), "{makeClips,get making(){return making;}}")($, () => {}, false, async () => { made++; await new Promise(r => setTimeout(r, 30)); });
+    const run = m.makeClips(3); const during = [m.making, btn["#updateBtn"].disabled, btn["#go"].disabled, btn["#render"].disabled, btn["#renderBoth"].disabled, btn["#renderSet"].disabled]; await run; return { during, after: [m.making, ...Object.values(btn).map(b => b.disabled)] }; });
+  check("Studio: while AI clips are being made, every button that starts another run is off, and comes back after", !one.err && one.during[0] === 1 && one.during.slice(1).every(x => x === true) && one.after[0] === 0 && one.after.slice(1).every(x => x === false), JSON.stringify(one));
+  const loose = [...ixf.matchAll(/if\((?:!\w+\|\|)?(?:fixing\|\|)?(?:building\|\|busy|busy\|\|building)(?!\|\|making)[^)]*\)/g)].map(m => m[0]);
+  check("Studio: nothing on the page checks for a running video without also checking for clips being made", loose.length === 0, loose.join(" "));
+
   // [tab] a tab in the background: timers slow to one a minute, messages don't
   const br = await tryIt(async () => { const st = Date.now(); let slow = 0; const b = ev(["document", "yieldUI", "MessageChannel"], cut("const breathe=", "\n"), "breathe")({ hidden: true }, () => { slow++; return Promise.resolve(); }, MessageChannel); for (let i = 0; i < 200; i++) await b(); return { ms: Date.now() - st, slow }; });
   check("Studio: a render keeps going without timers when its tab is in the background", !br.err && br.slow === 0 && br.ms < 2000 && /await breathe\(\); \}/.test(ixf), JSON.stringify(br));

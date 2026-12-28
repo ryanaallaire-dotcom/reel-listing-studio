@@ -2836,6 +2836,7 @@ async function showAt(t){ const tok=++scrubTok; renderFrame(t,1/120); if(clipSeg
 
 /* ---------- preview transport ---------- */
 let playing=false, t0=0, raf=0, stopAudio=null, curT=2.2, busy=false;
+let making=0;   // AI clips are being made right now: nothing else may start, or the same shots would be made (and paid for) twice
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function syncTC(){ $("#tc").textContent=`${fmtT(curT)} / ${fmtT(TOTAL)}`; $("#scrub").max=TOTAL.toFixed(2); $("#scrub").value=curT; }
 function setPlayIcon(){ $("#playIcon").innerHTML=playing?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>':'<path d="M4 2.5v11l9-5.5z"/>'; $("#play").setAttribute("aria-label",playing?"Pause preview":"Play preview"); }
@@ -2889,7 +2890,7 @@ function renderPhotos(){
           if(b.getAttribute("aria-pressed")!=="true") L.push(k==="water"?((base.kind||"int")==="ext"?"pool":/hot tub|spa|pool/i.test(base.caption||"")?"hot_tub":"faucet"):k);
           base.live=L; base.movers=""; base.userMoves=true; base.movesDirty=true; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));
           mv.querySelector(".remake").hidden=false; mv.querySelector(".moves-note").hidden=false; saveSession(); return; }
-        if(building||busy) return;
+        if(busy||building||making) return;
         // say why nothing can happen, instead of a button that does nothing
         if(IMPORT&&IMPORT.accounts&&!signedIn()){ openAuth("Sign in to re-make this shot with AI motion.","login"); return; }
         if(IMPORT&&IMPORT.accounts&&credits()<shotCost(base)){ openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to re-make this shot.":"You're out of AI credits, so this shot can't be re-made right now."); return; }
@@ -2911,7 +2912,7 @@ function renderPhotos(){
       const running=!!VS_RUN.get(vsKey({photo:base}));
       sb.textContent=running?"Staging\u2026":stg?"Staged \u00b7 compare or change":(VS_HIST.get(vsKey({photo:base}))||[]).length?"Pick a staged look":"Stage this room (AI)";
       sb.title="Furnish this empty room with AI. Walls, windows and floors stay as they are.";
-      sb.onclick=e=>{ e.stopPropagation(); if(building||busy) return; vsOpen({photo:base}); };
+      sb.onclick=e=>{ e.stopPropagation(); if(busy||building||making) return; vsOpen({photo:base}); };
       el.querySelector(".ph-body").appendChild(sb);
     }
     el.querySelectorAll(".ph-ctl button").forEach(b=>b.onclick=async ()=>{ const a=b.dataset.a;
@@ -2946,7 +2947,7 @@ function renderQueued(box){
     const inp=el.querySelector("input"); inp.value=LABELS.get(f)||"";
     inp.oninput=()=>{ if(inp.value.trim()) LABELS.set(f,inp.value.slice(0,40)); else LABELS.delete(f); pendingSummary(); };
     const move=(from,to)=>{ const a=PENDING.indexOf(from), b=PENDING.indexOf(to); if(a<0||b<0||a===b) return; PENDING.splice(a,1); PENDING.splice(PENDING.indexOf(to)+(a<b?1:0),0,from); USER_ORDER=true; updatePending(); };
-    el.querySelectorAll(".ph-ctl button").forEach(b=>b.onclick=()=>{ if(building||busy) return; const a=b.dataset.a;
+    el.querySelectorAll(".ph-ctl button").forEach(b=>b.onclick=()=>{ if(busy||building||making) return; const a=b.dataset.a;
       if(a==="x"){ const k=PENDING.indexOf(f); if(k>=0) PENDING.splice(k,1); updatePending(); return; }
       const j=i+(a==="l"?-1:1); if(j<0||j>=files.length) return;
       const k1=PENDING.indexOf(f), k2=PENDING.indexOf(files[j]); [PENDING[k1],PENDING[k2]]=[PENDING[k2],PENDING[k1]]; USER_ORDER=true; updatePending(); });
@@ -3008,7 +3009,7 @@ async function unzipToPending(zip){
 }
 function showPending(){ const b=$("#pendingNote"); if(b&&!b.hidden) setTimeout(()=>b.scrollIntoView({behavior:"smooth",block:"center"}),100); }
 async function queueZips(zips){ for(const z of zips) await unzipToPending(z); showPending(); }
-function queueFiles(files){ if(!files||!files.length) return; if(building||busy){ return; } if(!rightsOk("add")) return;
+function queueFiles(files){ if(!files||!files.length) return; if(busy||building||making){ return; } if(!rightsOk("add")) return;
   const isZip=f=>/\.zip$/i.test(f.name||"")||f.type==="application/zip"||f.type==="application/x-zip-compressed";
   const zips=[...files].filter(isZip); files=[...files].filter(f=>!isZip(f));
   if(zips.length&&window.JSZip) queueZips(zips); else files.push(...zips);
@@ -3029,7 +3030,7 @@ function renderPendingThumbs(th,zips,pics){
     t.innerHTML=`${isImg(f)?`<img alt="">`:`<div class="vid">Video</div>`}<span class="n">${i+1}</span><button class="x" type="button" aria-label="Remove this photo" title="Remove">\u00d7</button>${sm?`<span class="sb">STAGED</span>`:""}${canStage?`<button class="stg${run?" wait":""}" type="button">${run?"Staging\u2026":sm?"Change":made?"Pick look":"Stage"}</button>`:""}`;
     if(isImg(f)) t.querySelector("img").src=sm?sm.look.url:urlFor(f);
     const sbt=t.querySelector(".stg"); if(sbt){ sbt.title="Furnish this empty room with AI"; sbt.setAttribute("aria-label",`Virtually stage photo ${i+1}`);
-      sbt.onclick=e=>{ e.stopPropagation(); if(building||busy) return; vsOpen({file:f}); }; sbt.onpointerdown=e=>e.stopPropagation(); }
+      sbt.onclick=e=>{ e.stopPropagation(); if(busy||building||making) return; vsOpen({file:f}); }; sbt.onpointerdown=e=>e.stopPropagation(); }
     t.querySelector(".x").onclick=e=>{ e.stopPropagation(); PENDING.splice(i,1); updatePending(); };
     t.querySelector(".x").onpointerdown=e=>e.stopPropagation();
     t.onpointerdown=e=>startThumbDrag(e,t,th);
@@ -3994,7 +3995,7 @@ function serverAI(){
   return fn;
 }
 async function importFromLink(){
-  if(!IMPORT||building||busy) return;
+  if(!IMPORT||busy||building||making) return;
   const n=$("#urlNote"); let url=($("#url").value||"").trim().replace(/^<|>$/g,"");
   if(!url){ n.className="status warn"; n.textContent="Paste a listing link in the box above first, then press Import listing."; $("#url").focus(); return; }
   if(!/^https?:\/\//i.test(url)){ if(/^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/.test(url)) url=(/^(\d+\.){3}\d+/.test(url)?"http://":"https://")+url; else { n.className="status warn"; n.textContent="That doesn't look like a link. Copy the listing's address from your browser's address bar and paste it here."; return; } }
@@ -4100,10 +4101,10 @@ function syncPaceHint(){ const h=$("#paceHint"); if(!h) return; const a=autoPace
   h.textContent=S.o.pace==="auto"?`Auto: ${PACE[a.pace].label.toLowerCase()} for this ${a.why}`:`Auto would pick ${PACE[a.pace].label.toLowerCase()} here`; }
 let lastAutoPace=null;
 function autoPaceCheck(){ if(S.o.pace!=="auto") return syncPaceHint(); const p=autoPace().pace; syncPaceHint(); if(lastAutoPace!==null&&p!==lastAutoPace&&!busy&&!building){ S.o.dur=paceDur(S.o.tpl,p); if(playing) pause(); build(); } lastAutoPace=p; }
-const segBind=(id,key,cast=v=>v)=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o[key]=cast(b.dataset.v); syncStyle(); persist(); build(); renderPhotos(); refresh(); });
+const segBind=(id,key,cast=v=>v)=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building||making) return; if(playing) pause(); S.o[key]=cast(b.dataset.v); syncStyle(); persist(); build(); renderPhotos(); refresh(); });
 segBind("fmtSeg","fmt"); segBind("fmtSeg2","fmt"); segBind("holSeg","hol");
-$("#holGreet").onchange=e=>{ if(busy||building){ e.target.value=S.o.holGreet; return; } if(playing) pause(); S.o.holGreet=e.target.value; persist(); refresh(); };
-["paceSeg","paceSeg2"].forEach(id=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); S.o.pace=b.dataset.v; S.o.dur=paceDur(S.o.tpl,effPace()); lastAutoPace=autoPace().pace; syncStyle(); persist(); build(); renderPhotos(); refresh(); })); segBind("clipSeg","clips",Number); segBind("motionSeg","motion"); segBind("fpsSeg","fps",Number);
+$("#holGreet").onchange=e=>{ if(busy||building||making){ e.target.value=S.o.holGreet; return; } if(playing) pause(); S.o.holGreet=e.target.value; persist(); refresh(); };
+["paceSeg","paceSeg2"].forEach(id=>$$(`#${id} button`).forEach(b=>b.onclick=()=>{ if(busy||building||making) return; if(playing) pause(); S.o.pace=b.dataset.v; S.o.dur=paceDur(S.o.tpl,effPace()); lastAutoPace=autoPace().pace; syncStyle(); persist(); build(); renderPhotos(); refresh(); })); segBind("clipSeg","clips",Number); segBind("motionSeg","motion"); segBind("fpsSeg","fps",Number);
 $$("#musicSeg button").forEach(b=>b.onclick=()=>{ if(playing) pause(); S.o.music=b.dataset.v;
   if(S.o.music==="lib"){ if(!songOf(S.o.libSong)) S.o.libSong=MUSIC_FOR_STYLE[S.o.tpl]||"bright"; libMood=songOf(S.o.libSong)[1]; loadLib(); } else stopLibPreview();
   syncStyle(); persist(); if(S.o.music==="track"&&!S.track) $("#trackFile").click(); });
@@ -4154,13 +4155,13 @@ $("#dur").oninput=e=>{ if(S.o.pace==="auto"){ S.o.pace=autoPace().pace; segSync(
 $("#accent").oninput=e=>{ S.o.accent=e.target.value; persist(); refresh(); };
 $("#accentReset").onclick=()=>{ S.o.accent=null; syncStyle(); persist(); refresh(); };
 $("#grade").onchange=e=>{ S.o.grade=e.target.value; persist(); refresh(); };
-$("#frame").onchange=e=>{ if(busy||building) return; S.o.frame=e.target.value; persist(); build(); refresh(); };
+$("#frame").onchange=e=>{ if(busy||building||making) return; S.o.frame=e.target.value; persist(); build(); refresh(); };
 [["optStats","stats"],["optPrice","price"],["optSfx","sfx"],["optBars","bars"]].forEach(([id,k])=>$("#"+id).onchange=e=>{ S.o[k]=e.target.checked; persist(); build(); refresh(); });
 $("#count").onchange=e=>{ S.o.count=+e.target.value; persist(); updatePending(); syncCountNote(); syncClipNote(); };
 $("#autoRender").onchange=e=>{ S.o.autoRender=e.target.checked; persist(); };
 let fixing=false;
 $$("#enhSeg button").forEach(b=>b.onclick=async ()=>{
-  if(fixing||busy||building) return; S.o.enh=b.dataset.v; syncStyle(); persist();
+  if(fixing||busy||building||making) return; S.o.enh=b.dataset.v; syncStyle(); persist();
   const real=S.photos.filter(p=>!p.sample&&!p.isVideo); if(!real.length) return;
   fixing=true; lock(true); const st=$("#goStatus"); st.className="status";
   try{ for(let i=0;i<real.length;i++){ st.textContent=`Re-touching ${i+1} of ${real.length}…`; await yieldUI(); const p=real[i]; p.fixed=S.o.enh==="off"?null:enhanceCanvas(await origCanvas(p),S.o.enh); p.useFixed=true; if(p.useStaged&&p.vs&&p.vs.enh){ p.staged=await vsCanvas({blob:p.vs.blob,canvas:p.vs.look&&p.vs.look.canvas,enh:true},S.o.enh); } await derive(p); } }
@@ -4251,7 +4252,7 @@ async function exportRealtime(onProg){
   rec.stop(); await done; pauseClips(); if(stopA) stopA(); vs.getTracks().forEach(t=>t.stop());
   return {blob:new Blob(chunks,{type:chunks[0]?.type||"video/"+ext}), ext, note:ext==="webm"?"webm":"", audioBlocked};
 }
-$("#render").onclick=()=>renderVideo();
+$("#render").onclick=()=>{ if(busy||building||making) return; renderVideo(); };
 // If the graphics card stops drawing (it happens on some computers under load), frames come out black.
 // Check a few real shots first; if they're black, switch to the backup 2D renderer instead of exporting a black video.
 const probeCv=mk(24,24);
@@ -4343,7 +4344,7 @@ function filmNote(){
   const box=$("#filmNote"); if(!box) return;
   const sig=RENDERS.size?contentSig():"", tags=[...RENDERS.entries()].map(([k,r])=>renderTag(k,r,sig));
   const mine=[...RENDERS.values()].filter(r=>!r.old).length, n=tags.filter(t=>!t).length, many=n>1, own=S.photos.some(p=>!p.sample);   // n = files that match the video as it is now
-  const st=busy||building||bothRunning?"busy":filmFail?"fail":n?"done":mine?"stale":own?"todo":"idle";
+  const st=busy||building||making||bothRunning?"busy":filmFail?"fail":n?"done":mine?"stale":own?"todo":"idle";
   const key=[st,RUN?RUN.seq+"/"+RUN.i:"",[...RENDERS.values()].map(r=>r.run).join(),tags.join("|")].join("#"); if(box.dataset.st===key) return; box.dataset.st=key;
   const which=RUN&&RUN.n>1?`Now making video ${RUN.i} of ${RUN.n}: ${shortName(renderKey())}. `:"";
   const [kind,head,body]={
@@ -4406,7 +4407,7 @@ function syncBrand(){
   $("#brandHint").textContent=mls()?"MLS version: no agent name, brokerage, phone, website, logo or headshot. Most MLSs want 16:9.":
     (S.logo||S.d.agent?"Branded version for social and sharing: your logo and contact show on the video.":"Add your logo and contact in Step 3 to brand the video.");
 }
-$$("#brandSeg button").forEach(b=>b.onclick=()=>{ if(busy||building) return; S.o.brand=b.dataset.v; if(mls()&&S.o.fmt!=="16:9"){ S.o.fmt="16:9"; syncStyle(); build(); renderPhotos(); } syncBrand(); persist(); refresh(); });
+$$("#brandSeg button").forEach(b=>b.onclick=()=>{ if(busy||building||making) return; S.o.brand=b.dataset.v; if(mls()&&S.o.fmt!=="16:9"){ S.o.fmt="16:9"; syncStyle(); build(); renderPhotos(); } syncBrand(); persist(); refresh(); });
 $("#brandEvery").onchange=e=>{ S.o.brandEvery=e.target.checked; persist(); refresh(); };
 // the full set: branded vertical, branded widescreen, unbranded MLS
 async function renderSetRun(fromPipeline){
@@ -4417,10 +4418,10 @@ async function renderSetRun(fromPipeline){
   if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
   return ok;
 }
-$("#renderSet").onclick=()=>renderSetRun(false);
+$("#renderSet").onclick=()=>{ if(making) return; renderSetRun(false); };
 const renderForTarget=fromPipeline=>S.o.target==="all"?renderSetRun(fromPipeline):renderVideo();
-$$("#targetSeg button").forEach(b=>b.onclick=()=>{ if(busy||building) return; if(playing) pause(); applyTarget(b.dataset.v); syncStyle(); build(); renderPhotos(); refresh(); persist(); });
-$("#styleSel").onchange=e=>{ if(busy||building){ e.target.value=S.o.tpl; return; } setTpl(e.target.value); };
+$$("#targetSeg button").forEach(b=>b.onclick=()=>{ if(busy||building||making) return; if(playing) pause(); applyTarget(b.dataset.v); syncStyle(); build(); renderPhotos(); refresh(); persist(); });
+$("#styleSel").onchange=e=>{ if(busy||building||making){ e.target.value=S.o.tpl; return; } setTpl(e.target.value); };
 $("#quickLogo").onclick=()=>$("#logoFile").click();
 $("#aiModel").onchange=e=>{ S.o.aiModel=e.target.value; persist(); };
 // shots whose Fan / Fire / Water the client changed: make them again; any that can't be re-made keep the moving shot they had
@@ -4438,14 +4439,14 @@ async function remakeChanged(st){
   return r&&r.fail?`${r.fail} changed shot${r.fail>1?"s":""} couldn't be re-made and kept the shot you had: ${String(r.err||"").replace(/\s*(It|The photo) will stay as a still shot\.?/,"")}`:"";
 }
 $("#updateBtn").onclick=async ()=>{
-  if(busy||building) return; const st=$("#updateStatus"); st.className="status";
+  if(busy||building||making) return; const st=$("#updateStatus"); st.className="status";
   const note=await remakeChanged(st); st.textContent="Rendering your updated video\u2026";
   build(); const ok=await renderForTarget(false);
   st.className=ok&&!note?"status ok":"status warn"; st.textContent=(ok?"Updated. Your new video is ready at the top.":"The video couldn't render. See the message by the preview.")+(note?" "+note:"");
   if(ok) $("#heroResults").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("#renderBoth").onclick=async ()=>{
-  if(busy||building||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
+  if(busy||building||making||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
   const keep=S.o.fmt; let ok=true;
   try{
     for(const f of ["9:16","16:9"]){ RUN.i++; S.o.fmt=f; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; }
@@ -4509,7 +4510,7 @@ $("#aiLabel").onclick=()=>doLabel();
 $("#fixBtn").onclick=async()=>{
   const st=$("#fixStatus"), btn=$("#fixBtn"), note=($("#fixNote").value||"").trim().slice(0,1500);
   if(note.length<4){ st.className="status warn"; st.textContent="Type what looks wrong first."; return; }
-  if(building||busy) return;
+  if(busy||building||making) return;
   const shots=S.photos.map((p,i)=>({p,i,base:p.aiClip&&p.srcPhoto?p.srcPhoto:p})).filter(x=>!x.p.sample&&(x.p.aiClip||!x.p.isVideo)&&x.base.aiBlob);
   if(!shots.length){ st.className="status warn"; st.textContent="There are no AI shots to fix in this video yet."; return; }
   busyBtn(btn,true,"Reading your notes\u2026"); st.className="status"; st.textContent="";
@@ -4631,7 +4632,7 @@ async function depthAll(onStep){
 function queueDepth(){
   if(depthQueued||!IMPORT||!IMPORT.depth) return; depthQueued=true;
   const tick=async()=>{
-    if(busy||building||playing){ setTimeout(tick,1500); return; }
+    if(busy||building||making||playing){ setTimeout(tick,1500); return; }
     if(!await loadDepth()){ depthQueued=false; return; }
     const p=S.photos.find(p=>!p.isVideo&&!p.depth);
     if(!p){ depthQueued=false; return; }
@@ -4888,7 +4889,10 @@ function fixOpener(){
   const j=S.photos.indexOf(best.photo); [S.photos[first],S.photos[j]]=[S.photos[j],S.photos[first]];
   best.opener=true; build(); renderPhotos(); refresh();
 }
-async function makeClips(n,onProg,only){
+// while clips are being made the buttons that start another run are off: a second press used to make every shot again, for double the credits
+function lockRuns(on){ making=Math.max(0,making+(on?1:-1)); ["#updateBtn","#go","#render","#renderBoth","#renderSet"].forEach(id=>{ const b=$(id); if(b) b.disabled=making>0||building&&id==="#go"; }); filmNote(); }
+async function makeClips(n,onProg,only){ lockRuns(true); try{ return await makeClipsRun(n,onProg,only); } finally{ lockRuns(false); } }
+async function makeClipsRun(n,onProg,only){
   if(IMPORT&&IMPORT.accounts){ if(!signedIn()) return {ok:0,fail:0,err:"",skipped:"signin"}; n=Math.min(n,credits()); if(n<=0) return {ok:0,fail:0,err:"",skipped:"credits"}; }
   // spend AI motion where it shows most: shots with a fan, fire or water first, then the best of the rest
   const pool=S.photos.filter(p=>!p.isVideo&&!p.sample);
@@ -4925,7 +4929,7 @@ async function makeClips(n,onProg,only){
   return {ok,fail,err};
 }
 $("#aiMotionBtn").onclick=async ()=>{
-  if(building||busy) return; const btn=$("#aiMotionBtn"), st=$("#aiLabelStatus");
+  if(busy||building||making) return; const btn=$("#aiMotionBtn"), st=$("#aiLabelStatus");
   busyBtn(btn,true,"Making AI clips…"); lock(true); st.className="status"; st.textContent=`Making AI motion clips. This takes ${clipWait(S.photos.filter(p=>!p.isVideo&&!p.sample).length)}.`;
   if(IMPORT&&IMPORT.accounts&&!signedIn()){ busyBtn(btn,false,"Add AI motion again"); lock(false); openAuth("Sign in to use AI motion.","login"); return; }
   if(IMPORT&&IMPORT.accounts&&credits()<1){ busyBtn(btn,false,"Add AI motion again"); lock(false); openPlans(isPartner()?"You've used all your videos. Request a VIP Reload below to keep going.":"You're out of AI credits. We can make this video for you instead."); return; }
@@ -4948,7 +4952,7 @@ const STAGE_NAME={read:"Reading the listing",pick:"Picking the best shots",fix:"
 function stage(s,state,note){ const li=$(`#pipe li[data-s="${s}"]`); if(!li) return; li.classList.remove("on","done","skip"); if(state) li.classList.add(state); li.querySelector("small").textContent=note||"";
   if(state==="on") activity(STAGE_NAME[s]+(note?` \u00b7 ${note}`:"")+"\u2026", s==="clips"?`AI motion takes ${clipWait(S.photos.filter(p=>!p.isVideo&&!p.sample).length)}. You can keep this tab open and wait.`:s==="render"?"Keep this tab open until it finishes.":""); }
 async function autoBuild(files){
-  if(building||busy||fixing) return; building=true; pause(); lock(true);
+  if(busy||building||making||fixing) return; building=true; pause(); lock(true);
   const st=$("#goStatus"), go=$("#go"); go.disabled=true; st.className="status"; st.textContent="";
   $("#pipe").hidden=false; ["read","pick","fix","depth","ai","clips","render"].forEach(s=>stage(s,""));
   try{
@@ -5040,7 +5044,7 @@ $("#keepListing").onclick=()=>{ hideLastNote(); S.prevVisit=false; };
 $("#newListing").onclick=()=>startNewListing(false);
 // clears the shots and the home's details; keeps the agent's name, phone, brokerage, headshot and logo
 async function startNewListing(keepUrl){
-  if(building||busy) return; if(playing) pause();
+  if(busy||building||making) return; if(playing) pause();
   const url=keepUrl?($("#url").value||"").trim():"";
   PENDING=[]; USER_ORDER=false; filmFail=false; RENDERS.forEach(r=>{ r.old=true; }); $("#expStatus").className="status"; $("#expStatus").textContent=""; S.raw=[]; S.left=[]; S.srcUrl=undefined; S.prevVisit=false;
   resetProperty(); S.d.url=url; S.d.web=""; $("#paste").value="";
@@ -5076,7 +5080,7 @@ async function restoreSession(){
 }
 window.addEventListener("storage",e=>{ if(e.key!==DRAFT_KEY) return; const n=$("#tabNotice"); n.hidden=false;
   n.textContent="Reel Listing Studio is also open in another tab. Both tabs save to the same draft, so the last change wins. Keep one tab open to avoid losing edits."; });
-window.addEventListener("beforeunload",e=>{ if(busy||building){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("beforeunload",e=>{ if(busy||building||making){ e.preventDefault(); e.returnValue=""; } });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&busy){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Rendering slows down or pauses while this tab is in the background. Bring it back to the front."; } });
 
 /* ---------- loading indicator on the monitor (mirrors whatever is working) ---------- */
@@ -5128,7 +5132,7 @@ function rbsInit(){
   $("#rbsExample").onclick=()=>rbsExample(is.value);
 }
 async function rbsExample(ind,auto){
-  const ex=RBS.examples&&RBS.examples[ind]; if(!ex||building||busy) return;
+  const ex=RBS.examples&&RBS.examples[ind]; if(!ex||busy||building||making) return;
   const st=$("#goStatus"), btn=$("#rbsExample"); btn.disabled=true; lock(true); st.className="status"; st.textContent=`Loading the ${RBS.industries[ind]||""} example…`;
   try{
     const getClip=async i=>{ for(let t=0;t<2;t++){ try{ const r=await fetch(`/api/biz/example/${ind}/${i}.mp4?v=3`); if(r.ok) return await r.blob(); }catch(e){ console.warn(e); } if(!t) await new Promise(ok=>setTimeout(ok,1500)); } throw new Error("The example clips couldn't load. Check your connection and press Load the example again."); };
@@ -5167,7 +5171,7 @@ async function boot(){
     cl.use("sample").then(s=>{ SAMPLE=s; document.body.classList.toggle("ai-off",!s); }).catch(()=>document.body.classList.add("ai-off"));
     cl.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
   } else document.body.classList.add("ai-off");
-  window.__LR={addFor,mlsSafe,shotLabel,ADD_FX,renderPhotos,loadLib,pickSong,MUSIC_LIB,FMT,get libPrev(){ return libPrev; },get lastBlob(){ return lastBlob; },get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
+  window.__LR={addFor,mlsSafe,shotLabel,ADD_FX,renderPhotos,loadLib,pickSong,MUSIC_LIB,FMT,get libPrev(){ return libPrev; },get lastBlob(){ return lastBlob; },get libState(){ return {id:S.libId,dur:S.lib?S.lib.duration:0,err:S.libErr}; },IDB,SESS_KEY,DRAFT_KEY,doneText,readyText,startNewListing,songParts,songJoin,setAiWait:x=>{AI_WAIT=x;},get making(){return making;},normUrl,titleAgent,camDrift,openTools,scriptList,get PENDING(){return PENDING;},activityScore,boxMotion,clipReport:()=>CLIP_REPORT.map(r=>({check:r.photo.aiCheck||null,name:r.name,status:r.status,remade:r.remade,reason:r.reason,locked:r.locked,mustMove:!!r.photo.mustMove,opener:!!r.opener})),renderReport,breakGL:()=>{ if(gl){ gl.drawArrays=()=>{ gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); }; } },frameIsBlack,glState:()=>glOK,findBars,makeVideoPhoto,setLogo,syncBrand,mls,S,renderFrame,build,fillFields,autoPace,camAt,get TOTAL(){return TOTAL;},get SEGS(){return SEGS;},glOK:()=>glOK,exportWebCodecs,renderAudioOffline,depthAll,makeClips,setSample:x=>{SAMPLE=x;},syncClipsExact,doFill,doLabel,priceText,countUp,vs:{STAGED,VS_HIST,STG,vsFraming,vsCrop,vsJpeg,vsOpen,vsRun,vsUse,vsEmpty,vsZip,vsLabeled,vsIs,vsList,vsSync,setPoll:x=>{VS_POLL=x;}}};
 }
 document.body.classList.add("ai-off");
 document.body.classList.add("booting");
