@@ -1146,6 +1146,14 @@ sp.kill(); ppmock.close();
   const br = await tryIt(async () => { const st = Date.now(); let slow = 0; const b = ev(["document", "yieldUI", "MessageChannel"], cut("const breathe=", "\n"), "breathe")({ hidden: true }, () => { slow++; return Promise.resolve(); }, MessageChannel); for (let i = 0; i < 200; i++) await b(); return { ms: Date.now() - st, slow }; });
   check("Studio: a render keeps going without timers when its tab is in the background", !br.err && br.slow === 0 && br.ms < 2000 && /await breathe\(\); \}/.test(ixf), JSON.stringify(br));
 
+  // [mix] the sound of a long video is mixed in pieces that meet exactly
+  const mix = await tryIt(async () => { const calls = []; class AB { constructor(o) { this.c = [new Float32Array(o.length), new Float32Array(o.length)]; this.length = o.length; } getChannelData(i) { return this.c[i]; } }
+    class OAC { constructor(c, len, sr) { this.b = new AB({ length: len }); this.sr = sr; } startRendering() { return Promise.resolve(this.b); } }
+    const build = (o, d, from, off, to) => { calls.push([from, to]); for (const c of o.b.c) for (let i = 0; i < c.length; i++) c[i] = Math.sin((from + i / o.sr) * 9); };
+    const out = await ev(["AudioBuffer", "OfflineAudioContext", "buildAudio", "TOTAL", "S", "libFallback"], cut("async function renderAudioOffline(", "\nlet blackRun"), "renderAudioOffline")(AB, OAC, build, 47.3, { o: { music: "score" } }, false)();
+    let worst = 0; for (let i = 0; i < out.length; i++) worst = Math.max(worst, Math.abs(out.c[1][i] - Math.sin(i / 48000 * 9))); return { n: calls.length, len: out.length / 48000, worst }; });
+  check("Studio: the score of a long video is mixed in pieces with no gap, jump or missing end", !mix.err && mix.n === 3 && Math.abs(mix.len - 47.4) < .001 && mix.worst < .01, JSON.stringify(mix));
+
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();

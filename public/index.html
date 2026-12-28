@@ -2668,9 +2668,9 @@ function fxFor(ac){
   const nb=ac.createBuffer(1,sr*2,sr), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
   f={ir,noise:nb}; FXC.set(ac,f); return f;
 }
-function buildAudio(ac,dest,fromT,offline){
-  const fx=fxFor(ac), now=offline?0:ac.currentTime+.08, at=x=>now+(x-fromT), end=TOTAL;
-  const live=x=>x>=fromT-.005&&x<end;
+function buildAudio(ac,dest,fromT,offline,toT){   // toT: only what sounds before this moment (the mix is made in pieces)
+  const fx=fxFor(ac), now=offline?0:ac.currentTime+.08, at=x=>now+(x-fromT), end=TOTAL, upTo=toT?Math.min(end,toT):end;
+  const live=x=>x>=fromT-.005&&x<upTo;
   const nodes=[];
   const master=ac.createGain(), comp=ac.createDynamicsCompressor();
   comp.threshold.value=-14; comp.knee.value=8; comp.ratio.value=3.5; comp.attack.value=.01; comp.release.value=.22;
@@ -2740,7 +2740,7 @@ function buildAudio(ac,dest,fromT,offline){
     src.start(now,Math.min(fromT,Math.max(0,S.track.duration-.05))); src.stop(at(end)+.1); nodes.push(src);
   } else if(S.o.music==="score"||libFallback){
     const SC=SCORE[tpl];
-    for(let b=0;b*bar<end;b++){
+    for(let b=0;b*bar<upTo;b++){
       const t0=b*bar, ch=SC.chords[b%4], root=ch[0], voice=ch.slice(1), T0=at(t0);
       if(t0+bar<=fromT) continue;
       if(tpl==="luxe"){
@@ -2770,7 +2770,7 @@ function buildAudio(ac,dest,fromT,offline){
   }
   if(S.o.sfx){
     const lvl={walk:.24,luxe:.09,bold:.28,stay:.11}[tpl];
-    SEGS.slice(1).forEach(s=>{ const tr=s.tIn, c=s.start+tr.d*.5; if(!live(c)&&!(c>fromT)) return;
+    SEGS.slice(1).forEach(s=>{ const tr=s.tIn, c=s.start+tr.d*.5; if(!live(c)&&!(c>fromT)||c>upTo+2) return;
       if(tr.type===2||tr.type===3||tr.type===6) whoosh(at(c),Math.max(.6,tr.d*1.8),lvl,tr.dir);
       else if(tr.type===5){ whoosh(at(c),.5,lvl*.8,1); if(live(s.start)) impact(at(s.start+tr.d*.5),.32); }
       else whoosh(at(c),Math.max(.9,tr.d*1.5),lvl*.7,tr.dir); });
@@ -4175,10 +4175,15 @@ async function pickAudioCfg(){
   }
   return null;
 }
-async function renderAudioOffline(){
-  const oac=new OfflineAudioContext(2,Math.ceil((TOTAL+.1)*48000),48000);
-  buildAudio(oac,oac.destination,0,true);
-  return await oac.startRendering();
+// The mix is made 20 seconds at a time: every note of a long video in one go took minutes, with the bar sitting at 0%.
+// Each piece starts 6 s early, so echoes and held notes carry over, and joins the last one in a 20 ms fade.
+async function renderAudioOffline(onPart){
+  const sr=48000, n=Math.ceil((TOTAL+.1)*sr), out=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr}), STEP=S.o.music==="score"||libFallback?20:1e6, PRE=6, X=960;   // a song is quick to mix whole
+  for(let t=0;t<TOTAL;t+=STEP){ const from=Math.max(0,t-PRE), to=Math.min(TOTAL+.1,t+STEP+X/sr), oac=new OfflineAudioContext(2,Math.ceil((to-from)*sr),sr);
+    buildAudio(oac,oac.destination,from,true,to); const b=await oac.startRendering(), skip=Math.round((t-from)*sr), at=Math.round(t*sr);
+    for(let c=0;c<2;c++){ const s=b.getChannelData(c), d=out.getChannelData(c), len=Math.min(s.length-skip,n-at); for(let i=0;i<len;i++){ const w=t&&i<X?i/X:1; d[at+i]=d[at+i]*(1-w)+s[skip+i]*w; } }
+    if(onPart) onPart(Math.min(1,(t+STEP)/TOTAL)); }
+  return out;
 }
 let blackRun=0;
 async function exportWebCodecs(onProg){ blackRun=0;
@@ -4186,7 +4191,7 @@ async function exportWebCodecs(onProg){ blackRun=0;
   const vcfg=await pickVideoCfg(fps); if(!vcfg||!window.Mp4Muxer) return null;
   let acfg=null, abuf=null;
   let audioFailed=false;
-  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ onProg(0,S.o.music==="lib"&&!libFallback?"Mixing your song…":"Mixing the score…"); try{ abuf=await renderAudioOffline(); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
+  if(audioOn()){ acfg=await pickAudioCfg(); if(acfg){ const mix=S.o.music==="lib"&&!libFallback?"Mixing your song":"Mixing the score"; onProg(0,mix+"…"); try{ abuf=await renderAudioOffline(f=>onProg(0,`${mix}… ${Math.round(f*100)}%`)); }catch(e){ console.warn(e); abuf=null; acfg=null; audioFailed=true; } } }
   const target=new Mp4Muxer.ArrayBufferTarget();
   const muxer=new Mp4Muxer.Muxer({target, video:{codec:vcfg.mux,width:W,height:H,frameRate:fps}, audio:acfg?{codec:acfg.mux,numberOfChannels:2,sampleRate:48000}:undefined, fastStart:"in-memory", firstTimestampBehavior:"offset"});
   let err=null;
