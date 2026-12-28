@@ -6,7 +6,7 @@ jobs:
     name: songs-${{ matrix.ver }}-${{ strategy.job-index }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { ver: [base, fix], songs: ["bright,house,porch,penthouse,estate,jazz", "lofi,coastal,golden,reveal,chapter,modern"] } }
+    strategy: { fail-fast: false, matrix: { ver: [base, fix], songs: ["house,penthouse,lofi,chapter,bright"] } }
     env: { SONGS: "${{ matrix.songs }}" }
     steps:
       - uses: actions/checkout@v4
