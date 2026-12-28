@@ -4758,18 +4758,18 @@ const flawText=f=>f&&f.problems&&f.problems.length?f.problems.map(x=>FLAW_WORD[x
 function renderReport(){
   const fb=$("#fixBox"); if(fb) fb.hidden=!S.photos.some(p=>p.aiClip);
   const box=$("#shotReport"); if(!box) return; if(!CLIP_REPORT.length){ box.hidden=true; return; }
-  const good=CLIP_REPORT.filter(r=>r.status==="ok").length, weak=CLIP_REPORT.filter(r=>r.status!=="ok");
+  const good=CLIP_REPORT.filter(r=>r.status==="ok").length, weak=CLIP_REPORT.filter(r=>r.status==="low"||r.status==="failed");
   const stills=S.photos.filter(p=>!p.isVideo&&!p.sample).length;
   box.hidden=false;
   box.innerHTML=`<b>AI motion: ${good} of ${CLIP_REPORT.length} shots look right</b>${stills&&S.o.clips>0?`<div class="small">${stills} shot${stills>1?"s use":" uses"} camera moves instead of AI footage.</div>`:""}<ul></ul>${weak.length?`<div class="row" style="margin-top:10px;gap:10px"><button class="btn primary" id="retryWeak">Re-make ${weak.length} shot${weak.length>1?"s":""} and update the video</button><span class="small">Uses ${weak.length} AI credit${weak.length>1?"s":""}.</span></div>`:""}`;
   const ul=box.querySelector("ul");
-  CLIP_REPORT.forEach(r=>{ const li=document.createElement("li"); const icon=r.status==="ok"?"\u2713":r.status==="low"?"!":"\u2715";
-    li.innerHTML=`<span class="${r.status==="ok"?"ok":r.status==="low"?"low":"bad"}">${icon}</span><span></span>`;
-    li.lastChild.textContent=r.name+(r.status==="ok"?(r.locked?(r.remade?": fan/fire/water moving (re-made once)":": fan/fire/water moving"):(r.remade?": moving (re-made once)":": moving")):r.status==="low"?(r.photo.aiCheck&&r.photo.aiCheck.missing&&r.photo.aiCheck.missing.length?`: the ${r.photo.aiCheck.missing.join(" and ")} you chose didn't show up, even after a re-make`:r.locked?": the fan/fire/water barely moves, even after a re-make":": barely moves, even after a re-make"):`: no AI clip (${String(r.reason||"").replace(/\s*The photo will stay as a still shot\.?/,"").replace(/\.$/,"")})`);
+  CLIP_REPORT.forEach(r=>{ const li=document.createElement("li"); const icon=r.status==="ok"?"\u2713":r.status==="low"||r.status==="unsure"?"!":"\u2715";
+    li.innerHTML=`<span class="${r.status==="ok"?"ok":r.status==="low"||r.status==="unsure"?"low":"bad"}">${icon}</span><span></span>`;
+    li.lastChild.textContent=r.name+(r.status==="unsure"?": made, but the fan/fire/water couldn\u2019t be checked, so watch this one":r.status==="ok"?(r.locked?(r.remade?": fan/fire/water moving (re-made once)":": fan/fire/water moving"):(r.remade?": moving (re-made once)":": moving")):r.status==="low"?(r.photo.aiCheck&&r.photo.aiCheck.missing&&r.photo.aiCheck.missing.length?`: the ${r.photo.aiCheck.missing.join(" and ")} you chose didn't show up, even after a re-make`:r.locked?": the fan/fire/water barely moves, even after a re-make":": barely moves, even after a re-make"):`: no AI clip (${String(r.reason||"").replace(/\s*The photo will stay as a still shot\.?/,"").replace(/\.$/,"")})`);
     if(r.opener) li.lastChild.textContent+=" \u2014 moved to the opening shot";
     ul.appendChild(li); });
   const rb=$("#retryWeak"); if(rb) rb.onclick=async ()=>{
-    if(building||busy) return; rb.disabled=true; lock(true);
+    if(busy||building||making) return; rb.disabled=true; lock(true);
     const list=weak.map(r=>r.photo.srcPhoto&&!S.photos.includes(r.photo)?r.photo.srcPhoto:r.photo).map(p=>p.srcPhoto||p).filter(Boolean);
     // put the original photos back for the weak shots so they can be animated again
     weak.forEach(r=>{ if(r.photo.isVideo&&r.photo.srcPhoto){ const i=S.photos.indexOf(r.photo); if(i>=0) S.photos[i]=r.photo.srcPhoto; } });
@@ -4834,13 +4834,13 @@ async function aiSaysMoving(vp){
   for(const t of [d*.3,d*.3+.08,d*.3+.16,d*.7]){ await seekTo(v,Math.min(d-.05,t)); const c=snapVideo(v,1024,vp.crop); imgs.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85))); }
   await seekTo(v,vp.inPoint||0);
   let r; try{
-    r=await SAMPLE.json(`These 4 images are frames from ONE short video clip of a room, taken at 0.0s, 0.08s, 0.16s and about 2 seconds.
+    r=await aiTwice(`These 4 images are frames from ONE short video clip of a room, taken at 0.0s, 0.08s, 0.16s and about 2 seconds.
 What should be moving: ${vp.movers||[wantFan&&"the ceiling fan",wantFire&&"real flames in the fireplace",wantTap&&"water running from the faucet"].filter(Boolean).join(", ")||"any ceiling fan, fireplace flames or pool/hot tub water"}.
 1) Find EVERY ceiling fan, EVERY fireplace (lit or not) and pool/hot tub water visible in the first image${wantTap?", and the faucet that should have water running from it":" (ignore faucets and sinks)"}. For each, give a box that fully contains it (for a fan, include all blade tips), as fractions of the image width and height: [left, top, right, bottom], each 0 to 1.
 2) For each, compare the frames: a spinning fan shows its blades at different angles between frames or blurred; a frozen fan shows the blades in exactly the same position. A fireplace is moving only if real flames are visible and flicker; a dark, empty or unlit fireplace is "moving":false. A faucet is moving only if a stream of water visibly runs from it.
 Reply with only JSON: {"items":[{"thing":"ceiling fan","box":[0.4,0.05,0.62,0.2],"moving":true|false}]}  (use {"items":[]} if none are visible)`,{images:imgs,modelTier:"default"});
-  }catch(e){ return null; }
-  if(!r||!Array.isArray(r.items)) return null;
+  }catch(e){ r=null; }
+  if(!r||!Array.isArray(r.items)) return wantFire||wantFan||wantTap?{moving:true,unchecked:true,scores:[],items:[],missing:[]}:null;   // no answer: keep the clip, and tell the client to look at it
   const items=r.items.filter(it=>it&&Array.isArray(it.box)&&it.box.length===4&&it.box.every(x=>typeof x==="number"&&x>=0&&x<=1)&&it.box[2]>it.box[0]&&it.box[3]>it.box[1]).slice(0,4);
   const thing=it=>String(it.thing||""), isFire=it=>/fire|flame/i.test(thing(it)), isFan=it=>/\bfans?\b/i.test(thing(it)), isTap=it=>/faucet|tap|sink|water running/i.test(thing(it))&&!/pool|tub/i.test(thing(it));
   // what the client chose must be in the clip: an unlit fireplace or a dry faucet used to slip through as "nothing to check"
@@ -4914,7 +4914,7 @@ async function makeClips(n,onProg,only){
     if(vp&&flawed(flaw)){ why=`The quality check found ${flawText(flaw)} in the ${(ADD_FX()[vp.fxAdded]||"add-on").toLowerCase()} add-on, so it was left out and the AI credit${remade?"s":""} for it ${remade?"were":"was"} given back.`; rejectClip(vp); vp=null; }
     const i=S.photos.indexOf(p);
     if(vp&&i>=0){ p.movesDirty=false; S.photos[i]=vp; ok++; build(); renderPhotos(); refresh();
-      CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?"ok":"low",remade,locked:!!vp.mustMove}]); }
+      CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:vp,status:good?(vp.aiCheck&&vp.aiCheck.unchecked?"unsure":"ok"):"low",remade,locked:!!vp.mustMove}]); }
     else { fail++; err=why||"The AI clip failed."; p.aiFail=err;
       CLIP_REPORT=CLIP_REPORT.filter(r=>r.photo!==p&&r.photo.srcPhoto!==p).concat([{name,photo:p,status:"failed",reason:err,remade}]); }
     onProg&&onProg(++done,cands.length); } };

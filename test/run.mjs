@@ -1152,6 +1152,9 @@ sp.kill(); ppmock.close();
   check("Studio: a busy AI is asked once more, and only once (not at all when you're signed out)", ai.a === "ok" && ai.na === 2 && ai.e2 === "Overloaded" && ai.nb === 2 && ai.nc === 1, JSON.stringify(ai));
   check("Studio: when a group of photos gets no labels the rest still do, and the page says how many to check", /catch\(e\)\{ missed\+=B\.length; \}/.test(ixf) && /didn\\u2019t get a label, so check those shots/.test(ixf) && !/r2\.movers\?\.\[i\]\); \}\); \} \}catch\(e\)\{ break; \}/.test(ixf));
 
+  // [check] a fan nobody could check must not be reported as moving
+  check("Studio: a clip the AI couldn't check says so instead of saying the fan is moving", /unchecked:true/.test(ixf) && /aiCheck\.unchecked\?"unsure":"ok"/.test(ixf) && /couldn\\u2019t be checked, so watch this one/.test(ixf));
+
   // [mix] the sound of a long video is mixed in pieces that meet exactly
   const mix = await tryIt(async () => { const calls = []; class AB { constructor(o) { this.c = [new Float32Array(o.length), new Float32Array(o.length)]; this.length = o.length; } getChannelData(i) { return this.c[i]; } }
     class OAC { constructor(c, len, sr) { this.b = new AB({ length: len }); this.sr = sr; } startRendering() { return Promise.resolve(this.b); } }
