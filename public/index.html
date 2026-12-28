@@ -3103,8 +3103,10 @@ function basicParse(text){
   return r;
 }
 const AGENT_KEYS=["agent","brokerage","phone","web","cta","eho"];
+// the example's address, price, agent name and phone must never end up in someone's own video: whatever they didn't type over goes
+function dropSample(){ if(!S.sampleDetails) return false; for(const k in SAMPLE_D) if(!["url","type","status","cta","eho"].includes(k)&&S.d[k]===SAMPLE_D[k]) S.d[k]=""; S.sampleDetails=false; fillFields(); persist(); return true; }
 function resetProperty(){
-  const keep={}; if(!S.sampleDetails) AGENT_KEYS.forEach(k=>keep[k]=S.d[k]);
+  dropSample(); const keep={}; if(!S.sampleDetails) AGENT_KEYS.forEach(k=>keep[k]=S.d[k]);
   S.d={...EMPTY_D,...keep,url:S.d.url,type:S.d.type,status:STATUS[S.d.type][0]}; S.sampleDetails=false;
 }
 function applyListing(L){
@@ -4974,7 +4976,7 @@ async function autoBuild(files){
     else if(S.photos.length){ stage("read","skip","sample"); stage("pick","skip"); stage("fix","skip"); }
     else { $("#pipe").hidden=true; st.className="status warn"; st.textContent=RBS?"Add photos of your business first, or load the example.":"Drop your listing photos first."; return; }
 
-    if(S.raw.length){
+    if(S.raw.length){ dropSample();
       stage("pick","on");
       const {use,left}=selectBest(S.raw,S.o.count); S.left=left;
       stage("pick","done",`${use.length} of ${S.raw.length}`); await yieldUI();

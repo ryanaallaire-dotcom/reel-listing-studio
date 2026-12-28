@@ -1182,6 +1182,9 @@ sp.kill(); ppmock.close();
   // [restore] Render pressed while the last session was still loading made a film of the wrong shots, with sound that stopped early
   const rs = await tryIt(async () => { const btn = {}, $ = id => btn[id] ||= { disabled: false }; const m = ev(["$", "filmNote", "building", "lock"], "let making=0,restoring=false;\n" + cut("function lockRuns(on)", "async function makeClips("), "lockRestore")($, () => {}, false, () => {}); m(true); const on = Object.values(btn).map(b => b.disabled); m(false); return { on, off: Object.values(btn).map(b => b.disabled) }; });
   check("Studio: after a refresh, every render button waits until the last session is back", !rs.err && rs.on.length === 5 && rs.on.every(x => x) && rs.off.every(x => !x) && (ixf.match(/\|\|restoring(\|\|bothRunning)?\) return/g) || []).length === 4 && /lockRestore\(true\); st\.className="status"; const out=\[\];/.test(ixf), JSON.stringify(rs));
+  // [sample] details left as they were put the example's address and agent (Jordan Ellis) into a real listing's video
+  const sm = await tryIt(async () => { const SAMPLE = { url: "", type: "sale", status: "Just Listed", address: "1 Example Ct", agent: "Example Agent", phone: "555", cta: "Book a private tour", eho: true }, S = { sampleDetails: true, d: { ...SAMPLE, agent: "Real Person" } }; const f = ev(["S", "SAMPLE_D", "fillFields", "persist"], cut("function dropSample()", "\nfunction resetProperty("), "dropSample")(S, SAMPLE, () => {}, () => {}); f(); return S; });
+  check("Studio: the example's address, name and phone never go into someone's own video; what they typed stays", !sm.err && sm.d.address === "" && sm.d.phone === "" && sm.d.agent === "Real Person" && sm.d.cta === "Book a private tour" && sm.sampleDetails === false && /if\(S\.raw\.length\)\{ dropSample\(\);/.test(ixf), JSON.stringify(sm));
 }
 
 fixture.close(); mock.close(); aimock.close(); falmock.close();
