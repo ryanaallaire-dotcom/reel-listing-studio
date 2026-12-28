@@ -317,6 +317,9 @@ details.mini[open]>summary{margin-bottom:10px}
 .brand-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:12px}
 .results{margin-top:18px;border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));background:var(--ok-bg);border-radius:14px;padding:16px}
 .results .wz{margin-top:0}
+.results.wait{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:var(--warn-bg)}
+.results.wait .wz span{background:var(--warn);color:#120f18}
+.r-tag{font-size:13.5px;font-weight:600;color:var(--warn)}
 .res-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .res-item:first-of-type{border-top:0}
 details.fine-tune{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
@@ -856,7 +859,7 @@ details.fine-tune .step{margin-top:16px;padding:18px;background:var(--panel-2)}
           <li data-s="render">Rendering film<small></small></li>
         </ol>
         <div class="results" id="heroResults" hidden>
-          <h3 class="wz"><span>✓</span>Your video is ready</h3>
+          <h3 class="wz"><span id="heroTick">✓</span><b id="heroHead">Your video is ready</b></h3>
           <div id="heroRenders"></div>
           <div class="report" id="shotReport" hidden></div>
           <div class="report" id="stageBox" hidden><b>Virtually staged photos for the MLS</b>
@@ -2822,7 +2825,7 @@ function play(){ if(busy) return; stopLibPreview(); if(!SEGS.length){ const st=$
 function pause(){ playing=false; cancelAnimationFrame(raf); pauseClips(); if(stopAudio){stopAudio(); stopAudio=null;} setPlayIcon(); }
 function loop(){ if(!playing) return; curT=(performance.now()-t0)/1000; if(curT>=TOTAL){ curT=TOTAL; renderFrame(curT,1/120); syncTC(); pause(); return; } syncClipsLive(curT); renderFrame(curT,1/120); syncTC(); raf=requestAnimationFrame(loop); }
 let pend=false;
-function refresh(){ build(); if(curT>TOTAL) curT=Math.min(2.2,TOTAL); if(playing||busy||pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; renderFrame(curT,1/120); syncTC(); }); }
+function refresh(){ build(); filmNote(); if(curT>TOTAL) curT=Math.min(2.2,TOTAL); if(playing||busy||pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; renderFrame(curT,1/120); syncTC(); }); }
 $("#play").onclick=()=>playing?pause():play();
 $("#scrub").oninput=e=>{ if(playing) pause(); curT=+e.target.value; showAt(curT); syncTC(); };
 
@@ -4245,11 +4248,12 @@ async function renderVideo(){
   if(busy) return false;
   if(glLooksBroken()){ fallbackTo2D(); activity("Switched to backup rendering","Your graphics card stopped drawing frames, so this render uses a simpler method. It still works.","warn"); }
   if(!SEGS.length){ const st=$("#expStatus"); st.className="status warn"; st.textContent="Add at least one photo before rendering."; return false; }
-  pause(); busy=true; filmFail=false; lock(true); renderScale=1; $("#render").disabled=true; $("#renderBoth").disabled=true; $("#play").disabled=true; $("#bar").hidden=false; $("#barFill").style.width="0%";
+  pause(); const solo=!RUN; if(solo) RUN={seq:++runSeq,i:1,n:1,keys:[renderKey()]}; RUN.sig=contentSig(); const making=shortName(renderKey());
+  busy=true; filmFail=false; lock(true); renderScale=1; $("#render").disabled=true; $("#renderBoth").disabled=true; $("#play").disabled=true; $("#bar").hidden=false; $("#barFill").style.width="0%";
   const st=$("#expStatus"); st.className="status"; st.textContent="Preparing…";
   try{ await document.fonts.ready; }catch(e){}
   const onProg=(f,msg)=>{ $("#barFill").style.width=(f*100).toFixed(1)+"%"; if(msg) st.textContent=msg; if(renderProgress) renderProgress(f);
-    if(!building) activity(`Rendering your video \u00b7 ${Math.round(f*100)}%\u2026`,"Keep this tab open until it finishes."); };
+    if(!building) activity(`Rendering ${making} \u00b7 ${Math.round(f*100)}%\u2026`,(RUN&&RUN.n>1?`Video ${RUN.i} of ${RUN.n}. `:"")+"Keep this tab open until it finishes."); };
   libFallback=false;
   if(S.o.music==="lib"){ onProg(0,"Loading your song\u2026"); try{ await loadLib(); }catch(e){} libFallback=!(S.lib&&S.libId===S.o.libSong); }   // a song that won't load: use the original score rather than a silent video
   stopLibPreview();
@@ -4260,12 +4264,13 @@ async function renderVideo(){
       if(why==="black-frames"){ fallbackTo2D(); onProg(0,"Your graphics card stopped drawing frames. Re-rendering with the backup method\u2026"); try{ res=await fn(onProg); }catch(e2){ why=String(e2&&e2.message||e2); res=null; } } }
     if(res) break; }
   const usedScore=libFallback; libFallback=false;
-  busy=false; renderScale=PREVIEW_SCALE; lock(false); $("#render").disabled=false; $("#renderBoth").disabled=bothRunning; $("#play").disabled=false; $("#bar").hidden=true;
-  if(!res){ st.className="status bad"; filmFail=true; filmNote(); st.textContent="This browser can't export video"+(why?` (${why.slice(0,80)})`:"")+". Use current Chrome or Edge on a computer, and keep the tab in front."; refresh(); return false; }
-  if(!res.blob||res.blob.size<1000){ st.className="status bad"; filmFail=true; filmNote(); st.textContent="The export came out empty. Keep this tab in front while it renders and try again."; refresh(); return false; }
+  busy=false; renderScale=PREVIEW_SCALE; if(!res||!res.blob||res.blob.size<1000){ filmFail=true; if(solo) RUN=null; if(!building) activity("The video didn\u2019t finish","See the message in Final film, then press Render video again.","warn"); } lock(false); $("#render").disabled=false; $("#renderBoth").disabled=bothRunning; $("#play").disabled=false; $("#bar").hidden=true;
+  if(!res){ st.className="status bad"; st.textContent="This browser can't export video"+(why?` (${why.slice(0,80)})`:"")+". Use current Chrome or Edge on a computer, and keep the tab in front."; refresh(); return false; }
+  if(!res.blob||res.blob.size<1000){ st.className="status bad"; st.textContent="The export came out empty. Keep this tab in front while it renders and try again."; refresh(); return false; }
   lastBlob=res.blob; lastExt=res.ext;
   if(!building&&!bothRunning) activity("Your video is ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save it.","done");
   addRender(S.o.fmt+(mls()?"|mls":""),res,`${res.ext.toUpperCase()} · ${W}×${H} · ${S.o.fps} fps · ${fmtT(TOTAL)} · ${(res.blob.size/1048576).toFixed(1)} MB`);
+  if(solo){ RUN=null; filmNote(); }
   st.className="status ok";
   st.textContent= res.note==="vp9" ? "Done (VP9 MP4). This browser has no H.264 encoder; for the widest compatibility (Instagram, iPhone), render in Chrome or Edge on Mac or Windows."
     : res.note==="webm" ? "Done (WebM). YouTube and Facebook take WebM; for Instagram, render in Chrome or Edge to get MP4."
@@ -4296,46 +4301,72 @@ const RENDERS=new Map();
 /* the notice at the top of Final film. No save button exists until a video is rendered, so say that first, in red. */
 const FILM_ICON={warn:"M16 4.5 29 27.5H3zM16 13v6.5M16 23.6v.1",done:"M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25zM10.5 16.5l4 4 7.5-8.5",idle:"M8 7h16a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4zM14 12.5v7l6-3.5z"};
 let filmFail=false;   // the last render didn't finish
+/* RUN = the render going on now: which video of how many, and which files it will replace */
+let RUN=null, runSeq=0;
+const renderKey=()=>S.o.fmt+(mls()?"|mls":"");
+const shortName=key=>{ const [f,m]=key.split("|"); return ({"9:16":"Phone 9:16","16:9":"Computer 16:9","4:5":"Feed 4:5","1:1":"Square"}[f]||f)+(m?", unbranded":", branded"); };
+/* a fingerprint of everything that shows or plays in the video except its shape and branding, so a file made before a change can be told apart */
+const OID=new WeakMap(); let oidN=0; const oid=o=>{ if(!o||typeof o!=="object") return 0; if(!OID.has(o)) OID.set(o,++oidN); return OID.get(o); };
+function contentSig(){ const o=S.o, auto=o.pace==="auto";
+  return JSON.stringify([S.d,o.tpl,o.pace,auto?0:o.dur,o.stats,o.price,o.brandEvery,o.accent,o.grade,o.motion,o.fps,o.bars,o.sfx,o.frame,o.hol,o.hol?o.holGreet:"",o.music,o.music==="lib"?o.libSong:"",o.music==="track"?oid(S.track):0,oid(S.head),oid(S.logo),S.photos.map(p=>[oid(p),p.isVideo?0:oid(p.src),p.caption])]); }
+/* "" when a file is up to date; otherwise what it is */
+function renderTag(key,r,sig){
+  if(r.old) return "From your last listing";
+  if(RUN&&r.run!==RUN.seq&&RUN.keys.includes(key)) return "Earlier version. The new one is still being made.";
+  if(r.sig!==sig) return "Earlier version, made before your latest changes";
+  return ""; }
 function filmNote(){
   const box=$("#filmNote"); if(!box) return;
-  const n=[...RENDERS.values()].filter(r=>!r.old).length, many=n>1, own=S.photos.some(p=>!p.sample);   // old = made before "Start a new listing"
-  const st=busy||building||bothRunning?"busy":filmFail?"fail":n?"done":own?"todo":"idle";
-  const key=st+n; if(box.dataset.st===key) return; box.dataset.st=key;
+  const sig=RENDERS.size?contentSig():"", tags=[...RENDERS.entries()].map(([k,r])=>renderTag(k,r,sig));
+  const mine=[...RENDERS.values()].filter(r=>!r.old).length, n=tags.filter(t=>!t).length, many=n>1, own=S.photos.some(p=>!p.sample);   // n = files that match the video as it is now
+  const st=busy||building||bothRunning?"busy":filmFail?"fail":n?"done":mine?"stale":own?"todo":"idle";
+  const key=[st,RUN?RUN.seq+"/"+RUN.i:"",[...RENDERS.values()].map(r=>r.run).join(),tags.join("|")].join("#"); if(box.dataset.st===key) return; box.dataset.st=key;
+  const which=RUN&&RUN.n>1?`Now making video ${RUN.i} of ${RUN.n}: ${shortName(renderKey())}. `:"";
   const [kind,head,body]={
     idle:["idle","","Your finished videos will show up here, ready to save and post."],
     todo:["warn","Warning: no video to download yet","Press <b>Render video</b> to make it, and keep this tab open until it finishes. Your <b>Save video</b> button then shows up right here."],
-    busy:["warn","Warning: keep this tab open and in front","Your video is being made in this tab, so closing or refreshing it stops the video. Your <b>Save video</b> button shows up right here when it\u2019s done."],
-    fail:["warn","Warning: the video didn\u2019t finish","See the message below, then press <b>Render video</b> again."+(n?" What finished before is still here to save.":"")],
+    busy:["warn","Warning: keep this tab open and in front",which+"Your video is being made in this tab, so closing or refreshing it stops the video. Your <b>Save video</b> button shows up right here when it\u2019s done."],
+    fail:["warn","Warning: the video didn\u2019t finish","See the message below, then press <b>Render video</b> again."+(mine?" What finished before is still here to save.":"")],
+    stale:["warn","Warning: your changes aren\u2019t in the video yet","Press <b>Render video</b> to make it again. What you can save here is the earlier version."],
     done:["done",many?"Your videos are ready to save":"Your video is ready to save",`Save ${many?"them":"it"} before you close or refresh this page, or you\u2019ll have to render again.`]}[st];
   box.className="film-note "+kind; $("#filmIcon").setAttribute("d",FILM_ICON[kind]);
   $("#filmText").innerHTML=(head?`<strong>${head}</strong>`:"")+`<p>${body}</p>`;
-  $("#filmSaves").hidden=!n||(st!=="done"&&st!=="fail");
+  $("#filmSaves").hidden=!mine||st==="busy";
+  // the box at the top of the page never says ready while something is still being made
+  $("#heroResults").hidden=!RENDERS.size; $("#heroResults").classList.toggle("wait",st!=="done"); $("#heroTick").textContent=st==="done"?"\u2713":st==="busy"?"\u2026":"!";
+  $("#heroHead").textContent=st==="done"?"Your video is ready":st==="busy"?(RUN?`Still rendering${RUN.n>1?` (${RUN.i} of ${RUN.n})`:""}: ${shortName(renderKey())}`:"Making your new video"):st==="fail"?"The last render didn\u2019t finish":mine?"Your changes aren\u2019t in the video yet":"Videos from your last listing";
+  drawSaves(sig);
+}
+function drawSaves(sig){
+  const rows=[...RENDERS.entries()].reverse();
+  [$("#heroRenders"),$("#filmSaves")].forEach((hr,i)=>{ hr.innerHTML="";   // the same save buttons at the top of the page and in the Final film notice
+    rows.filter(([,r])=>!i||!r.old).forEach(([f,r])=>{ const [ff,bb]=f.split("|"), tag=renderTag(f,r,sig), el=document.createElement("div"); el.className="res-item";
+      el.innerHTML=`<div><b></b><div class="small"></div><div class="r-tag"></div></div><span class="row" style="gap:8px"><button class="btn">Watch</button><button class="btn"></button></span>`;
+      el.querySelector("b").textContent=(FMT_NAME[ff]||ff)+(bb==="mls"?" \u00b7 Unbranded (MLS)":" \u00b7 Branded"); el.querySelector(".small").textContent=r.meta;
+      const t=el.querySelector(".r-tag"); t.textContent=tag; t.hidden=!tag;
+      const [watch,save]=el.querySelectorAll("button"); save.hidden=!canSave(); save.classList.toggle("primary",!tag); save.textContent=r.saved?"Saved \u2713":tag&&!r.old?"Save earlier version":"Save video";
+      watch.onclick=()=>{ const v=[...$$("#renders video")].find(x=>x.src===r.url); if(v){ v.scrollIntoView({behavior:"smooth",block:"center"}); try{ v.play(); }catch(e){} } };
+      save.onclick=async ()=>{ try{ await saveFile(`${r.name}.${r.ext}`,r.blob); r.saved=true; save.textContent="Saved \u2713"; }catch(e){ if(e.code!=="declined") save.textContent="Couldn't save"; } };
+      hr.appendChild(el); }); });
+  $$("#renders .render-item").forEach(el=>{ const r=RENDERS.get(el.dataset.f); if(!r) return; const tag=renderTag(el.dataset.f,r,sig), t=el.querySelector(".r-tag"); t.textContent=tag; t.hidden=!tag;
+    const b=el.querySelector("button"); b.classList.toggle("primary",!tag); b.textContent=tag&&!r.old?"Save earlier version":"Save video"; });
 }
 function addRender(fmt,res,meta){
   const old=RENDERS.get(fmt); if(old) URL.revokeObjectURL(old.url);
-  RENDERS.delete(fmt); RENDERS.set(fmt,{blob:res.blob,ext:res.ext,meta,url:URL.createObjectURL(res.blob)});
+  RENDERS.delete(fmt); RENDERS.set(fmt,{blob:res.blob,ext:res.ext,meta,name:slugFor(fmt),run:RUN?RUN.seq:0,sig:RUN?RUN.sig:contentSig(),url:URL.createObjectURL(res.blob)});
   const box=$("#renders"); box.innerHTML="";
-  $("#heroResults").hidden=!RENDERS.size;
-  [$("#heroRenders"),$("#filmSaves")].forEach((hr,i)=>{ hr.innerHTML="";   // the same save buttons at the top of the page and in the Final film notice
-    [...RENDERS.entries()].reverse().filter(([,r])=>!i||!r.old).forEach(([f,r])=>{ const [ff,bb]=f.split("|"); const el=document.createElement("div"); el.className="res-item";
-      el.innerHTML=`<div><b></b><div class="small"></div></div><span class="row" style="gap:8px"><button class="btn">Watch</button><button class="btn primary">Save video</button></span>`;
-      el.querySelector("b").textContent=(FMT_NAME[ff]||ff)+(bb==="mls"?" \u00b7 Unbranded (MLS)":" \u00b7 Branded"); el.querySelector(".small").textContent=r.meta;
-      const [watch,save]=el.querySelectorAll("button"); save.hidden=!canSave();
-      watch.onclick=()=>{ const v=[...$$("#renders video")].find(x=>x.src===r.url); if(v){ v.scrollIntoView({behavior:"smooth",block:"center"}); try{ v.play(); }catch(e){} } };
-      save.onclick=async ()=>{ try{ await saveFile(`${slugFor(f)}.${r.ext}`,r.blob); save.textContent="Saved \u2713"; }catch(e){ if(e.code!=="declined") save.textContent="Couldn't save"; } };
-      hr.appendChild(el); }); });
-  filmNote();
   [...RENDERS.entries()].reverse().forEach(([f,r])=>{
-    const el=document.createElement("div"); el.className="render-item";
-    el.innerHTML=`<b></b><video controls playsinline></video><div class="row"><button class="btn primary">Save video</button><span class="small"></span></div>`;
+    const el=document.createElement("div"); el.className="render-item"; el.dataset.f=f;
+    el.innerHTML=`<b></b><span class="r-tag" hidden></span><video controls playsinline></video><div class="row"><button class="btn primary">Save video</button><span class="small"></span></div>`;
     const [ff,bb]=f.split("|"); el.querySelector("b").textContent=(FMT_NAME[ff]||ff)+(bb==="mls"?" · Unbranded (MLS)":" · Branded"); el.querySelector("video").src=r.url; el.querySelector(".small").textContent=r.meta+(canSave()?"":" · Right-click the video to save it.");
     const btn=el.querySelector("button"); btn.hidden=!canSave();
     btn.onclick=async ()=>{ const st=$("#expStatus");
-      try{ await saveFile(`${slugFor(f)}.${r.ext}`,r.blob); st.className="status ok"; st.textContent="Saved to your downloads."; }
+      try{ await saveFile(`${r.name}.${r.ext}`,r.blob); st.className="status ok"; st.textContent="Saved to your downloads."; }
       catch(e){ if(e.code==="declined") return; st.className="status bad";
         st.textContent=e.code==="rejected_extension"||e.code==="extension_not_enabled"?`This view can't save .${r.ext} files.`:e.code==="rate_limited"?"A save prompt is already open. Try again in a moment.":"Saving isn't available in this view."; } };
     box.appendChild(el);
   });
+  filmNote();
 }
 /* saving: through Claude's save prompt inside claude.ai, a normal download on your own domain */
 const standalone=!window.claude;
@@ -4354,10 +4385,10 @@ $$("#brandSeg button").forEach(b=>b.onclick=()=>{ if(busy||building) return; S.o
 $("#brandEvery").onchange=e=>{ S.o.brandEvery=e.target.checked; persist(); refresh(); };
 // the full set: branded vertical, branded widescreen, unbranded MLS
 async function renderSetRun(fromPipeline){
-  if(busy||bothRunning||(building&&!fromPipeline)) return false; bothRunning=true; $("#renderSet").disabled=true; $("#renderBoth").disabled=true;
+  if(busy||bothRunning||(building&&!fromPipeline)) return false; bothRunning=true; RUN={seq:++runSeq,i:0,n:3,keys:["9:16","16:9","16:9|mls"]}; $("#renderSet").disabled=true; $("#renderBoth").disabled=true;
   const keepF=S.o.fmt, keepB=S.o.brand; let ok=true, i=0;
-  try{ for(const [f,b] of [["9:16","branded"],["16:9","branded"],["16:9","mls"]]){ i++; if(fromPipeline) stage("render","on",`${i} of 3`); S.o.fmt=f; S.o.brand=b; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; } }
-  finally{ S.o.fmt=keepF; S.o.brand=keepB; bothRunning=false; $("#renderSet").disabled=false; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist(); }
+  try{ for(const [f,b] of [["9:16","branded"],["16:9","branded"],["16:9","mls"]]){ i++; RUN.i=i; if(fromPipeline) stage("render","on",`${i} of 3`); S.o.fmt=f; S.o.brand=b; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; } }
+  finally{ S.o.fmt=keepF; S.o.brand=keepB; bothRunning=false; RUN=null; $("#renderSet").disabled=false; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist(); }
   if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Your set is ready: branded 9:16 for Reels and TikTok, branded 16:9 for YouTube, unbranded 16:9 for the MLS."; if(!fromPipeline) activity("All three videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
   return ok;
 }
@@ -4389,14 +4420,15 @@ $("#updateBtn").onclick=async ()=>{
   if(ok) $("#heroResults").scrollIntoView({behavior:"smooth",block:"center"});
 };
 $("#renderBoth").onclick=async ()=>{
-  if(busy||building||bothRunning) return; bothRunning=true; $("#renderBoth").disabled=true;
+  if(busy||building||bothRunning) return; bothRunning=true; RUN={seq:++runSeq,i:0,n:2,keys:["9:16","16:9"].map(f=>f+(mls()?"|mls":""))}; $("#renderBoth").disabled=true;
   const keep=S.o.fmt; let ok=true;
   try{
-    for(const f of ["9:16","16:9"]){ S.o.fmt=f; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; }
+    for(const f of ["9:16","16:9"]){ RUN.i++; S.o.fmt=f; syncStyle(); build(); renderPhotos(); ok=await renderVideo()&&ok; if(!ok) break; }
   } finally {
-    S.o.fmt=keep; bothRunning=false; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist();
+    S.o.fmt=keep; bothRunning=false; RUN=null; $("#renderBoth").disabled=false; syncStyle(); build(); renderPhotos(); refresh(); persist();
   }
-  if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Both versions are ready: 9:16 for Reels and TikTok, 16:9 for YouTube and MLS."; }
+  if(ok){ const st=$("#expStatus"); st.className="status"; st.textContent="Both versions are ready: 9:16 for Reels and TikTok, 16:9 for YouTube and MLS.";
+    activity("Both videos are ready \u2713","Scroll to \u201cYour video is ready\u201d at the top to watch and save them.","done"); }
 };
 $("#getGrabber").onclick=async ()=>{
   const n=$("#grabNote"); n.hidden=false;
