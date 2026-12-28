@@ -1,0 +1,2 @@
+Reel Listing Studio on http://localhost:24000  (page service: none — protected sites will ask for the Grabber; AI: on; AI motion: on; 3D depth: on)
+HIDDEN {"total":30.535714285714285,"front":"visible","percentPerSecInFront":0.46,"behind":"hidden","percentPerSecBehind":0.41,"at":[1.9,5.6,6.8,14.9],"finishedAfter":0,"msg":"Rendering frame 288 of 917…"}
